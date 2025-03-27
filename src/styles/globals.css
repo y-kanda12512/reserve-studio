@@ -2,20 +2,131 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-    --background: #ffffff;
-    --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
-    }
-}
-
 body {
-    color: var(--foreground);
-    background: var(--background);
-    font-family: Arial, Helvetica, sans-serif;
+    color: #1d1d1d;
+}
+body.no-scroll {
+    overflow: hidden;
+}
+
+/* ドロワーアイコン */
+.drawer.js-show {
+    transform: translateX(0);
+}
+.drawer-background.js-show {
+    opacity: 1;
+    visibility: visible;
+    display: block;
+}
+
+/* 予約送信ボタン切り替え */
+.submit-btn.inactive {
+    pointer-events: none;
+    background: #d9d9d9;
+    border-color: transparent;
+    color: #fff;
+}
+.res-info-form__submit-area.js-show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* オプション選択画面 */
+.js-details[open] .res-info-form__option-title::before {
+    transform: rotate(0deg) translateY(-50%);
+}
+summary::-webkit-details-marker {
+    display: none;
+}
+summary::marker {
+    content: "";
+}
+.res-info-form__option-checkbox-label .res-info-form__option-checkbox-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip: rect(0, 0, 0, 0);
+    overflow: hidden;
+}
+.res-info-form__option-checkbox-label .res-info-form__option-checkbox-input:checked + .res-info-form__option-checkbox-text::before {
+    opacity: 0;
+}
+.res-info-form__option-checkbox-label .res-info-form__option-checkbox-input:checked + .res-info-form__option-checkbox-text::after {
+    opacity: 1;
+}
+.res-info-form__option-checkbox-label .res-info-form__option-checkbox-text {
+    position: relative;
+    padding-left: 32px;
+}
+.res-info-form__option-checkbox-label .res-info-form__option-checkbox-text::before {
+    content: "";
+    position: absolute;
+    width: 28.689px;
+    height: 28.689px;
+    top: 50%;
+    left: 0;
+    translate: 0 -50%;
+    background: url(/common/checkboxUnchecked.png) no-repeat center center / contain;
+    z-index: 10;
+    opacity: 1;
+}
+.res-info-form__option-checkbox-label .res-info-form__option-checkbox-text::after {
+    content: "";
+    position: absolute;
+    width: 28.689px;
+    height: 28.689px;
+    top: 50%;
+    left: 0;
+    translate: 0 -50%;
+    background: url(/common/checkboxChecked.png) no-repeat center center / contain;
+    z-index: 10;
+    opacity: 0;
+}
+
+/* 予約最終画面チェックボックス */
+.reservation-privacy__input {
+    width: 1px;
+    height: 1px;
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    overflow: hidden;
+}
+.reservation-privacy__input:checked + span::before {
+    opacity: 0;
+}
+.reservation-privacy__input:checked + span::after {
+    opacity: 1;
+}
+
+.reservation-privacy__label-text {
+    width: fit-content;
+    padding-left: 32px;
+    position: relative;
+    font-size: 14px;
+    cursor: pointer;
+}
+.reservation-privacy__label-text::before {
+    content: "";
+    position: absolute;
+    width: 28.689px;
+    height: 28.689px;
+    top: 50%;
+    left: 0;
+    transform: translate(0, -50%);
+    background: url(/common/checkboxUnchecked.png) no-repeat center center / contain;
+    z-index: 10;
+    opacity: 1;
+}
+.reservation-privacy__label-text::after {
+    content: "";
+    position: absolute;
+    width: 28.689px;
+    height: 28.689px;
+    top: 50%;
+    left: 0;
+    transform: translate(0, -50%);
+    background: url(/common/checkboxChecked.png) no-repeat center center / contain;
+    z-index: 10;
+    opacity: 0;
 }

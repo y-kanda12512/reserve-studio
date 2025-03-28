@@ -21,7 +21,6 @@ body.no-scroll {
 
 /* 予約送信ボタン切り替え */
 .submit-btn.inactive {
-    pointer-events: none;
     background: #d9d9d9;
     border-color: transparent;
     color: #fff;

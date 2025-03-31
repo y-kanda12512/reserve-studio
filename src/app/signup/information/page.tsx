@@ -150,7 +150,7 @@ export default function SignupInformationPage() {
                                 <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-lightGray4">パスワード</div>
                                 <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
                                     <div className="w-full">
-                                        <input type="text" name="password" value={formData.password} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="新しいパスワード" />
+                                        <input type="password" name="password" value={formData.password} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="新しいパスワード" />
                                         <p className="mt-[8px] text-[11px] font-light text-darkGray7">半角の英字と数字を含む8文字以上の文字列</p>
                                         {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
                                     </div>

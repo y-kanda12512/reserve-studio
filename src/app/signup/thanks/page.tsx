@@ -1,6 +1,23 @@
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function SignupThanksPage() {
+    const router = useRouter();
+    const [email, setEmail] = useState<string | null>(null);
+
+    let storedEmail = window.localStorage.getItem("emailForSignIn");
+
+    useEffect(() => {
+        if (!storedEmail) {
+            router.push("/signup");
+        } else {
+            setEmail(storedEmail);
+        }
+    }, [router]);
+
+    if (!email) return null;
+
     return (
         <div className="py-[136px]">
             <div className="mx-auto w-full max-w-[709px] px-[20px]">
@@ -9,7 +26,7 @@ export default function SignupThanksPage() {
                 </h1>
                 <p className="text-center mt-[24px] text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">メールをご確認ください</p>
                 <div className="mt-[14px] lg:mt-[24px]">
-                    <p className="text-center text-[14px] font-semibold lg:text-[24px]">blastout@gmail.com</p>
+                    <p className="text-center text-[14px] font-semibold lg:text-[24px]">{storedEmail}</p>
                     <div className="mt-[24px] flex flex-col items-center text-center text-[14px] gap-y-[24px] lg:mt-[40px] lg:text-[16px] lg:gap-y-[40px]">
                         <p className="font-light">
                             本人確認のため、メール認証が必要です。
@@ -18,7 +35,9 @@ export default function SignupThanksPage() {
                         </p>
                         <p className="font-light">
                             ※メールが届かない場合は
-                            <a className="inline-block text-accent">サポートページ</a>
+                            <a className="inline-block text-accent" href="">
+                                サポートページ
+                            </a>
                             をご確認ください。
                         </p>
                     </div>

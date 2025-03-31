@@ -18,7 +18,9 @@ export default function LoginThanksPage() {
                         </p>
                         <p className="font-light">
                             ※メールが届かない場合は
-                            <a className="inline-block text-accent">サポートページ</a>
+                            <a className="inline-block text-accent" href="">
+                                サポートページ
+                            </a>
                             をご確認ください。
                         </p>
                     </div>

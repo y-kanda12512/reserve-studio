@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Script from "next/script";
 
-export default function Header() {
+export const Header = () => {
     return (
         <>
             <Script src="/js/drawerAnimation.js" strategy="afterInteractive"></Script>
@@ -99,4 +99,4 @@ export default function Header() {
             </div>
         </>
     );
-}
+};

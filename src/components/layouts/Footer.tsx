@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
-export default function Footer() {
+export const Footer = () => {
     const pathname = usePathname();
 
     if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {
@@ -33,7 +33,6 @@ export default function Footer() {
                                 <a href="/" className="block transition-opacity duration-300 hover:opacity-70">
                                     <Image src="/common/blastOut.png" alt="Blast Out" width={125} height={38} className="rounded-lg shadow-lg w-[125px] h-[38px] object-contain lg:w-[160px] lg:h-[40px]" />
                                 </a>
-                                {/* ロゴ下部の SNS アイコン（lg未満のみ表示） */}
                                 <div className="flex items-center gap-[14px] lg:hidden">
                                     <a href="" className="transition-opacity duration-300 hover:opacity-70">
                                         <Image src="/common/x-icon.png" alt="X" width={24} height={24} className="w-6" />
@@ -69,4 +68,4 @@ export default function Footer() {
             </footer>
         </>
     );
-}
+};

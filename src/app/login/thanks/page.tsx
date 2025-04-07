@@ -1,4 +1,5 @@
 import { AuthLayout } from "@/components/layouts/AuthLayout";
+import Link from "next/link";
 
 export default function LoginThanksPage() {
     return (
@@ -14,9 +15,9 @@ export default function LoginThanksPage() {
                     </p>
                     <p className="font-light">
                         ※メールが届かない場合は
-                        <a className="inline-block text-accent" href="">
+                        <Link className="inline-block text-accent" href="">
                             サポートページ
-                        </a>
+                        </Link>
                         をご確認ください。
                     </p>
                 </div>

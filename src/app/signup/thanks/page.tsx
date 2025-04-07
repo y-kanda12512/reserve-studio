@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthLayout } from "@/components/layouts/AuthLayout";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -8,9 +9,9 @@ export default function SignupThanksPage() {
     const router = useRouter();
     const [email, setEmail] = useState<string | null>(null);
 
-    let storedEmail = window.localStorage.getItem("emailForSignIn");
-
     useEffect(() => {
+        const storedEmail = window.localStorage.getItem("emailForSignIn");
+
         if (!storedEmail) {
             router.push("/signup");
         } else {
@@ -33,9 +34,9 @@ export default function SignupThanksPage() {
                     </p>
                     <p className="font-light">
                         ※メールが届かない場合は
-                        <a className="inline-block text-accent" href="">
+                        <Link className="inline-block text-accent" href="">
                             サポートページ
-                        </a>
+                        </Link>
                         をご確認ください。
                     </p>
                 </div>

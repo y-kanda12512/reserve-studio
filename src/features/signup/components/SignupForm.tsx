@@ -6,10 +6,13 @@ import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput"
 import { Button } from "@/components/elements/button/Button";
 import { sendVerificationEmail } from "@/utils/firebaseSendEmail";
 import { useRouter } from "next/navigation";
-import { useState, React } from "react";
+import React, { useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
+import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
+import { useEffect } from "react";
+import Link from "next/link";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
@@ -47,7 +50,7 @@ export const SignupForm = () => {
         }
 
         try {
-            await sendVerificationEmail(email, password);
+            await sendVerificationEmail(email, password, auth);
             router.push("/signup/thanks");
         } catch (error) {
             console.error("メール送信エラー:", error);
@@ -60,7 +63,7 @@ export const SignupForm = () => {
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:text-[24px] lg:mt-[48px]">新規登録</p>
             <div className="mt-[24px] lg:mt-[40px]">
                 <div className="flex flex-col gap-y-[20px] font-semibold lg:gap-y-[24px]">
-                    <GoogleAuthButton></GoogleAuthButton>
+                    <GoogleAuthButton auth={auth}></GoogleAuthButton>
                     <AppleAuthButton></AppleAuthButton>
                 </div>
                 <div className="mt-[40px] lg:mt-[60px] bg-lightGray">
@@ -84,9 +87,9 @@ export const SignupForm = () => {
                     </form>
                 </div>
                 <div className="flex flex-col items-center gap-y-[24px] mt-[40px] lg:gap-y-[20px]">
-                    <a href="/login" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
+                    <Link href="/login" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
                         すでに会員登録のお済の方はこちら
-                    </a>
+                    </Link>
                 </div>
             </div>
         </>

@@ -1,5 +1,4 @@
-import Image from "next/image";
-import ReservationLayout from "../../layout";
+import ReservationLayout from "@/app/reservation/layout";
 
 export default function ReservationPaymentPage() {
     return (

@@ -1,4 +1,3 @@
-import { AuthLayout } from "@/components/layouts/AuthLayout";
 import { UserInformationForm } from "@/features/signup/components/UserInformationForm";
 
 export default function SignupInformationPage() {

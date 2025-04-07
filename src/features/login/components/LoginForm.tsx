@@ -10,8 +10,10 @@ import { useState } from "react";
 import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
+import Link from "next/link";
 
 export const LoginForm = () => {
+    const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
 
     const passwordSchema = z
@@ -61,7 +63,7 @@ export const LoginForm = () => {
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:text-[24px] lg:mt-[48px]">ログイン</p>
             <div className="mt-[24px] lg:mt-[40px]">
                 <div className="flex flex-col gap-y-[20px] font-semibold lg:gap-y-[24px]">
-                    <GoogleAuthButton />
+                    <GoogleAuthButton auth={auth} />
                     <AppleAuthButton />
                 </div>
                 <p className="mt-[40px] text-center relative lg:mt-[60px] before:content-[''] before:absolute before:top-1/2 before:left-0 before:w-[calc((139/354)*100%)] before:h-[1px] before:bg-darkGray5 before:-translate-y-1/2 after:content-[''] after:absolute after:top-1/2 after:right-0 after:w-[calc((139/354)*100%)] after:h-[1px] after:bg-darkGray5 after:-translate-y-1/2 lg:before:left-[-40px] lg:after:right-[-40px]">または</p>
@@ -86,12 +88,12 @@ export const LoginForm = () => {
                     </form>
                 </div>
                 <div className="flex flex-col items-center gap-y-[24px] mt-[40px] lg:gap-y-[20px]">
-                    <a href="" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
+                    <Link href="" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
                         パスワードを忘れた方はこちら
-                    </a>
-                    <a href="/signup" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
+                    </Link>
+                    <Link href="/signup" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
                         新規会員登録はこちら
-                    </a>
+                    </Link>
                 </div>
             </div>
         </>

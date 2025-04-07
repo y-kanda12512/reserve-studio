@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useAuthStatus } from "@/hooks/useEmailVerified";
+import Link from "next/link";
 
 export const UserInformationForm = () => {
     const signupSchema = z.object({
@@ -103,13 +104,13 @@ export const UserInformationForm = () => {
                     </div>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
-                    <a href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         利用規約
-                    </a>
+                    </Link>
                     と
-                    <a href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         プライバシーポリシー
-                    </a>
+                    </Link>
                     をご確認の上、登録手続きを進めてください。
                 </p>
                 <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">

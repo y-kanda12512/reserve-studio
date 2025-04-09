@@ -1,9 +1,9 @@
 "use client";
 
+import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
 import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
 import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput";
-import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -52,9 +52,18 @@ export const LoginForm = () => {
             const auth = getAuth(app);
             await signInWithEmailAndPassword(auth, email, password);
             router.push("/");
-        } catch (error) {
+            alert("ログインに成功しました。");
+        } catch (error: any) {
             console.error("ログインエラー:", error);
-            alert("ログイン中にエラーが発生しました。");
+            if (error.code === "auth/invalid-credential") {
+                alert("無効な認証情報です。登録方法を再確認してください。");
+            } else if (error.code === "auth/user-not-found") {
+                alert("ユーザーが見つかりません。");
+            } else if (error.code === "auth/wrong-password") {
+                alert("パスワードが正しくありません。");
+            } else {
+                alert("ログイン中にエラーが発生しました。");
+            }
         }
     };
 
@@ -64,7 +73,7 @@ export const LoginForm = () => {
             <div className="mt-[24px] lg:mt-[40px]">
                 <div className="flex flex-col gap-y-[20px] font-semibold lg:gap-y-[24px]">
                     <GoogleAuthButton auth={auth} />
-                    <AppleAuthButton />
+                    <AppleAuthButton auth={auth} />
                 </div>
                 <p className="mt-[40px] text-center relative lg:mt-[60px] before:content-[''] before:absolute before:top-1/2 before:left-0 before:w-[calc((139/354)*100%)] before:h-[1px] before:bg-darkGray5 before:-translate-y-1/2 after:content-[''] after:absolute after:top-1/2 after:right-0 after:w-[calc((139/354)*100%)] after:h-[1px] after:bg-darkGray5 after:-translate-y-1/2 lg:before:left-[-40px] lg:after:right-[-40px]">または</p>
                 <div className="mt-[40px] lg:mt-[60px]">

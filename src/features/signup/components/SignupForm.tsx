@@ -1,8 +1,9 @@
 "use client";
 
-import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
-import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
+import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
 import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput";
+import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
+import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
 import { Button } from "@/components/elements/button/Button";
 import { sendVerificationEmail } from "@/utils/firebaseSendEmail";
 import { useRouter } from "next/navigation";
@@ -10,8 +11,6 @@ import React, { useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
-import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
-import { useEffect } from "react";
 import Link from "next/link";
 
 export const SignupForm = () => {
@@ -52,9 +51,17 @@ export const SignupForm = () => {
         try {
             await sendVerificationEmail(email, password, auth);
             router.push("/signup/thanks");
-        } catch (error) {
+        } catch (error: any) {
             console.error("メール送信エラー:", error);
-            alert("メール送信中にエラーが発生しました。");
+            if (error.code === "auth/email-already-in-use") {
+                alert("このメールアドレスは既に登録されています。");
+            } else if (error.code === "auth/invalid-email") {
+                alert("無効なメールアドレスです。");
+            } else if (error.code === "auth/weak-password") {
+                alert("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
+            } else {
+                alert("メール送信中にエラーが発生しました。");
+            }
         }
     };
 
@@ -64,7 +71,7 @@ export const SignupForm = () => {
             <div className="mt-[24px] lg:mt-[40px]">
                 <div className="flex flex-col gap-y-[20px] font-semibold lg:gap-y-[24px]">
                     <GoogleAuthButton auth={auth}></GoogleAuthButton>
-                    <AppleAuthButton></AppleAuthButton>
+                    <AppleAuthButton auth={auth}></AppleAuthButton>
                 </div>
                 <div className="mt-[40px] lg:mt-[60px] bg-lightGray">
                     <form onSubmit={handleSubmit}>

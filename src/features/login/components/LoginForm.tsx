@@ -70,7 +70,7 @@ export const LoginForm = () => {
             } else if (error.code === "auth/wrong-password") {
                 alert("パスワードが正しくありません。");
             } else {
-                alert("ログイン中にエラーが発生しました。");
+                alert("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
             }
         }
     };

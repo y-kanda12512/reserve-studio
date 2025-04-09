@@ -42,7 +42,7 @@ export default function PasswordResetPage() {
                 alert("該当するユーザーが見つかりません。");
             } else {
                 console.log(error);
-                alert("パスワードリセット中にエラーが発生しました。");
+                alert("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
             }
         }
     };

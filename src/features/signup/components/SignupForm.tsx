@@ -60,7 +60,7 @@ export const SignupForm = () => {
             } else if (error.code === "auth/weak-password") {
                 alert("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
             } else {
-                alert("メール送信中にエラーが発生しました。");
+                alert("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
             }
         }
     };

@@ -5,13 +5,13 @@ import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput"
 import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
 import { Button } from "@/components/elements/button/Button";
-import { sendVerificationEmail } from "@/utils/firebaseSendEmail";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import Link from "next/link";
+import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignupEmail";
 
 export const SignupForm = () => {
     const auth = getAuth(app);

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { useAuthStatus } from "@/hooks/useEmailVerified";
 import Link from "next/link";
+import { useAuthStatus } from "@/hooks/useRegisterEmailVerified";
 
 export const UserInformationForm = () => {
     const signupSchema = z.object({
@@ -22,6 +22,7 @@ export const UserInformationForm = () => {
         furiganaLast: "",
         phoneNumber: "",
     });
+
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [isInactive, setIsInactive] = useState<boolean>(true);
 

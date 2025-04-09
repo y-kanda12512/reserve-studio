@@ -1,6 +1,5 @@
-import { Auth, getAdditionalUserInfo } from "firebase/auth";
 import Image from "next/image";
-import { OAuthProvider, signInWithPopup } from "firebase/auth";
+import { Auth, getAdditionalUserInfo, OAuthProvider, signInWithPopup } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
 type AppleAuthButtonProps = {
@@ -8,8 +7,12 @@ type AppleAuthButtonProps = {
 };
 
 export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
-    const provider = new OAuthProvider("apple.com");
     const router = useRouter();
+    const provider = new OAuthProvider("apple.com");
+
+    provider.setCustomParameters({
+        prompt: "select_account",
+    });
 
     const handleSubmit = async () => {
         try {

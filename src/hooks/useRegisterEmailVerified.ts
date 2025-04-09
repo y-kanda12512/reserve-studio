@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { app } from "@/libs/FirebaseConfig";
 
 export function useAuthStatus() {
+    const auth = getAuth(app);
     const [email, setEmail] = useState("");
     const router = useRouter();
-    const auth = getAuth(app);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {

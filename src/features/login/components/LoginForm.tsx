@@ -6,7 +6,7 @@ import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput";
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
@@ -26,6 +26,14 @@ export const LoginForm = () => {
     const [password, setPassword] = useState("");
     const [errorMessagePassword, setErrorMessagePassword] = useState("");
     const router = useRouter();
+
+    useEffect(() => {
+        const passwordResetEmail = window.localStorage.getItem("passwordResetEmail");
+
+        if (passwordResetEmail) {
+            window.localStorage.removeItem("passwordResetEmail");
+        }
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -97,7 +105,7 @@ export const LoginForm = () => {
                     </form>
                 </div>
                 <div className="flex flex-col items-center gap-y-[24px] mt-[40px] lg:gap-y-[20px]">
-                    <Link href="" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
+                    <Link href="/passwordReset" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
                         パスワードを忘れた方はこちら
                     </Link>
                     <Link href="/signup" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">

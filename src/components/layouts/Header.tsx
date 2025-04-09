@@ -16,10 +16,8 @@ export const Header = () => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (user) {
-                console.log("ログイン中のユーザー:", user.email);
                 setCurrentUser(user);
             } else {
-                console.log("ログインしているユーザーはいません");
                 setCurrentUser(null);
             }
         });
@@ -28,6 +26,7 @@ export const Header = () => {
 
     const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
+
         try {
             await signOut(auth);
             router.push("/login");

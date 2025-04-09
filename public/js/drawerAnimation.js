@@ -3,7 +3,6 @@ const drawerIcon = document.querySelector(".drawer__icon");
 const drawerCloseIcon = document.querySelector(".drawer__head-close");
 const drawer = document.querySelector(".drawer");
 const drawerBackground = document.querySelector(".drawer-background");
-const drawerNavItem = document.querySelectorAll(".drawer a, .drawer button");
 const body = document.querySelector("body");
 const headerHeight = document.querySelector("header").offsetHeight;
 const breakpoint = 768;
@@ -61,8 +60,9 @@ window.addEventListener("resize", handleResize);
 //メニュー外クリック時
 document.addEventListener("click", clickOuter);
 //ページ内リンクメニュー クリック時
-drawerNavItem.forEach((item) => {
-    item.addEventListener("click", () => {
+document.querySelector(".drawer").addEventListener("click", (event) => {
+    const target = event.target;
+    if (target.closest("a, button")) {
         closeMenu();
-    });
+    }
 });

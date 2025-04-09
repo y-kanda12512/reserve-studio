@@ -56,7 +56,7 @@ export const LoginForm = () => {
         } catch (error: any) {
             console.error("ログインエラー:", error);
             if (error.code === "auth/invalid-credential") {
-                alert("無効な認証情報です。登録方法を再確認してください。");
+                alert("メールアドレス、またはパスワードが間違ってます。");
             } else if (error.code === "auth/user-not-found") {
                 alert("ユーザーが見つかりません。");
             } else if (error.code === "auth/wrong-password") {

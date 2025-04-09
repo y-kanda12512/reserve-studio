@@ -22,8 +22,8 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
             if (isNewUser) {
                 router.push("/signup/information");
             } else {
-                alert("ログイン済みです");
-                router.push("/signup");
+                alert("ログインしました。");
+                router.push("/");
             }
         } catch (error) {
             alert("Googleログインに失敗しました、再度お試しください");
@@ -34,7 +34,7 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
     return (
         <button onClick={handleGoogleSignIn} className="flex items-center justify-center gap-x-[15px] p-[11px] border border-darkGray5 rounded-[10px] transition-opacity duration-300 hover:opacity-70 text-[20px] font-medium">
             <Image src="/loginSignup/googleIcon.png" alt="Googleアイコン" width={24} height={24} className="w-[24px] h-[24px] object-contain" />
-            <span className="text text-[20px] font-[Roboto] text-black/[0.54]">Googleで続行する</span>
+            <span className="text text-[20px] text-black/[0.54]">Googleで続行する</span>
         </button>
     );
 };

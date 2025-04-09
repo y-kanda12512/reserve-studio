@@ -1,8 +1,42 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { signOut, getAuth, onAuthStateChanged, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
+import { useRouter } from "next/navigation";
+import { app } from "@/libs/FirebaseConfig";
 
 export const Header = () => {
+    const auth = getAuth(app);
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user) {
+                console.log("ログイン中のユーザー:", user.email);
+                setCurrentUser(user);
+            } else {
+                console.log("ログインしているユーザーはいません");
+                setCurrentUser(null);
+            }
+        });
+        return unsubscribe;
+    }, [auth]);
+
+    const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        try {
+            await signOut(auth);
+            router.push("/login");
+            alert("ログアウトしました。");
+        } catch (error) {
+            console.error("ログアウトに失敗しました:", error);
+        }
+    };
+
     return (
         <>
             <Script src="/js/drawerAnimation.js" strategy="afterInteractive"></Script>
@@ -12,23 +46,49 @@ export const Header = () => {
                         <Image src="/common/blastOut.png" alt="Blast Out" width={105} height={32} className="rounded-lg shadow-lg w-[105px] h-[32px] object-contain lg:w-[125px] lg:h-[38px]" />
                     </Link>
                     <nav className="hidden lg:block">
-                        <ul className="flex gap-x-[24px]">
-                            <li>
-                                <Link href="#" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                    ヘルプ
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="#" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                    ログイン
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="#" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                    新規登録
-                                </Link>
-                            </li>
-                        </ul>
+                        {!currentUser && (
+                            <ul className="flex gap-x-[24px]">
+                                <li>
+                                    <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        ヘルプ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/login" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        ログイン
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/signup" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        新規登録
+                                    </Link>
+                                </li>
+                            </ul>
+                        )}
+                        {currentUser && (
+                            <ul className="flex gap-x-[24px]">
+                                <li>
+                                    <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        ヘルプ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/reservation" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        予約確認
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/history" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        閲覧履歴
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/mypage" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        マイページ
+                                    </Link>
+                                </li>
+                            </ul>
+                        )}
                     </nav>
                     <button className="drawer__icon lg:hidden">
                         <Image className="w-6 h-4" width={24} height={16} src="/common/drawerOpenIcon.png" alt="ドロワーアイコン" />
@@ -48,54 +108,53 @@ export const Header = () => {
                     </button>
                 </div>
                 <div className="drawer__body">
-                    <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
-                        <li>
-                            <Link className="text-[18px] text-white pr-5" href="">
-                                ログイン
-                            </Link>
-                        </li>
-                        <li>
-                            <Link className="text-[18px] text-white pr-5" href="">
-                                新規登録
-                            </Link>
-                        </li>
-                    </ul>
-                    <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
-                        <li>
-                            <Link className="text-[18px] text-white pr-5" href="">
-                                ヘルプ
-                            </Link>
-                        </li>
-                    </ul>
-                    {/*
-                 <ul className="drawer__list">
-                    <li><Link href="">マイページ</Link></li>
-                    <li><Link href="">予約確認</Link></li>
-                    <li><Link href="">閲覧履歴</Link></li>
-                </ul>
-                <ul className="drawer__list">
-                    <li><Link className="text-[18px] text-white pr-5" href="">ヘルプ</Link></li>
-                    <li><Link className="text-[18px] text-white pr-5" href="">ログアウト</Link></li>
-                </ul>  */}
-                </div>
-            </div>
-
-            <div className="hidden drawer">
-                <div className="drawer__body">
-                    <ul className="drawer__list">
-                        <li>
-                            <Link href="">トップ</Link>
-                        </li>
-                        <li>
-                            <Link href="">トップ</Link>
-                        </li>
-                        <li>
-                            <Link href="">トップ</Link>
-                        </li>
-                    </ul>
-                    <Link href="" className="drawer__btn">
-                        お問い合わせ
-                    </Link>
+                    {!currentUser && (
+                        <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                            <li>
+                                <Link href="/login" className="text-[18px] text-white pr-5">
+                                    ログイン
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/signup" className="text-[18px] text-white pr-5">
+                                    新規登録
+                                </Link>
+                            </li>
+                        </ul>
+                    )}
+                    {currentUser && (
+                        <>
+                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                                <li>
+                                    <Link href="/mypage" className="text-[18px] text-white pr-5">
+                                        マイページ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/reservation" className="text-[18px] text-white pr-5">
+                                        予約確認
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/history" className="text-[18px] text-white pr-5">
+                                        閲覧履歴
+                                    </Link>
+                                </li>
+                            </ul>
+                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                                <li>
+                                    <Link href="/login" className="text-[18px] text-white pr-5">
+                                        ヘルプ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <button onClick={handleLogout} className="text-[18px] text-white pr-5">
+                                        ログアウト
+                                    </button>
+                                </li>
+                            </ul>
+                        </>
+                    )}
                 </div>
             </div>
         </>

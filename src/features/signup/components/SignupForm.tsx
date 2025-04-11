@@ -6,7 +6,7 @@ import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
@@ -26,6 +26,14 @@ export const SignupForm = () => {
     const [password, setPassword] = useState("");
     const [errorMessagePassword, setErrorMessagePassword] = useState("");
     const router = useRouter();
+
+    useEffect(() => {
+        const storedEmail = window.localStorage.getItem("emailForSignIn");
+
+        if (storedEmail) {
+            window.localStorage.removeItem("emailForSignIn");
+        }
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

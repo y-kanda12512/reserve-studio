@@ -8,7 +8,7 @@ import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import Link from "next/link";
 
@@ -57,7 +57,13 @@ export const LoginForm = () => {
         }
 
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            if (!userCredential.user.emailVerified) {
+                alert("メール認証が完了していません。認証メールのリンクをクリックしてください。");
+                await signOut(auth);
+                return;
+            }
+
             router.push("/");
             alert("ログインに成功しました。");
         } catch (error: any) {

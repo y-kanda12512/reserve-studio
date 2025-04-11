@@ -60,6 +60,7 @@ export const SignupForm = () => {
             await sendVerificationEmail(email, password, auth);
             router.push("/signup/thanks");
         } catch (error: any) {
+            auth.currentUser?.delete();
             console.error("メール送信エラー:", error);
             if (error.code === "auth/email-already-in-use") {
                 alert("このメールアドレスは既に登録されています。");

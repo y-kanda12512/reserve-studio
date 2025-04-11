@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Auth, getAdditionalUserInfo, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 type GoogleButtonProps = {
     auth: Auth;
@@ -9,6 +9,7 @@ type GoogleButtonProps = {
 export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
     const router = useRouter();
     const provider = new GoogleAuthProvider();
+    const pathname = usePathname();
 
     provider.setCustomParameters({
         prompt: "select_account",
@@ -26,8 +27,14 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
                 router.push("/");
             }
         } catch (error) {
-            alert("Googleログインに失敗しました、再度お試しください");
-            router.push("/signup");
+            auth.currentUser?.delete();
+            alert("Googleログインに失敗しました、\nしばらく経ってからお試しください。");
+
+            if (pathname.startsWith("/login")) {
+                router.push("/login");
+            } else {
+                router.push("/signup");
+            }
         }
     };
 

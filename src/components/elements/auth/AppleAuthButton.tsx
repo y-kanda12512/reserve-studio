@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Auth, getAdditionalUserInfo, OAuthProvider, signInWithPopup } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 type AppleAuthButtonProps = {
     auth: Auth;
@@ -9,6 +9,7 @@ type AppleAuthButtonProps = {
 export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
     const router = useRouter();
     const provider = new OAuthProvider("apple.com");
+    const pathname = usePathname();
 
     provider.setCustomParameters({
         prompt: "select_account",
@@ -26,8 +27,14 @@ export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
                 router.push("/");
             }
         } catch (error) {
-            alert("Appleログインに失敗しました、再度お試しください");
-            router.push("/signup");
+            auth.currentUser?.delete();
+            alert("Appleログインに失敗しました、\nしばらく経ってからお試しください。");
+
+            if (pathname.startsWith("/login")) {
+                router.push("/login");
+            } else {
+                router.push("/signup");
+            }
         }
     };
 

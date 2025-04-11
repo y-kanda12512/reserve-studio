@@ -57,7 +57,6 @@ export const LoginForm = () => {
         }
 
         try {
-            const auth = getAuth(app);
             await signInWithEmailAndPassword(auth, email, password);
             router.push("/");
             alert("ログインに成功しました。");

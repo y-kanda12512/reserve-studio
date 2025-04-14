@@ -1,7 +1,6 @@
 "use client";
 
 import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
-import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput";
 import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
 import { Button } from "@/components/elements/button/Button";
@@ -16,15 +15,9 @@ import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignu
 export const SignupForm = () => {
     const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
-    const passwordSchema = z
-        .string()
-        .min(8, "パスワードは8文字以上で入力してください")
-        .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]+$/, "英字と数字を含む必要があります");
 
     const [email, setEmail] = useState("");
     const [errorMessageEmail, setErrorMessageEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [errorMessagePassword, setErrorMessagePassword] = useState("");
     const router = useRouter();
 
     useEffect(() => {
@@ -45,19 +38,12 @@ export const SignupForm = () => {
             setErrorMessageEmail("");
         }
 
-        const parsedPassword = passwordSchema.safeParse(password);
-        if (!parsedPassword.success) {
-            setErrorMessagePassword(parsedPassword.error.issues[0].message);
-        } else {
-            setErrorMessagePassword("");
-        }
-
-        if (!parsedEmail.success || !parsedPassword.success) {
+        if (!parsedEmail.success) {
             return;
         }
 
         try {
-            await sendVerificationEmail(email, password, auth);
+            await sendVerificationEmail(email, auth);
             router.push("/signup/thanks");
         } catch (error: any) {
             auth.currentUser?.delete();
@@ -89,10 +75,6 @@ export const SignupForm = () => {
                                 <AuthEmailInput setEmail={setEmail} />
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
                                 {errorMessageEmail && <p className="mt-[8px] text-sm text-red-600">{errorMessageEmail}</p>}
-                            </div>
-                            <div>
-                                <AuthPasswordInput setPassword={setPassword} />
-                                {errorMessagePassword && <p className="mt-[8px] text-sm text-red-600">{errorMessagePassword}</p>}
                             </div>
                         </div>
                         <div className="mt-[40px] lg:mt-[24px]">

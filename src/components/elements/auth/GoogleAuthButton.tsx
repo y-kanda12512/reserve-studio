@@ -23,8 +23,8 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
             if (isNewUser) {
                 router.push("/signup/information");
             } else {
-                alert("ログインしました。");
                 router.push("/");
+                alert("ログインしました。");
             }
         } catch (error) {
             auth.currentUser?.delete();

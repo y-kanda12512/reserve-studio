@@ -13,8 +13,8 @@ export default function PasswordResetThanksPage() {
         const storedEmail = window.localStorage.getItem("passwordResetEmail");
 
         if (!storedEmail) {
-            alert("パスワードリセットメールを確認してください。");
             router.push("/passwordReset");
+            alert("パスワードリセットメールを確認してください。");
         } else {
             setEmail(storedEmail);
         }

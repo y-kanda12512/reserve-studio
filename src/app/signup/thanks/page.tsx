@@ -13,8 +13,8 @@ export default function SignupThanksPage() {
         const storedEmail = window.localStorage.getItem("emailForSignIn");
 
         if (!storedEmail) {
-            alert('メールアドレス、パスワードを入力してください。')
             router.push("/signup");
+            alert("メールアドレス、パスワードを入力してください。");
         } else {
             setEmail(storedEmail);
         }

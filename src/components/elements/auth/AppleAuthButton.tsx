@@ -23,8 +23,8 @@ export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
             if (isNewUser) {
                 router.push("/signup/information");
             } else {
-                alert("ログインしました。");
                 router.push("/");
+                alert("ログインしました。");
             }
         } catch (error) {
             auth.currentUser?.delete();

@@ -3,19 +3,35 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
-import { useAuthStatus } from "@/hooks/useRegisterEmailVerified";
+import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
+import { app } from "@/libs/FirebaseConfig";
+import { useRouter } from "next/navigation";
 
 export const UserInformationForm = () => {
+    const auth = getAuth(app);
+    const router = useRouter();
+    const [loading, setLoading] = useState(true);
+
     const signupSchema = z.object({
+        password: z
+            .string()
+            .min(8, "パスワードは8文字以上で入力してください")
+            .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]+$/, "英字と数字を含む必要があります"),
         firstName: z.string().nonempty("名を入力してください"),
         lastName: z.string().nonempty("姓を入力してください"),
-        furiganaFirst: z.string().nonempty("メイを入力してください"),
-        furiganaLast: z.string().nonempty("セイを入力してください"),
+        furiganaFirst: z
+            .string()
+            .nonempty("メイを入力してください")
+            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+        furiganaLast: z
+            .string()
+            .nonempty("セイを入力してください")
+            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
         phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
     });
 
-    const { email } = useAuthStatus();
     const [formData, setFormData] = useState({
+        password: "",
         firstName: "",
         lastName: "",
         furiganaFirst: "",
@@ -49,8 +65,56 @@ export const UserInformationForm = () => {
         }
         setErrors({});
 
+        if (auth.currentUser) {
+            await updatePassword(auth.currentUser, formData.password);
+        }
+
         alert("ユーザーの登録が完了しました。");
+        router.push("/login");
     };
+
+    useEffect(() => {
+        const completeEmailLinkSignIn = async () => {
+            await setPersistence(auth, browserLocalPersistence);
+
+            const currentUrl = window.location.href;
+            if (!isSignInWithEmailLink(auth, currentUrl)) {
+                router.push("/signup");
+                return;
+            }
+
+            let email = window.localStorage.getItem("emailForSignIn");
+            if (!email) {
+                email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
+                if (email.trim() === "") {
+                    alert("メールアドレスが入力されていません。再度登録してください。");
+                    router.push("/signup");
+                    return;
+                }
+            }
+            try {
+                if (email) {
+                    await signInWithEmailLink(auth, email, currentUrl);
+                    window.localStorage.removeItem("emailForSignIn");
+                    alert("認証が完了しました。");
+                }
+            } catch (error: any) {
+                console.error("signInWithEmailLink error:", error);
+                if (error.code === "auth/invalid-action-code") {
+                    alert("認証リンクが無効です。再度メールをご確認ください。");
+                } else {
+                    alert("認証に失敗しました。再度お試しください。");
+                }
+                router.push("/signup");
+                return;
+            }
+            setLoading(false);
+        };
+
+        completeEmailLinkSignIn();
+    }, [auth, router]);
+
+    if (loading) return <p>認証中…</p>;
 
     return (
         <>
@@ -101,7 +165,15 @@ export const UserInformationForm = () => {
                     </div>
                     <div className="flex flex-col w-full lg:flex-row">
                         <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">メールアドレス</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">{email}</div>
+                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">{auth.currentUser?.email}</div>
+                    </div>
+                    <div className="flex flex-col w-full lg:flex-row">
+                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">パスワード</div>
+                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
+                            <input type="password" name="password" value={formData.password} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="新しいパスワード" />
+                            {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
+                            <p className="mt-2 text-darkGray7 text-[11px] lg:text-[16px]">半角の英字と数字を含む8文字以上の文字列</p>
+                        </div>
                     </div>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">

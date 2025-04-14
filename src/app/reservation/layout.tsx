@@ -1,12 +1,19 @@
 "use client";
 
+import { ReservationProvider } from "@/contexts/ReservationContext";
+import { StoreProvider } from "@/contexts/StoreContext";
+import { StudioProvider } from "@/contexts/StudioContext";
 import Script from "next/script";
 
-export default function ReservationLayout({ children }: { children: React.ReactNode }) {
+export default function ReservationProviderLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
-            <Script src="/js/reservationSubmitArea.js" strategy="afterInteractive"></Script>
-            <div className="pb-[60px] lg:pb-[100px]">{children}</div>
+            <Script src="/js/reservationSubmitArea.js" strategy="afterInteractive" />
+            <StoreProvider>
+                <StudioProvider>
+                    <ReservationProvider>{children}</ReservationProvider>
+                </StudioProvider>
+            </StoreProvider>
         </>
     );
 }

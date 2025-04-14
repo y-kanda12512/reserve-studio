@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { useState } from "react";
 import { app } from "@/libs/FirebaseConfig";
-import { triggerPasswordResetEmail } from "@/features/resetPassword/firebaseResetPassword";
+import { triggerPasswordResetEmail } from "@/features/passwordReset/firebaseResetPassword";
 import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 
 export default function PasswordResetPage() {

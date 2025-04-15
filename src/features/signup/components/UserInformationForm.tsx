@@ -74,44 +74,46 @@ export const UserInformationForm = () => {
     };
 
     useEffect(() => {
-        const completeEmailLinkSignIn = async () => {
+        const completeSignIn = async () => {
             await setPersistence(auth, browserLocalPersistence);
-
             const currentUrl = window.location.href;
-            if (!isSignInWithEmailLink(auth, currentUrl)) {
-                router.push("/signup");
-                return;
-            }
 
-            let email = window.localStorage.getItem("emailForSignIn");
-            if (!email) {
-                email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
-                if (email.trim() === "") {
-                    alert("メールアドレスが入力されていません。再度登録してください。");
+            if (isSignInWithEmailLink(auth, currentUrl)) {
+                let email = window.localStorage.getItem("emailForSignIn");
+                if (!email) {
+                    email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
+                    if (email.trim() === "") {
+                        alert("メールアドレスが入力されていません。再度登録してください。");
+                        router.push("/signup");
+                        return;
+                    }
+                }
+                try {
+                    if (email) {
+                        await signInWithEmailLink(auth, email, currentUrl);
+                        window.localStorage.removeItem("emailForSignIn");
+                        alert("認証が完了しました。");
+                    }
+                } catch (error: any) {
+                    console.error("signInWithEmailLink error:", error);
+                    if (error.code === "auth/invalid-action-code") {
+                        alert("認証リンクが無効です。再度メールをご確認ください。");
+                    } else {
+                        alert("認証に失敗しました。再度お試しください。");
+                    }
+                    router.push("/signup");
+                    return;
+                }
+            } else {
+                if (!auth.currentUser) {
                     router.push("/signup");
                     return;
                 }
             }
-            try {
-                if (email) {
-                    await signInWithEmailLink(auth, email, currentUrl);
-                    window.localStorage.removeItem("emailForSignIn");
-                    alert("認証が完了しました。");
-                }
-            } catch (error: any) {
-                console.error("signInWithEmailLink error:", error);
-                if (error.code === "auth/invalid-action-code") {
-                    alert("認証リンクが無効です。再度メールをご確認ください。");
-                } else {
-                    alert("認証に失敗しました。再度お試しください。");
-                }
-                router.push("/signup");
-                return;
-            }
             setLoading(false);
         };
 
-        completeEmailLinkSignIn();
+        completeSignIn();
     }, [auth, router]);
 
     if (loading) return <p>認証中…</p>;

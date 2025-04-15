@@ -11,8 +11,9 @@ export const UserInformationForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
     const [loading, setLoading] = useState(true);
+    const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
 
-    const signupSchema = z.object({
+    const emailSchema = z.object({
         password: z
             .string()
             .min(8, "パスワードは8文字以上で入力してください")
@@ -30,6 +31,23 @@ export const UserInformationForm = () => {
         phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
     });
 
+    const socialSchema = z.object({
+        password: z.string().optional(),
+        firstName: z.string().nonempty("名を入力してください"),
+        lastName: z.string().nonempty("姓を入力してください"),
+        furiganaFirst: z
+            .string()
+            .nonempty("メイを入力してください")
+            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+        furiganaLast: z
+            .string()
+            .nonempty("セイを入力してください")
+            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
+        phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
+    });
+
+    const currentSchema = socialLoginFlag ? socialSchema : emailSchema;
+
     const [formData, setFormData] = useState({
         password: "",
         firstName: "",
@@ -43,9 +61,15 @@ export const UserInformationForm = () => {
     const [isInactive, setIsInactive] = useState<boolean>(true);
 
     useEffect(() => {
-        const hasEmpty = Object.values(formData).some((value) => !value);
+        let hasEmpty = false;
+        if (socialLoginFlag) {
+            const { firstName, lastName, furiganaFirst, furiganaLast, phoneNumber } = formData;
+            hasEmpty = [firstName, lastName, furiganaFirst, furiganaLast, phoneNumber].some((value) => !value);
+        } else {
+            hasEmpty = Object.values(formData).some((value) => !value);
+        }
         setIsInactive(hasEmpty);
-    }, [formData]);
+    }, [formData, socialLoginFlag]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -53,7 +77,7 @@ export const UserInformationForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const result = signupSchema.safeParse(formData);
+        const result = currentSchema.safeParse(formData);
         if (!result.success) {
             const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
             result.error.issues.forEach((issue) => {
@@ -65,7 +89,7 @@ export const UserInformationForm = () => {
         }
         setErrors({});
 
-        if (auth.currentUser) {
+        if (!socialLoginFlag && auth.currentUser) {
             await updatePassword(auth.currentUser, formData.password);
         }
 
@@ -79,6 +103,7 @@ export const UserInformationForm = () => {
             const currentUrl = window.location.href;
 
             if (isSignInWithEmailLink(auth, currentUrl)) {
+                setSocialLoginFlag(false);
                 let email = window.localStorage.getItem("emailForSignIn");
                 if (!email) {
                     email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
@@ -105,6 +130,8 @@ export const UserInformationForm = () => {
                     return;
                 }
             } else {
+                setSocialLoginFlag(true);
+
                 if (!auth.currentUser) {
                     router.push("/signup");
                     return;
@@ -169,14 +196,16 @@ export const UserInformationForm = () => {
                         <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">メールアドレス</div>
                         <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">{auth.currentUser?.email}</div>
                     </div>
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">パスワード</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <input type="password" name="password" value={formData.password} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="新しいパスワード" />
-                            {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
-                            <p className="mt-2 text-darkGray7 text-[11px] lg:text-[16px]">半角の英字と数字を含む8文字以上の文字列</p>
+                    {!socialLoginFlag && (
+                        <div className="flex flex-col w-full lg:flex-row">
+                            <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">パスワード</div>
+                            <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
+                                <input type="password" name="password" value={formData.password} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="新しいパスワード" />
+                                {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
+                                <p className="mt-2 text-darkGray7 text-[11px] lg:text-[16px]">半角の英字と数字を含む8文字以上の文字列</p>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
                     <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">

@@ -1,5 +1,5 @@
 import Script from "next/script";
-import ReservationLayout from "../../layout";
+import ReservationLayout from "../../studioSelection/layout";
 
 export default function ReservationOptionPage() {
     return (

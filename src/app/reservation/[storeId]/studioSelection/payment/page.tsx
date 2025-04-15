@@ -1,4 +1,4 @@
-import ReservationLayout from "../../layout";
+import ReservationLayout from "../../../layout";
 
 export default function ReservationPaymentPage() {
     return (

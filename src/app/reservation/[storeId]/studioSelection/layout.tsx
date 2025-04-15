@@ -4,6 +4,7 @@ import { useStore } from "@/contexts/StoreContext";
 import { useStudio } from "@/contexts/StudioContext";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import { Swiper, SwiperSlide } from "swiper/react";
 
 const steps = [
     { key: "availability", label: "予約内容" },
@@ -39,7 +40,20 @@ export default function ReservationContentLayout({ children }: { children: React
                     </div>
                 ))}
             </div>
+
             <div className="w-full">
+                <Swiper spaceBetween={30} slidesPerView={1} onSlideChange={() => console.log("slide change")} onSwiper={(swiper) => console.log(swiper)}>
+                    <SwiperSlide>
+                        <div style={{ background: "#eee", padding: "40px" }}>Slide 1</div>
+                    </SwiperSlide>
+                    <SwiperSlide>
+                        <div style={{ background: "#ccc", padding: "40px" }}>Slide 2</div>
+                    </SwiperSlide>
+                    <SwiperSlide>
+                        <div style={{ background: "#aaa", padding: "40px" }}>Slide 3</div>
+                    </SwiperSlide>
+                </Swiper>
+
                 <div className="flex w-full pb-[24px] gap-x-[12px] items-center border-b border-lightGray4 md:gap-x-[40px] lg:pb-[40px]">
                     <div className="rounded-[6px] overflow-hidden">
                         <Image src="/common/studio1.png" alt="スタジオ画像" width={200} height={135} className="w-[120px] h-[81px] object-contain lg:w-[200px] lg:h-[135px] mx-auto" />

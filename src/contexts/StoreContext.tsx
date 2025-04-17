@@ -6,22 +6,17 @@ import { Store } from "@/types/store";
 
 type StoreContextType = {
     currentStore: Store | null;
-    loading: boolean;
-    error: string | null;
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     const { storeId } = useParams();
-    const [currentStore, setCurrentStore] = useState<Store | null>(null as Store | null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [currentStore, setCurrentStore] = useState<Store | null>(null);
 
     useEffect(() => {
         if (storeId && typeof storeId === "string") {
             const fetchStore = async () => {
-                setLoading(true);
                 try {
                     const response = await fetch(`/api/reservation/store/${storeId}`);
 
@@ -33,9 +28,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
                     console.log("fetchした店舗データの中身", data);
                     setCurrentStore(data);
                 } catch (error) {
-                    setError(error instanceof Error ? error.message : "Unknown error");
-                } finally {
-                    setLoading(false);
+                    console.log(error instanceof Error ? error.message : "Unknown error");
                 }
             };
 
@@ -43,7 +36,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [storeId]);
 
-    return <StoreContext.Provider value={{ currentStore, loading, error }}>{children}</StoreContext.Provider>;
+    return <StoreContext.Provider value={{ currentStore }}>{children}</StoreContext.Provider>;
 };
 
 export const useStore = () => {

@@ -1,5 +1,5 @@
 export interface Studio {
-    id: number;
+    id: string;
     name: string;
     imageUrlFirst: string;
     businessStartTime?: string;

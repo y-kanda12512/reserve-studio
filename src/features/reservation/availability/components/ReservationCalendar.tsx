@@ -4,19 +4,18 @@ import React, { Dispatch, memo, SetStateAction, useCallback, useEffect, useState
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
+import { useReservation } from "../../contexts/ReservationContext";
 
 type calenderProps = {
     selectedDate: string;
     setSelectedDate: Dispatch<SetStateAction<string>>;
 };
 
-// 現在選択しているスタジオの予約状況
-const DemoCalendarComponent = ({ selectedDate, setSelectedDate }: calenderProps) => {
+const CalendarComponent = ({ selectedDate, setSelectedDate }: calenderProps) => {
+    const { setReservationData } = useReservation();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);
 
-    // ボタンにフォーカスが当たっている時のスタイル
-    // ボタンとエリアの要素を取得
     const prevArea = document.querySelector(".fc-prev-area");
     const nextArea = document.querySelector(".fc-next-area");
     const prevButton = document.querySelector(".fc-prev-button");
@@ -154,7 +153,7 @@ const DemoCalendarComponent = ({ selectedDate, setSelectedDate }: calenderProps)
 
         setSelectedInfo(selectInfo);
         setSelectedDate(selectInfo.dateStr);
-        // fetchTimeSlots(selectInfo.dateStr);
+        setReservationData({ selectedDate: selectInfo.dateStr });
     };
 
     // より確実にセルの色更新を行うためuseEffectを使用する
@@ -231,7 +230,7 @@ const DemoCalendarComponent = ({ selectedDate, setSelectedDate }: calenderProps)
                     titleFormat={{ year: "numeric", month: "long" }}
                     selectable={false}
                     dateClick={handleDateSelect}
-                    dayCellContent={(arg) => {
+                    dayCellContent={(arg: any) => {
                         return arg.date.getDate();
                     }}
                     datesSet={handleViewDatesSet}
@@ -241,4 +240,4 @@ const DemoCalendarComponent = ({ selectedDate, setSelectedDate }: calenderProps)
     );
 };
 
-export const DemoCalendar = memo(DemoCalendarComponent);
+export const ReservationCalendar = memo(CalendarComponent);

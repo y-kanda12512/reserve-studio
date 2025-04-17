@@ -8,7 +8,6 @@ type StudioContextType = {
     studios: Studio[] | null;
     setStudioId: Dispatch<SetStateAction<string>>;
     currentStudio: Studio | null;
-    setCurrentStudio: (studio: Studio | null) => void;
 };
 
 const StudioContext = createContext<StudioContextType | undefined>(undefined);
@@ -63,7 +62,7 @@ export const StudioProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [studioId]);
 
-    return <StudioContext.Provider value={{ studios, setStudioId, currentStudio, setCurrentStudio }}>{children}</StudioContext.Provider>;
+    return <StudioContext.Provider value={{ studios, setStudioId, currentStudio }}>{children}</StudioContext.Provider>;
 };
 
 export const useStudio = () => {

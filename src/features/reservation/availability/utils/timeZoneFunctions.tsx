@@ -1,3 +1,4 @@
+import { getWeekday } from "@/utils/dateUtils";
 import { ReservationUnavailableTimes } from "../types/reservationUnavailableTimes";
 import { ReservationUnavailableTimesDateType } from "../types/reservationUnavailableTimesDateType";
 import { TimeSlot } from "../types/timeSlot";
@@ -82,9 +83,7 @@ function unreservableTimeOutput(reservableBusinessHours: Date[], reservationUnav
 
 export const formatSelectedDate = (selectedDate: string) => {
     const date = new Date(selectedDate);
-
-    const daysOfWeek = ["日", "月", "火", "水", "木", "金", "土"];
-    const dayOfWeek = daysOfWeek[date.getDay()];
+    const dayOfWeek = getWeekday(selectedDate);
 
     const year = date.getFullYear();
     const month = date.getMonth() + 1;

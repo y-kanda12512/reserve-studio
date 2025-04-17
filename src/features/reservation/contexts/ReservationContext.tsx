@@ -1,8 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { PaymentMethod } from "@/constants/paymentMethod";
 import { Option } from "@/features/reservation/options/types/option";
+import { PaymentMethod } from "@/app/constants/paymentMethod";
 
 // ReservationData 型の定義
 export type ReservationData = {

@@ -1,8 +1,13 @@
-import { useReservation } from "@/contexts/ReservationContext";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-type ReservationSubmitAreaProps = { selectedDate: string; reservationStartTime: string; reservationEndTime: string; numberOfPeoPle: number; totalAmount: number };
+type ReservationSubmitAreaProps = {
+    selectedDate: string;
+    reservationStartTime: string;
+    reservationEndTime: string;
+    numberOfPeoPle: number;
+    totalAmount: number;
+};
 
 export const ReservationSubmitArea = ({ selectedDate, reservationStartTime, reservationEndTime, numberOfPeoPle, totalAmount }: ReservationSubmitAreaProps) => {
     const params = useParams();
@@ -25,7 +30,6 @@ export const ReservationSubmitArea = ({ selectedDate, reservationStartTime, rese
 
     const handleSubmit = () => {
         setReservationData({
-            selectedDate: selectedDate,
             reservationStartTime: reservationStartTime,
             reservationEndTime: reservationEndTime,
             numberOfPeoPle: numberOfPeoPle,
@@ -38,10 +42,10 @@ export const ReservationSubmitArea = ({ selectedDate, reservationStartTime, rese
     return (
         <div className="w-full fixed bottom-[0] left-[0] bg-white p-[20px] z-10">
             <div className="flex justify-between">
-                <button type="button" className="p-10 text-[#3C5ADA]" onClick={() => window.close()}>
+                <button type="button" className="p-10 text-accent" onClick={() => window.close()}>
                     閉じる
                 </button>
-                <button type="button" className="reservation-submit-button inactive p-5 bg-[#3C5ADA] text-white" onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
+                <button type="button" className="reservation-submit-button inactive p-5 bg-accent text-white" onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
                     選択の日付で予約する
                 </button>
             </div>

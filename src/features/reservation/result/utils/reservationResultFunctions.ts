@@ -1,6 +1,6 @@
-import { ReservationData } from "@/contexts/ReservationContext";
-import { generateReservationNumber } from "./generateReservationNumber";
+import { ReservationData } from "../../contexts/ReservationContext";
 import { ReservationDataFormatType } from "../types/reservationDataFormatType";
+import { generateReservationNumber } from "./generateReservationNumber";
 
 export const reservationDataFormat = (userId: string, studioId: string, data: ReservationData) => {
     return {

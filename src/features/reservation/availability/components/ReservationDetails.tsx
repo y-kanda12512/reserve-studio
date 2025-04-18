@@ -1,13 +1,13 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import Image from "next/image";
+import { useParams } from "next/navigation";
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { ReservationUnavailableTimes } from "@features/reservation/availability/types/reservationUnavailableTimes";
-import { TimeSlot } from "@features/reservation/availability/types/timeSlot";
-import { fetchReservationTime, formatSelectedDate, getAvailableTimeSlots, parseTimeToMinutes, reservableJudge, reservableTimeOutputBusinessHours, reservationTimeCalculation, totalAmountCalculation } from "@features/reservation/availability/utils/timeZoneFunctions";
-import { createReservationTimeString, createReservationTotalAmountString } from "../utils/resultStringFunctions";
 import { useStudio } from "@/features/reservation/studioSelection/contexts/StudioContext";
+import { TimeSlot } from "../types/timeSlot";
+import { ReservationUnavailableTimes } from "../types/reservationUnavailableTimes";
+import { fetchReservationTime, formatSelectedDate, getAvailableTimeSlots, parseTimeToMinutes, reservableJudge, reservableTimeOutputBusinessHours, reservationTimeCalculation, totalAmountCalculation } from "../utils/timeZoneFunctions";
+import { createReservationTimeString, createReservationTotalAmountString } from "../utils/resultStringFunctions";
 
 type ReservationDetailsProps = {
     selectedDate: string;

@@ -1,12 +1,12 @@
 "use client";
 
-import { useReservation } from "@/contexts/ReservationContext";
 import { useParams } from "next/navigation";
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { StudioInstrument } from "../types/studioInstrument";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
-import { consumptionTax } from "@/constants/taxRate";
 import { Option } from "@/features/reservation/options/types/option";
+import { useReservation } from "../../contexts/ReservationContext";
+import { consumptionTax } from "@/app/constants/taxRate";
 
 type InstrumentSelection = {
     checked: boolean;
@@ -181,19 +181,19 @@ export const ReservationOptionsList = () => {
     if (error) return <p>Error: {error}</p>;
 
     return (
-        <div>
+        <>
             {Object.keys(instrumentsByCategory).map((category) => (
-                <details key={category}>
-                    <summary>{category}</summary>
-                    <div>
+                <details key={category} className="js-details">
+                    <summary className="js-summary res-info-form__option-title text-sm pt-[10px] pr-[12px] pb-[9px] pl-[12px] font-semibold border border-darkGray9 bg-lightGray4 relative before:content-[''] before:absolute before:origin-center before:right-[14px] before:top-1/2 before:-translate-y-1/2 before:w-[12px] before:h-[16px] before:rotate-[90deg] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:transition-transform before:duration-300">{category}</summary>
+                    <div className="flex justify-between items-center gap-x-2 p-2 border border-lightGray4 min-h-[47px]">
                         {instrumentsByCategory[category].map((instrument: StudioInstrument) => {
                             const selection = selectedInstruments[instrument.id] || { checked: false, quantity: 0 };
                             const isDisabled = instrument.availableForLoan === 0;
 
                             return (
-                                <div key={instrument.id} className={`flex items-center space-x-2 mb-2 p-2 rounded ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
+                                <div key={instrument.id} className={`flex flex-col gap-y-2 items-center space-x-2 mb-2 p-2 rounded ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
                                     {/* チェックボックスと機材名 */}
-                                    <div className="flex items-center space-x-1">
+                                    <div className="res-info-form__option-checkbox-label flex items-center gap-2 cursor-pointer flex items-center space-x-1">
                                         <input
                                             type="checkbox"
                                             checked={selection.checked}
@@ -253,6 +253,6 @@ export const ReservationOptionsList = () => {
                 <div className="mt-4 font-bold text-right">消費税: ¥{consumptionTaxAmount}</div>
                 <div className="mt-4 font-bold text-right">合計金額: ¥{resultAmount}</div>
             </div>
-        </div>
+        </>
     );
 };

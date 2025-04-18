@@ -1,10 +1,10 @@
 import Image from "next/image";
-import ReservationLayout from "../../studioSelection/layout";
+import { ReservationProvider } from "@/features/reservation/contexts/ReservationContext";
 
 export default function ReservationsAvailabilityPage() {
     return (
         <>
-            <ReservationLayout>
+            <ReservationProvider>
                 <h1 className="font-bold text-center lg:text-[28px]">スタジオ空き状況</h1>
                 <div className="flex justify-between gap-x-[10px] max-w-[777px] mx-auto mt-[16px] lg:gap-x-[14px]">
                     <div className="w-[calc((144/777)*100%)]">
@@ -268,7 +268,7 @@ export default function ReservationsAvailabilityPage() {
                         </div>
                     </div>
                 </div>
-            </ReservationLayout>
+            </ReservationPro>
         </>
     );
 }

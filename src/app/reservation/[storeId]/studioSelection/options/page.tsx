@@ -1,34 +1,70 @@
-import Script from "next/script";
-import ReservationLayout from "../../../layout";
+import { useReservation } from "@/features/reservation/contexts/ReservationContext";
+import { deleteSessionInfo, getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function ReservationOptionPage() {
-    return (
-        <ReservationLayout>
-            <Script src="/js/reservationCheckbox.js" strategy="afterInteractive"></Script>
-            <h1 className="font-bold text-center lg:text-[28px]">オプション設定</h1>
-            <div className="flex justify-between gap-x-[10px] max-w-[777px] mx-auto mt-[16px] lg:gap-x-[14px]">
-                <div className="w-[calc((144/777)*100%)]">
-                    <div className="h-2 bg-lightGray2"></div>
-                    <p className="mt-2 text-center text-[12px] font-light tracking-[1.6px]">予約内容</p>
-                </div>
-                <div className="w-[calc((144/777)*100%)]">
-                    <div className="h-2 bg-accent"></div>
-                    <p className="mt-2 text-center text-[12px] font-light tracking-[1.6px]">オプション設定</p>
-                </div>
-                <div className="w-[calc((144/777)*100%)]">
-                    <div className="h-2 bg-lightGray2"></div>
-                    <p className="mt-2 text-center text-[12px] font-light tracking-[1.6px]">支払情報</p>
-                </div>
-                <div className="w-[calc((144/777)*100%)]">
-                    <div className="h-2 bg-lightGray2"></div>
-                    <p className="mt-2 text-center text-[12px] font-light tracking-[1.6px]">最終確認</p>
-                </div>
-                <div className="w-[calc((144/777)*100%)]">
-                    <div className="h-2 bg-lightGray2"></div>
-                    <p className="mt-2 text-center text-[12px] font-light tracking-[1.6px]">予約完了</p>
-                </div>
-            </div>
+    const params = useParams();
+    const { studioId } = params;
+    const router = useRouter();
+    const { reservationData } = useReservation();
 
+    console.log("reservationData:options時点", reservationData);
+
+    useEffect(() => {
+        // 1. reservationData の必須フィールドのチェック
+        if (!reservationData.selectedDate || !reservationData.reservationStartTime || !reservationData.reservationEndTime) {
+            deleteSessionInfo();
+            alert("日付と時間は必ず設定してください");
+            router.push(`/reservation/${studioId}/availability`);
+            localStorage.removeItem("reservationData");
+            return;
+        }
+
+        // 2. セッション情報のチェック
+        const sessionData = getSessionInfo();
+        console.log("sessionDataの中身Options時点", sessionData);
+
+        if (!sessionData) {
+            router.push(`/reservation/${studioId}/sessionExpired`);
+            localStorage.removeItem("reservationData");
+            return;
+        }
+
+        const currentTime = Date.now();
+        const allowedDuration = 30 * 60 * 1000;
+        if (currentTime - sessionData.timestamp > allowedDuration) {
+            router.push(`/reservation/${studioId}/sessionError`);
+            localStorage.removeItem("reservationData");
+            return;
+        }
+
+        if (sessionData.orderIndex === 3) {
+            const answer = confirm("入力データが失われますがよろしいですか？");
+            if (answer) {
+                sessionData.orderIndex = 1;
+            } else {
+                router.push(`/reservation/${studioId}/payment`);
+                return;
+            }
+        }
+
+        // 4. 順番（orderIndex）のチェック
+        if (sessionData.orderIndex !== 1 && sessionData.orderIndex !== 2) {
+            router.push(`/reservation/${studioId}/reservationOrderError`);
+            localStorage.removeItem("reservationData");
+            return;
+        }
+
+        // 5. 正常な場合、セッション情報を更新
+        sessionData.lastVisitedPage = "options";
+        sessionData.timestamp = currentTime;
+        sessionData.orderIndex = 2;
+        setSessionInfo(sessionData, 60 * 30);
+    }, [router]);
+
+    return (
+        <>
             <div className="flex flex-col justify-between items-start max-w-[800px] mx-auto mt-6 gap-y-6 lg:mt-10">
                 <div className="w-full">
                     <h2 className="text-base font-bold mb-3 lg:text-lg">オプション機材</h2>
@@ -373,6 +409,6 @@ export default function ReservationOptionPage() {
                     </div>
                 </div>
             </div>
-        </ReservationLayout>
+        </>
     );
 }

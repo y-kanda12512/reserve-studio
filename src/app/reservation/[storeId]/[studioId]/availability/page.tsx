@@ -1,5 +1,5 @@
+import ReservationLayout from "@/app/reservation/layout";
 import Image from "next/image";
-import ReservationLayout from "../../layout";
 
 export default function ReservationsAvailabilityPage() {
     return (

@@ -18,12 +18,12 @@ body.no-scroll {
     visibility: visible;
     display: block;
 }
-
 /* 予約送信ボタン切り替え */
 .submit-btn.inactive {
     background: #d9d9d9;
     border-color: transparent;
     color: #fff;
+    pointer-events: none;
 }
 .res-info-form__submit-area.js-show {
     opacity: 1;
@@ -97,7 +97,6 @@ summary::marker {
 .reservation-privacy__input:checked + span::after {
     opacity: 1;
 }
-
 .reservation-privacy__label-text {
     width: fit-content;
     padding-left: 32px;

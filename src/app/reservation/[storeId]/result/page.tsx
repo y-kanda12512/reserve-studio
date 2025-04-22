@@ -1,6 +1,7 @@
 import Image from "next/image";
-import ReservationLayout from "../../layout";
+import ReservationLayout from "@/app/reservation/layout";
 import Script from "next/script";
+import Link from "next/link";
 
 export default function ReservationResultPage() {
     return (
@@ -168,9 +169,9 @@ export default function ReservationResultPage() {
                             <label htmlFor="your-privacy" className="cursor-pointer">
                                 <input type="checkbox" id="your-privacy" className="reservation-privacy__input" />
                                 <span className="reservation-privacy__label-text">
-                                    <a className="text-accent" target="_blank" href="#">
+                                    <Link className="text-accent" target="_blank" href="#">
                                         プライバシーポリシー
-                                    </a>
+                                    </Link>
                                     に同意する
                                 </span>
                             </label>

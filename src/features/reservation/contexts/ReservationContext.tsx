@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Option } from "@/features/reservation/options/types/option";
-import { PaymentMethod } from "@/app/constants/paymentMethod";
+import { PaymentMethod } from "@/constants/paymentMethod";
 
 // ReservationData 型の定義
 export type ReservationData = {
@@ -12,6 +12,7 @@ export type ReservationData = {
     reservationEndTime: string;
     numberOfPeoPle: number;
     baseTotalAmount: number;
+    amountPlan?: string;
 
     // STEP2
     options: Option[];
@@ -36,6 +37,7 @@ export const defaultData: ReservationData = {
     reservationEndTime: "",
     numberOfPeoPle: 1,
     baseTotalAmount: 0,
+    amountPlan: "basic",
     options: [],
     optionTotalAmount: 0,
     amountExcludingTax: 0,

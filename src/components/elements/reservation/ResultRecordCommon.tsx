@@ -1,0 +1,15 @@
+import { memo } from "react";
+
+type Props = {
+    label: string;
+    value: string;
+};
+
+export const ResultRecordCommon = memo(({ label, value }: Props) => {
+    return (
+        <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
+            <p className="text-[11px] font-light text-darkGray2">{label}</p>
+            <p className="mt-1 text-[16px] font-semibold text-accent">¥{value}</p>
+        </div>
+    );
+});

@@ -1,5 +1,7 @@
+"use client";
+
 import { useReservation } from "@/features/reservation/contexts/ReservationContext";
-import { ReservationOptionsList } from "@/features/reservation/options/components/ReservationOptionsList";
+import { ReservationOptionsList } from "@/features/reservation/options/components/ResultRecordOptionItemOptionsPage";
 import { ReservationSubmitArea } from "@/features/reservation/options/components/ReservationSubmitArea";
 import { deleteSessionInfo, getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
 import { useParams, useRouter } from "next/navigation";

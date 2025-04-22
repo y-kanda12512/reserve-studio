@@ -11,7 +11,7 @@ type NewCreditCardFormProps = {
     setNewCreditCardExpiryUserName: (value: string) => void;
 };
 
-const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName }) => {
+export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName }) => {
     const today = new Date();
     const currentYear = today.getFullYear();
     const currentMonth = today.getMonth() + 1;
@@ -57,29 +57,29 @@ const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, han
     };
 
     return (
-        <div className="account-info__table">
+        <div className="flex flex-col gap-y-[14px] lg:gap-y-0">
             {/* カード番号 */}
-            <div className="account-info__record">
-                <div className="account-info__table-head account-info__table-head-center">カード番号</div>
-                <div className="account-info__table-body">
+            <div className="flex flex-col lg:flex-row">
+                <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-t lg:border-t-lightGray4 lg:border-b lg:border-b-white">カード番号</div>
+                <div className="w-full text-[14px] leading-[1.5] mt-2 lg:mt-0 lg:px-3 lg:py-3 lg:border-t lg:border-b lg:border-lightGray4 lg:border-r lg:font-semibold">
                     <div className="credit-register-body">
-                        <input type="text" className="account-info__text-input" placeholder="例） 1234567890123456" value={newCreditCardNumber} onChange={(e) => setNewCreditCardNumber(e.target.value)} onBlur={validateCardNumber} />
+                        <input type="text" className="account-info__text-input w-full border border-gray-300 p-2 rounded" placeholder="例） 1234567890123456" value={newCreditCardNumber} onChange={(e) => setNewCreditCardNumber(e.target.value)} onBlur={validateCardNumber} />
                         {cardNumberError && <p className="error-message">{cardNumberError}</p>}
-                        <p className="credit-register-body__text">クレジットカードに記載されているカード番号を入力してください（ハイフン等は省く）</p>
+                        <p className="credit-register-body__text mt-2 text-[13px] text-darkGray7">クレジットカードに記載されているカード番号を入力してください（ハイフン等は省く）</p>
                     </div>
                 </div>
             </div>
 
             {/* カード有効期限 */}
-            <div className="account-info__record">
-                <div className="account-info__table-head account-info__table-head-center">カード有効期限</div>
-                <div className="account-info__table-body">
+            <div className="flex flex-col lg:flex-row">
+                <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-t lg:border-t-lightGray4 lg:border-b lg:border-b-white">カード有効期限</div>
+                <div className="w-full mt-2 grid items-center justify-items-start lg:mt-0 lg:px-3 lg:py-3 lg:border-t lg:border-b lg:border-lightGray4 lg:border-r">
                     <div className="credit-register-body">
-                        <div className="credit-register-body__selects">
+                        <div className="flex gap-x-6">
                             {/* 有効年 */}
-                            <div className="credit-register-body__select-container">
-                                <div className="credit-register-body__select-wrap">
-                                    <select title="有効年" name="year" id="year" className="credit-register-body__select" onChange={handleYearChange} value={selectedYear}>
+                            <div className="flex items-center gap-x-2">
+                                <div className="relative before:content-[''] before:absolute before:w-[11px] before:h-[16px] before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain">
+                                    <select title="有効年" name="year" id="year" className="pt-[7px] pr-[34px] pb-[7px] pl-[14px] rounded border border-gray-300 bg-white appearance-none" onChange={handleYearChange} value={selectedYear}>
                                         {years.map((year) => (
                                             <option key={year} value={year}>
                                                 {year}
@@ -90,9 +90,17 @@ const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, han
                                 <span>年</span>
                             </div>
                             {/* 有効月 */}
-                            <div className="credit-register-body__select-container">
+                            <div className="flex items-center gap-x-2">
                                 <div className="credit-register-body__select-wrap">
-                                    <select title="有効月" name="month" id="month" className="credit-register-body__select" value={newCreditCardExpiryMonth || ""} onChange={(e) => setNewCreditCardExpiryMonth(Number(e.target.value))} onBlur={validateExpiryMonth}>
+                                    <select
+                                        title="有効月"
+                                        name="month"
+                                        id="month"
+                                        className="relative before:content-[''] before:absolute before:w-[11px] before:h-[16px] before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain"
+                                        value={newCreditCardExpiryMonth || ""}
+                                        onChange={(e) => setNewCreditCardExpiryMonth(Number(e.target.value))}
+                                        onBlur={validateExpiryMonth}
+                                    >
                                         <option value="">--</option>
                                         {months.map((month) => (
                                             <option key={month} value={month}>
@@ -111,11 +119,11 @@ const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, han
             </div>
 
             {/* カード名義 */}
-            <div className="account-info__record">
-                <div className="account-info__table-head account-info__table-head-center">カード名義</div>
-                <div className="account-info__table-body">
-                    <div className="credit-register-body">
-                        <input type="text" className="account-info__text-input" placeholder="例） TRY OUT" value={newCreditCardExpiryUserName} onChange={(e) => setNewCreditCardExpiryUserName(e.target.value)} onBlur={validateCardholder} />
+            <div className="flex flex-col lg:flex-row">
+                <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-t lg:border-t-lightGray4 lg:border-b lg:border-b-white">カード名義</div>
+                <div className="w-full text-[14px] grid items-center justify-items-start leading-[1.5] mt-2 lg:mt-0 lg:px-3 lg:py-3 lg:border-t lg:border-b lg:border-lightGray4 lg:border-r lg:font-semibold">
+                    <div className="w-full">
+                        <input type="text" className="account-info__text-input w-full border border-gray-300 p-2 rounded" placeholder="例） TRY OUT" value={newCreditCardExpiryUserName} onChange={(e) => setNewCreditCardExpiryUserName(e.target.value)} onBlur={validateCardholder} />
                         {cardholderError && <p className="error-message">{cardholderError}</p>}
                     </div>
                 </div>
@@ -123,5 +131,3 @@ const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, han
         </div>
     );
 };
-
-export default NewCreditCardForm;

@@ -6,19 +6,16 @@ import { StudioInstrument } from "../types/studioInstrument";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { Option } from "@/features/reservation/options/types/option";
 import { useReservation } from "../../contexts/ReservationContext";
-import { consumptionTax } from "@/app/constants/taxRate";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
-
-type InstrumentSelection = {
-    checked: boolean;
-    quantity: number;
-};
+import { InstrumentSelection } from "../types/InstrumentSelection";
+import { consumptionTax } from "@/constants/taxRate";
+import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
+import { ResultRecordOptionItemOptionsPage } from "./ResultRecordOptionItem";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
     const { studioId } = useParams();
-    const [loading, setLoading] = useState(true);
-    const [studioInstrument, setStudioInstruments] = useState<StudioInstrument[]>([]);
+    const [studioInstruments, setStudioInstruments] = useState<StudioInstrument[]>([]);
 
     // 各機材の選択状態を管理
     const [selectedInstruments, setSelectedInstruments] = useState<Record<number, InstrumentSelection>>({});
@@ -26,7 +23,6 @@ export const ReservationOptionsList = () => {
     useEffect(() => {
         if (studioId && typeof studioId === "string") {
             const fetchStudioInstruments = async () => {
-                setLoading(true);
                 try {
                     const response = await fetch(`/api/studioInstruments/${studioId}/reservationOptions`);
                     if (!response.ok) {
@@ -41,17 +37,15 @@ export const ReservationOptionsList = () => {
                     }
                 } catch (error: any) {
                     console.log(error instanceof Error ? error.message : "Unknown error");
-                } finally {
-                    setLoading(false);
                 }
-            };
 
-            fetchStudioInstruments();
+                fetchStudioInstruments();
+            };
         }
     }, [studioId]);
 
     // カテゴリごとにグループ化
-    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(studioInstrument), [studioInstrument]);
+    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(studioInstruments), [studioInstruments]);
 
     // チェックボックス変更時のハンドラー
     const handleCheckboxChange = (instrumentId: number) => {
@@ -116,15 +110,13 @@ export const ReservationOptionsList = () => {
     // 数量入力の直接編集
     const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, instrument: StudioInstrument) => {
         const value = Number(e.target.value);
-        if (isNaN(value)) return; // 数値以外は無視（type="number" でも安全策）
+        if (isNaN(value)) return;
 
-        // 1未満の場合はアラート表示し、状態更新を行わない
         if (value < 1) {
             alert("貸出数は1以下にできません");
             return;
         }
 
-        // instrument.availableForLoan を超えた場合も同様にアラート表示
         if (value > instrument.availableForLoan) {
             alert("貸出可能数を超えることはできません");
             return;
@@ -148,10 +140,10 @@ export const ReservationOptionsList = () => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
-                const instrument = studioInstrument.find((inst) => inst.id === Number(id));
+                const instrument = studioInstruments.find((inst) => inst.id === Number(id));
                 return instrument ? sum + instrument.pricePerHour * selection.quantity : sum;
             }, 0);
-    }, [selectedInstruments, studioInstrument]);
+    }, [selectedInstruments, studioInstruments]);
 
     // スタジオ料金 + オプション料金の税別合計
     const amountExcludingTax = useMemo(() => {
@@ -172,7 +164,7 @@ export const ReservationOptionsList = () => {
         const updatedOptions: Option[] = Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {
-                const instrument = studioInstrument.find((inst) => inst.id === Number(id));
+                const instrument = studioInstruments.find((inst) => inst.id === Number(id));
                 return instrument
                     ? {
                           name: instrument.name,
@@ -197,8 +189,6 @@ export const ReservationOptionsList = () => {
             resultAmount: resultAmount,
         });
     }, [optionTotalAmount, amountExcludingTax, consumptionTaxAmount, resultAmount]);
-
-    if (loading) return <p>Loading...</p>;
 
     return (
         <>
@@ -268,61 +258,12 @@ export const ReservationOptionsList = () => {
 
             <div className="p-2 mt-[60px] bg-lightGray4 rounded lg:mt-[80px]">
                 <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                    <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
-                        <p className="text-[11px] font-light text-darkGray2">利用日時</p>
-                        <p className="mt-1 text-[16px] font-semibold text-accent">
-                            {getMonth(reservationData.selectedDate)}/{getDate(reservationData.selectedDate)}({getWeekday(reservationData.selectedDate)}) {reservationData.reservationStartTime} 〜{reservationData.reservationEndTime}
-                        </p>
-                    </div>
-                    <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
-                        <div className="flex justify-between gap-x-5">
-                            <p className="text-[12px] font-semibold text-darkGray2">スタジオ料金 {reservationData.numberOfPeoPle}名</p>
-                            <p className="text-[16px] font-semibold">¥{reservationData.baseTotalAmount}</p>
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
-                        <div className="flex justify-between gap-x-5">
-                            <p className="text-[12px] font-semibold text-darkGray2">オプション料金</p>
-                            <p className="text-[16px] font-semibold">¥{optionTotalAmount}</p>
-                        </div>
-                        <div>
-                            {Object.entries(selectedInstruments)
-                                .filter(([, selection]) => selection.checked)
-                                .map(([id, selection]) => {
-                                    const instrument = studioInstrument.find((inst) => inst.id === Number(id));
-                                    if (!instrument) return null;
-                                    return (
-                                        <div key={id} className="flex justify-between items-center border-b border-gray-200 py-2">
-                                            <div className="flex justify-between gap-x-2">
-                                                <div className="text-[12px] font-light">{instrument.name}</div>
-                                                <div className="flex justify-between gap-x-5 w-[92px] flex-shrink-0">
-                                                    <div className="whitespace-nowrap text-[12px] font-light">{selection.quantity}個</div>
-                                                    <div className="text-[12px] font-light font-semibold">¥{instrument.pricePerHour * selection.quantity}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
-                        <div className="flex justify-between gap-x-5">
-                            <p className="text-[12px] font-semibold text-darkGray2">税別</p>
-                            <p className="text-[16px] font-semibold">¥{amountExcludingTax}</p>
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
-                        <div className="flex justify-between gap-x-5">
-                            <p className="text-[12px] font-semibold text-darkGray2">消費税</p>
-                            <p className="text-[16px] font-semibold">¥{consumptionTaxAmount}</p>
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-y-1">
-                        <div className="flex justify-between gap-x-5">
-                            <p className="sum text-[12px] font-semibold text-darkGray2 lg:text-[18px]">合計金額</p>
-                            <p className="sum text-[16px] font-semibold lg:text-[18px]">¥{resultAmount}</p>
-                        </div>
-                    </div>
+                    <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
+                    <ResultRecordCommon label="スタジオ料金" value={reservationData.baseTotalAmount.toString()} />
+                    <ResultRecordOptionItemOptionsPage value={`${optionTotalAmount}`} selectedInstruments={selectedInstruments} studioInstruments={studioInstruments} />
+                    <ResultRecordCommon label="税別" value={`${amountExcludingTax}`} />
+                    <ResultRecordCommon label="消費税" value={`${consumptionTaxAmount}`} />
+                    <ResultRecordCommon label="合計金額" value={`${resultAmount}`} />
                 </div>
             </div>
         </>

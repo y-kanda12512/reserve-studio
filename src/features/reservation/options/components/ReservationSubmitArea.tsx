@@ -1,5 +1,5 @@
-import { useReservation } from "@/contexts/ReservationContext";
 import { useParams, useRouter } from "next/navigation";
+import { useReservation } from "../../contexts/ReservationContext";
 
 export const ReservationSubmitArea = () => {
     const params = useParams();
@@ -9,9 +9,9 @@ export const ReservationSubmitArea = () => {
 
     const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
         if (!reservationData.options || reservationData.options.length === 0) {
-            e.preventDefault(); // リンクの遷移を阻止
+            e.preventDefault();
             const answer = confirm("オプション機材が選択されていませんがよろしいですか？");
-            if (!answer) return; // キャンセルした場合は処理を終了
+            if (!answer) return;
         }
 
         router.push(`/reservation/${studioId}/payment`);

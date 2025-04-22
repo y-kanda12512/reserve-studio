@@ -18,11 +18,13 @@
         "bcryptjs": "^3.0.2",
         "clsx": "^2.1.1",
         "fullcalendar": "^6.1.17",
+        "firebase": "^11.5.0",
         "next": "^15.2.4",
         "nookies": "^2.5.2",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
-        "swiper": "^11.2.6"
+        "swiper": "^11.2.6",
+        "zod": "^3.24.2"
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3",

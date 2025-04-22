@@ -6,6 +6,7 @@ import { ReservationSubmitArea } from "@/features/reservation/result/components/
 import { useStudio } from "@/features/reservation/selectedStudio/contexts/StudioContext";
 import { getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
 import Image from "next/image";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Script from "next/script";
 import { useEffect } from "react";
@@ -165,9 +166,9 @@ export default function ReservationResultPage() {
                         <label htmlFor="your-privacy" className="cursor-pointer">
                             <input type="checkbox" id="your-privacy" className="reservation-privacy__input" />
                             <span className="reservation-privacy__label-text">
-                                <a className="text-accent" target="_blank" href="#">
+                                <Link className="text-accent" target="_blank" href="#">
                                     プライバシーポリシー
-                                </a>
+                                </Link>
                                 に同意する
                             </span>
                         </label>

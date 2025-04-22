@@ -44,8 +44,8 @@ export const Footer = () => {
                                 </div>
                             </div>
                             <ul className="flex flex-wrap gap-x-3 mt-[14px]">
-                                {["運営会社", "約款", "特定商取引法に基づく表示", "ヘルプ"].map((text, index) => (
-                                    <li key={index}>
+                                {["運営会社", "約款", "特定商取引法に基づく表示", "ヘルプ"].map((text) => (
+                                    <li key={text}>
                                         <Link href="" className="text-[14px] font-light transition-opacity duration-300 hover:opacity-70">
                                             {text}
                                         </Link>

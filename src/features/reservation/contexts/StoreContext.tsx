@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Store } from "@/types/store";
+import { buildQueryString } from "@/utils/buildQueryString";
 
 type StoreContextType = {
     currentStore: Store | null;
@@ -14,11 +15,21 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     const { storeId } = useParams();
     const [currentStore, setCurrentStore] = useState<Store | null>(null);
 
+    const initialQueryParams = {
+        fields: ["id", "name"],
+        offset: 0,
+        limit: 100,
+        order: "updated_date",
+        sort: "desc",
+    };
+
+    const qs = buildQueryString(initialQueryParams);
+
     useEffect(() => {
         if (storeId && typeof storeId === "string") {
             const fetchStore = async () => {
                 try {
-                    const response = await fetch(`/api/reservation/store/${storeId}`);
+                    const response = await fetch(`/api/store/${storeId}?${qs}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch store: ${response.status}`);

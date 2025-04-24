@@ -3,6 +3,7 @@
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react";
 import { Studio } from "@/types/studio";
 import { useParams } from "next/navigation";
+import { buildQueryString } from "@/utils/buildQueryString";
 
 type StudioContextType = {
     studios: Studio[] | null;
@@ -18,11 +19,21 @@ export const StudioProvider = ({ children }: { children: React.ReactNode }) => {
     const [studios, setStudios] = useState<Studio[] | null>(null);
     const [currentStudio, setCurrentStudio] = useState<Studio | null>(null);
 
+    const initialQueryParams = {
+        fields: ["id", "name"],
+        offset: 0,
+        limit: 100,
+        order: "updated_date",
+        sort: "desc",
+    };
+
+    const qs = buildQueryString(initialQueryParams);
+
     useEffect(() => {
         if (storeId && typeof storeId === "string") {
             const fetchStudios = async () => {
                 try {
-                    const response = await fetch(`/api/reservation/studios/${storeId}`);
+                    const response = await fetch(`/api/studios/${storeId}/${qs}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch studio: ${response.status}`);

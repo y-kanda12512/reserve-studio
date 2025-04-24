@@ -8,49 +8,55 @@ import { ReservationStepsHeader } from "@/features/reservation/components/Reserv
 import { StudioProvider, useStudio } from "@/features/reservation/selectedStudio/contexts/StudioContext";
 
 export default function ReservationContentLayout({ children }: { children: React.ReactNode }) {
+    return (
+        <StudioProvider>
+            <ReservationContentBody>{children}</ReservationContentBody>
+        </StudioProvider>
+    );
+}
+
+function ReservationContentBody({ children }: { children: React.ReactNode }) {
     const { currentStore } = useStore();
     const { currentStudio } = useStudio();
     const { reservationData } = useReservation();
 
     return (
-        <StudioProvider>
-            <div className="pb-[60px] lg:pb-[100px]">
-                <ReservationStepsHeader />
-                <div className="w-full">
-                    <div className="flex w-full pb-[24px] gap-x-[12px] items-center border-b border-lightGray4 md:gap-x-[40px] lg:pb-[40px]">
-                        <div className="rounded-[6px] overflow-hidden">
-                            <Image src={`${currentStudio?.imageUrlFirst}`} alt="スタジオ画像" width={200} height={135} className="w-[120px] h-[81px] object-contain lg:w-[200px] lg:h-[135px] mx-auto" />
+        <div className="pb-[60px] lg:pb-[100px]">
+            <ReservationStepsHeader />
+            <div className="w-full">
+                <div className="flex w-full pb-[24px] gap-x-[12px] mt-[24px] items-center border-b border-lightGray4 md:gap-x-[40px] lg:pb-[40px] lg:mt-[40px]">
+                    <div className="rounded-[6px] overflow-hidden">
+                        <Image src={`${currentStudio?.imageUrlFirst}`} alt="スタジオ画像" width={200} height={135} className="w-[120px] h-[81px] object-contain lg:w-[200px] lg:h-[135px] mx-auto" />
+                    </div>
+                    <div className="flex flex-col gap-y-[14px]">
+                        <div className="sp-hidden hidden gap-y-[10px] lg:flex lg:flex-row lg:items-center lg:gap-x-[14px]">
+                            <div className="text-[11px] w-[44px]">店名</div>
+                            <div className="text-[12px] font-semibold md:text-[16px]">{currentStore?.name}</div>
                         </div>
-                        <div className="flex flex-col gap-y-[14px]">
-                            <div className="sp-hidden hidden lg:flex lg:flex-row lg:items-center">
-                                <div className="text-[11px] w-[44px]">店名</div>
-                                <div className="text-[12px] font-semibold md:text-[16px]">{currentStore?.name}</div>
+                        <div className="sp-hidden hidden gap-y-[10px] lg:flex lg:flex-row lg:items-center lg:gap-x-[14px]">
+                            <div className="text-[11px] w-[44px]">部屋</div>
+                            <div className="text-[12px] font-semibold md:text-[14px]">{currentStudio?.name}</div>
+                        </div>
+                        <div className="flex flex-col gap-y-[10px] lg:flex-row lg:items-center lg:gap-x-[14px]">
+                            <div className="text-[11px] w-[44px]">利用日時</div>
+                            <div className="text-[12px] font-semibold text-accent">
+                                <span className="text-[12px] font-semibold">
+                                    {getMonth(reservationData.selectedDate)}/{getDate(reservationData.selectedDate)}({getWeekday(reservationData.selectedDate)})
+                                </span>
+                                <span>{reservationData.reservationStartTime}</span>〜<span>{reservationData.reservationEndTime}</span>
                             </div>
-                            <div className="sp-hidden hidden lg:flex lg:flex-row lg:items-center">
-                                <div className="text-[11px] w-[44px]">部屋</div>
-                                <div className="text-[12px] font-semibold md:text-[14px]">{currentStudio?.name}</div>
-                            </div>
-                            <div className="flex flex-col lg:flex-row lg:items-center">
-                                <div className="text-[11px] w-[44px]">利用日時</div>
-                                <div className="text-[12px] font-semibold text-accent">
-                                    <span className="text-[12px] font-semibold">
-                                        {getMonth(reservationData.selectedDate)}/{getDate(reservationData.selectedDate)}({getWeekday(reservationData.selectedDate)})
-                                    </span>
-                                    <span>{reservationData.reservationStartTime}</span>〜<span>{reservationData.reservationEndTime}</span>
-                                </div>
-                            </div>
-                            <div className="flex flex-col lg:flex-row lg:items-center">
-                                <div className="text-[11px] w-[44px]">料金</div>
-                                <div>
-                                    <span className="text-[12px] font-semibold md:text-[18px]">¥{currentStudio?.amount ? currentStudio.amount.toLocaleString() : "0"}〜</span>
-                                    <span className="text-[12px]">/時間</span>
-                                </div>
+                        </div>
+                        <div className="flex flex-col gap-y-[10px] lg:flex-row lg:items-center lg:gap-x-[14px]">
+                            <div className="text-[11px] w-[44px]">料金</div>
+                            <div>
+                                <span className="text-[12px] font-semibold md:text-[18px]">¥{currentStudio?.amount ? currentStudio.amount.toLocaleString() : "0"}〜</span>
+                                <span className="text-[12px]">/時間</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                {children}
             </div>
-        </StudioProvider>
+            {children}
+        </div>
     );
 }

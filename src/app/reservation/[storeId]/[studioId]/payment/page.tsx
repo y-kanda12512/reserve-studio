@@ -1,22 +1,26 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { useReservation } from "@/features/reservation/contexts/ReservationContext";
+import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
-import { NewCreditCardForm } from "@/features/reservation/payment/components/NewCreditCardForm";
-import { PaymentRadioOption } from "@/features/reservation/payment/components/PaymentRadioOption";
 import { getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import bcrypt from "bcryptjs";
-import { useParams, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ResultRecordOptionItemPaymentPage } from "@/features/reservation/payment/components/ResultRecordOptionItemPaymentPage";
-import { ReservationSubmitArea } from "@/features/reservation/payment/components/ReservationSubmitArea";
+import { useStudio } from "@/features/reservation/selectedStudio/contexts/StudioContext";
+import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
+import { PaymentRadioOption } from "@/features/reservation/commons/payment/components/PaymentRadioOption";
+import { NewCreditCardForm } from "@/features/reservation/commons/payment/components/NewCreditCardForm";
+import { ResultRecordOptionItemPaymentPage } from "@/features/reservation/commons/payment/components/ResultRecordOptionItemPaymentPage";
+import { PaymentReservationSubmitArea } from "@/features/reservation/selectedStudio/payment/components/PaymentReservationSubmitArea";
+import { setReservationUrlPath } from "@/utils/reservaionLocalStorageUtils";
 
 export default function ReservationPaymentPage() {
+    const { currentStore } = useStore();
+    const { currentStudio } = useStudio();
+    const pathname = usePathname();
     const router = useRouter();
-    const params = useParams();
-    const { studioId } = params;
     const { reservationData, setReservationData } = useReservation();
 
     useEffect(() => {
@@ -27,8 +31,9 @@ export default function ReservationPaymentPage() {
         const sessionData = getSessionInfo();
 
         if (!sessionData) {
-            router.push(`/reservation/${studioId}/sessionExpired`);
+            router.push(`/reservation/${currentStore?.id}/${currentStudio?.id}/sessionExpired`);
             localStorage.removeItem("reservationData");
+            setReservationUrlPath(pathname);
             return;
         }
 
@@ -36,7 +41,7 @@ export default function ReservationPaymentPage() {
         const allowedDuration = 30 * 60 * 1000;
         if (currentTime - sessionData.timestamp > allowedDuration) {
             localStorage.removeItem("reservationData");
-            router.push(`/reservation/${studioId}/sessionExpired`);
+            router.push(`/reservation/sessionExpired`);
             return;
         }
 
@@ -45,14 +50,15 @@ export default function ReservationPaymentPage() {
             if (answer) {
                 sessionData.orderIndex = 2;
             } else {
-                router.push(`/reservation/${studioId}/result`);
+                router.push(`/reservation/${currentStore?.id}/${currentStudio?.id}/result`);
                 return;
             }
         }
 
         if (sessionData.orderIndex !== 2 && sessionData.orderIndex !== 3) {
-            router.push(`/reservation/${studioId}/reservationOrderError`);
+            router.push(`/reservation/reservationOrderError`);
             localStorage.removeItem("reservationData");
+            setReservationUrlPath(pathname);
             return;
         }
 
@@ -138,53 +144,52 @@ export default function ReservationPaymentPage() {
 
     return (
         <>
-            <div className="flex flex-col justify-between items-start max-w-[800px] mx-auto mt-[24px] gap-y-[24px] lg:mt-[40px]">
-                <div className="w-full">
-                    <div className="py-6 border-b border-lightGray4">
-                        <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
-                        <div className="mt-6">
-                            <div className="flex flex-col gap-y-6">
-                                <PaymentRadioOption id="registered" value="registered" label="登録済みのクレジットカード / デビットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
-                                <PaymentRadioOption id="new" value="new" label="新しいクレジットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
-                                {paymentMethod === "new" && (
-                                    <NewCreditCardForm
-                                        selectedYear={selectedYear}
-                                        handleYearChange={handleYearChange}
-                                        newCreditCardNumber={newCreditCardNumber}
-                                        setNewCreditCardNumber={setNewCreditCardNumber}
-                                        newCreditCardExpiryMonth={newCreditCardExpiryMonth}
-                                        setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
-                                        newCreditCardExpiryUserName={newCreditCardExpiryUserName}
-                                        setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
-                                    />
-                                )}
-                                <PaymentRadioOption id="onsite" value="onsite" label="現地決済" selectedValue={paymentMethod} onChange={setPaymentMethod} />
-                            </div>
-                        </div>
+            <div className="py-6 border-b border-lightGray4">
+                <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
+                <div className="mt-6">
+                    <div className="flex flex-col gap-y-6">
+                        <PaymentRadioOption id="registered" value="registered" label="登録済みのクレジットカード / デビットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
+                        <PaymentRadioOption id="new" value="new" label="新しいクレジットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
+                        {paymentMethod === "new" && (
+                            <NewCreditCardForm
+                                selectedYear={selectedYear}
+                                handleYearChange={handleYearChange}
+                                newCreditCardNumber={newCreditCardNumber}
+                                setNewCreditCardNumber={setNewCreditCardNumber}
+                                newCreditCardExpiryMonth={newCreditCardExpiryMonth}
+                                setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
+                                newCreditCardExpiryUserName={newCreditCardExpiryUserName}
+                                setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
+                            />
+                        )}
+                        <PaymentRadioOption id="onsite" value="onsite" label="現地決済" selectedValue={paymentMethod} onChange={setPaymentMethod} />
                     </div>
-
-                    <ul className="list-disc mt-6 pl-5">
-                        <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済は、予約成立と同時に決済処理が行われます。予約成立日がカード利用日となります。</li>
-                        <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済で「領収書」が必要な場合は、予約完了後にマイページの「領収書データ表示」サービスのご利用が可能です。ご利用に際しては、必ず事前にこちらをご確認ください。 また、領収書データは人数・部屋数・泊数ごとに分割して表示できます。</li>
-                        <li className="text-[14px] font-light leading-[1.5]">※「クーポン利用後のお支払金額が0円」の場合は、自動的にクーポン利用額が100円分減算され、100円の決済が発生いたします。この場合、減算されたクーポン利用額の100円分は返却されません。</li>
-                        <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済をご利用いただく場合、安心してご利用いただくため、提携事業者が提供する不正注文検知サービスを利用します。ご利用者の個人情報、注文情報およびご利用の端末情報を提携事業者に必要な範囲内で提供いたします。</li>
-                        <li className="text-[14px] font-light leading-[1.5]">※クレジットカードでのお支払いは、株式会社リクルートのAirペイ オンラインを利用いたします。</li>
-                    </ul>
-
-                    <div className="p-2 mt-[60px] bg-lightGray4 rounded lg:mt-[80px]">
-                        <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                            <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
-                            <ResultRecordCommon label="スタジオ料金" value={reservationData.baseTotalAmount.toString()} />
-                            <ResultRecordOptionItemPaymentPage />
-                            <ResultRecordCommon label="税別" value={reservationData.amountExcludingTax.toString()} />
-                            <ResultRecordCommon label="消費税" value={reservationData.consumptionTaxAmount.toString()} />
-                            <ResultRecordCommon label="合計金額" value={reservationData.resultAmount.toString()} />
-                        </div>
-                    </div>
-
-                    <ReservationSubmitArea onSubmit={handleSubmit} />
                 </div>
             </div>
+
+            <ul className="list-disc mt-6 pl-5">
+                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済は、予約成立と同時に決済処理が行われます。予約成立日がカード利用日となります。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済で「領収書」が必要な場合は、予約完了後にマイページの「領収書データ表示」サービスのご利用が可能です。ご利用に際しては、必ず事前にこちらをご確認ください。 また、領収書データは人数・部屋数・泊数ごとに分割して表示できます。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※「クーポン利用後のお支払金額が0円」の場合は、自動的にクーポン利用額が100円分減算され、100円の決済が発生いたします。この場合、減算されたクーポン利用額の100円分は返却されません。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済をご利用いただく場合、安心してご利用いただくため、提携事業者が提供する不正注文検知サービスを利用します。ご利用者の個人情報、注文情報およびご利用の端末情報を提携事業者に必要な範囲内で提供いたします。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※クレジットカードでのお支払いは、株式会社リクルートのAirペイ オンラインを利用いたします。</li>
+            </ul>
+
+            <div className="mt-[60px] lg:mt-[80px]">
+                <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
+                <div className="p-2 mt-[14px] bg-lightGray4 rounded lg:mt-[24px]">
+                    <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
+                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
+                        <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
+                        <ResultRecordOptionItemPaymentPage />
+                        <ResultRecordCommon label="税別" value={`¥${reservationData.amountExcludingTax.toString()}`} />
+                        <ResultRecordCommon label="消費税" value={`¥${reservationData.consumptionTaxAmount.toString()}`} />
+                        <ResultRecordCommon label="合計金額" value={`¥${reservationData.resultAmount.toString()}`} />
+                    </div>
+                </div>
+            </div>
+
+            <PaymentReservationSubmitArea onSubmit={handleSubmit} />
         </>
     );
 }

@@ -1,4 +1,4 @@
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/elements/button/Button";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";

@@ -6,13 +6,15 @@ import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
 import { ReservationResultRecord } from "@/features/reservation/commons/result/components/ReservationResultRecord";
 import { useStudio } from "@/features/reservation/studioSelection/contexts/StudioContext";
 import { ResultReservationSubmitArea } from "@/features/reservation/studioSelection/result/components/ResultReservationSubmitArea";
-import { getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
-import { setReservationUrlPath } from "@/utils/reservaionLocalStorageUtils";
+import { getSessionInfo } from "@/utils/cookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Script from "next/script";
 import { useEffect } from "react";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
+import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -24,34 +26,22 @@ export default function ReservationResultPage() {
 
     useEffect(() => {
         const sessionData = getSessionInfo();
-
-        if (!sessionData) {
-            router.push(`/reservation/sessionExpired`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
-
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-        if (currentTime - sessionData.timestamp > allowedDuration) {
-            router.push(`/reservation/sessionExpired`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
 
-        if (sessionData.orderIndex !== 3 && sessionData.orderIndex !== 4) {
-            router.push(`/reservation/reservationOrderError`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
+        console.log("sessionDataの中身:result時点", sessionData);
+        console.log("reservationData:result時点", reservationData);
 
-        sessionData.lastVisitedPage = "result";
-        sessionData.timestamp = currentTime;
-        sessionData.orderIndex = 4;
-        setSessionInfo(sessionData, 60 * 30);
+        const didRedirectBySession = checkReservationSessionExpired(pathname, router);
+        if (didRedirectBySession) return;
+
+        const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
+        if (didRedirectByTimeout) return;
+
+        const didRedirectByOrder = checkReservationStepOrder(3, 4, pathname, router);
+        if (didRedirectByOrder) return;
+
+        updateReservationSession(currentTime, "result", 4);
     }, [router]);
 
     return (

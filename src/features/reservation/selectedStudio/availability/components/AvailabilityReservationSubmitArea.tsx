@@ -1,6 +1,6 @@
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStudio } from "../../contexts/StudioContext";
 import { Button } from "@/components/elements/button/Button";
@@ -17,7 +17,6 @@ export const AvailabilityReservationSubmitArea = ({ selectedDate, reservationSta
     const { setReservationData } = useReservation();
     const { currentStore } = useStore();
     const { currentStudio } = useStudio();
-    const pathname = usePathname();
     const router = useRouter();
 
     useEffect(() => {
@@ -41,11 +40,7 @@ export const AvailabilityReservationSubmitArea = ({ selectedDate, reservationSta
             baseTotalAmount: totalAmount,
         });
 
-        if (pathname.includes("studioSelection")) {
-            router.push(`/reservation/${currentStore?.id}/studioSelection/options`);
-        } else {
-            router.push(`/reservation/${currentStore?.id}/${currentStudio?.id}/options`);
-        }
+        router.push(`/reservation/${currentStore?.id}/${currentStudio?.id}/options`);
     };
 
     return (

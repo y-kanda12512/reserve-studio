@@ -2,12 +2,16 @@
 
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { ReservationOptionsList } from "@/features/reservation/commons/options/components/ResultRecordOptionItemOptionsPage";
-import { deleteSessionInfo, getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/utils/cookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
-import { setReservationUrlPath } from "@/utils/reservaionLocalStorageUtils";
 import { OptionsReservationSubmitArea } from "@/features/reservation/studioSelection/options/components/OptionsReservationSubmitArea";
+import { reservationStepBrowserBack } from "@/features/reservation/commons/utils/reservationNavigationUtils";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
+import { checkReservationSelectedDate } from "@/features/reservation/commons/utils/reservationDateValidUtils";
+import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
 
 export default function ReservationOptionPage() {
     const { currentStore } = useStore();
@@ -15,57 +19,31 @@ export default function ReservationOptionPage() {
     const pathname = usePathname();
     const router = useRouter();
 
-    console.log("reservationData:options時点", reservationData);
-
     useEffect(() => {
-        if (!reservationData.selectedDate || !reservationData.reservationStartTime || !reservationData.reservationEndTime) {
-            deleteSessionInfo();
-            alert("日付と時間は必ず設定してください");
-            router.push(`/reservation/${currentStore?.id}/studioSelection/availability`);
-            localStorage.removeItem("reservationData");
-            return;
-        }
-
         const sessionData = getSessionInfo();
-        console.log("sessionDataの中身Options時点", sessionData);
-
-        if (!sessionData) {
-            router.push(`/reservation/sessionExpired`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
-
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-        if (currentTime - sessionData.timestamp > allowedDuration) {
-            router.push(`/reservation/sessionError`);
-            localStorage.removeItem("reservationData");
-            return;
-        }
 
-        if (sessionData.orderIndex === 3) {
-            const answer = confirm("入力データが失われますがよろしいですか？");
-            if (answer) {
-                sessionData.orderIndex = 1;
-            } else {
-                router.push(`/reservation/${currentStore?.id}/studioSelection/payment`);
-                return;
-            }
-        }
+        console.log("sessionDataの:options時点", reservationData);
+        console.log("reservationData:options時点", sessionData);
 
-        if (sessionData.orderIndex !== 1 && sessionData.orderIndex !== 2) {
-            router.push(`/reservation/reservationOrderError`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
+        const didRedirectByDate = checkReservationSelectedDate(reservationData, `/reservation/${currentStore?.id}/studioSelection/availability`, router);
+        if (didRedirectByDate) return;
 
-        sessionData.lastVisitedPage = "options";
-        sessionData.timestamp = currentTime;
-        sessionData.orderIndex = 2;
-        setSessionInfo(sessionData, 60 * 30);
-    }, [router]);
+        const didRedirectBySession = checkReservationSessionExpired(pathname, router);
+        if (didRedirectBySession) return;
+
+        const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
+        if (didRedirectByTimeout) return;
+
+        const didRedirectByFirstBack = reservationStepBrowserBack(3, 1, `/reservation/${currentStore?.id}/studioSelection/payment`, router);
+        if (didRedirectByFirstBack) return;
+
+        const didRedirectByOrder = checkReservationStepOrder(1, 2, pathname, router);
+        if (didRedirectByOrder) return;
+
+        updateReservationSession(currentTime, "option", 2);
+    }, []);
 
     return (
         <>

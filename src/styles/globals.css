@@ -163,10 +163,6 @@ summary::marker {
     background: none;
 }
 
-.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-frame {
-    background: rgba(49, 159, 141, 0.1);
-}
-
 /* 日付を枠の高さいっぱいに */
 .fc .fc-daygrid-day-frame {
     height: 100%;

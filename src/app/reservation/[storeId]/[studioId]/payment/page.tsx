@@ -3,7 +3,7 @@
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
-import { getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/utils/cookieUtils";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import bcrypt from "bcryptjs";
 import { usePathname, useRouter } from "next/navigation";
@@ -14,7 +14,10 @@ import { PaymentRadioOption } from "@/features/reservation/commons/payment/compo
 import { NewCreditCardForm } from "@/features/reservation/commons/payment/components/NewCreditCardForm";
 import { ResultRecordOptionItemPaymentPage } from "@/features/reservation/commons/payment/components/ResultRecordOptionItemPaymentPage";
 import { PaymentReservationSubmitArea } from "@/features/reservation/selectedStudio/payment/components/PaymentReservationSubmitArea";
-import { setReservationUrlPath } from "@/utils/reservaionLocalStorageUtils";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
+import { reservationStepBrowserBack } from "@/features/reservation/commons/utils/reservationNavigationUtils";
+import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
@@ -28,44 +31,26 @@ export default function ReservationPaymentPage() {
     }, []);
 
     useEffect(() => {
-        const sessionData = getSessionInfo();
-
-        if (!sessionData) {
-            router.push(`/reservation/${currentStore?.id}/${currentStudio?.id}/sessionExpired`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
-
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-        if (currentTime - sessionData.timestamp > allowedDuration) {
-            localStorage.removeItem("reservationData");
-            router.push(`/reservation/sessionExpired`);
-            return;
-        }
+        const sessionData = getSessionInfo();
 
-        if (sessionData.orderIndex === 4) {
-            const answer = confirm("入力データが失われますがよろしいですか？");
-            if (answer) {
-                sessionData.orderIndex = 2;
-            } else {
-                router.push(`/reservation/${currentStore?.id}/${currentStudio?.id}/result`);
-                return;
-            }
-        }
+        console.log("sessionDataの中身:payment時点", sessionData);
+        console.log("reservationData:payment時点", reservationData);
 
-        if (sessionData.orderIndex !== 2 && sessionData.orderIndex !== 3) {
-            router.push(`/reservation/reservationOrderError`);
-            localStorage.removeItem("reservationData");
-            setReservationUrlPath(pathname);
-            return;
-        }
+        const didRedirectBySession = checkReservationSessionExpired(pathname, router);
+        if (didRedirectBySession) return;
 
-        sessionData.lastVisitedPage = "payment";
-        sessionData.timestamp = currentTime;
-        sessionData.orderIndex = 3;
-        setSessionInfo(sessionData, 60 * 30);
+        const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
+        if (didRedirectByTimeout) return;
+
+        const didRedirectByFirstBack = reservationStepBrowserBack(4, 2, `/reservation/${currentStore?.id}/${currentStudio?.id}/result`, router);
+        if (didRedirectByFirstBack) return;
+
+        const didRedirectByOrder = checkReservationStepOrder(2, 3, pathname, router);
+        if (didRedirectByOrder) return;
+
+        updateReservationSession(currentTime, "payment", 3);
     }, [router]);
 
     const today = new Date();

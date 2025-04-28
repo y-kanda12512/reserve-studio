@@ -17,6 +17,7 @@ export const setSessionInfo = (sessionInfo: Record<string, any>, maxAge: number)
 export const getSessionInfo = () => {
     const cookies = nookies.get(null);
     if (!cookies.sessionInfo) return null;
+
     try {
         return JSON.parse(cookies.sessionInfo);
     } catch (error) {

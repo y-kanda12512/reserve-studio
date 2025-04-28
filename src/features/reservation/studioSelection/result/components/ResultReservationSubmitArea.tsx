@@ -18,7 +18,7 @@ export const ResultReservationSubmitArea = () => {
 
     useEffect(() => {
         if (currentStudio?.id && typeof currentStudio?.id === "string" && userId) {
-            const formattedData = reservationDataFormat(userId, currentStudio?.id, reservationData);
+            const formattedData = reservationDataFormat(userId, currentStudio.id, reservationData);
             setReservationDataFormatted(formattedData);
         }
     }, [currentStudio, userId, reservationData]);

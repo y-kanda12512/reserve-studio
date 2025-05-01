@@ -21,10 +21,6 @@ export const StudioProvider = ({ children }: { children: React.ReactNode }) => {
 
     const initialQueryParams = {
         fields: ["id", "name"],
-        offset: 0,
-        limit: 100,
-        order: "updated_date",
-        sort: "desc",
     };
 
     const qs = buildQueryString(initialQueryParams);

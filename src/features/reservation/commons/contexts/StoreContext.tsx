@@ -16,11 +16,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     const [currentStore, setCurrentStore] = useState<Store | null>(null);
 
     const initialQueryParams = {
-        fields: ["id", "name"],
-        offset: 0,
-        limit: 100,
-        order: "updated_date",
-        sort: "desc",
+        fields: ["id", "name", "hasParking"],
     };
 
     const qs = buildQueryString(initialQueryParams);
@@ -29,7 +25,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
         if (storeId && typeof storeId === "string") {
             const fetchStore = async () => {
                 try {
-                    const response = await fetch(`/api/store/${storeId}?${qs}`);
+                    const response = await fetch(`/api/stores/${storeId}?${qs}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch store: ${response.status}`);

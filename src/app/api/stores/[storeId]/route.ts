@@ -1,13 +1,18 @@
 import { NextRequest } from "next/server";
 
-export async function GET(req: NextRequest, { params }: { params: { storeId: string } }) {
+export async function GET(req: NextRequest, context: { params: Promise<{ storeId: string }> }) {
+    const { storeId } = await context.params;
     const queryStr = req.nextUrl.search;
 
-    const extRes = await fetch(`${process.env.API_URL}/stores/${params.storeId}?${queryStr}`, { headers: { Authorization: `Bearer ${process.env.API_TOKEN}` } });
+    console.log("Storeへのクエリ確認", queryStr);
 
-    if (!extRes.ok) {
-        return new Response("external api error", { status: extRes.status });
+    const res = await fetch(`${process.env.API_URL}/stores/${storeId}${queryStr}`);
+
+    console.log("Storeレスポンス確認", res);
+
+    if (!res.ok) {
+        return new Response("external api error", { status: res.status });
     }
 
-    return Response.json(await extRes.json());
+    return Response.json(await res.json());
 }

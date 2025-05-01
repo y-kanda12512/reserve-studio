@@ -3,14 +3,14 @@ import { ReservationUnavailableTimes } from "../types/reservationUnavailableTime
 import { ReservationUnavailableTimesDateType } from "../types/reservationUnavailableTimesDateType";
 import { TimeSlot } from "../types/timeSlot";
 
-export async function fetchReservationTime(studioId: string, selectedDate: string) {
+export async function fetchReservationTime(roomId: string, selectedDate: string) {
     if (!selectedDate) {
         console.warn("⚠️ selectedDate が未設定のため、リクエストをスキップします");
         return null;
     }
 
     try {
-        const response = await fetch(`/api/reservations/${studioId}?date=${selectedDate}`);
+        const response = await fetch(`/api/reservations/${roomId}?date=${selectedDate}`);
 
         if (!response.ok) {
             console.error(`❌ API error: ${response.statusText}`);

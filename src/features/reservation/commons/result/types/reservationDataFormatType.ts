@@ -1,6 +1,6 @@
 export type ReservationDataFormatType = {
     userId: number;
-    studioId: number;
+    roomId: number;
     reservationStatusId: number;
     reservationNumber: string;
     reservationDate: string;

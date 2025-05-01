@@ -2,10 +2,10 @@ import { ReservationData } from "../../contexts/ReservationContext";
 import { ReservationDataFormatType } from "../types/reservationDataFormatType";
 import { generateReservationNumber } from "./generateReservationNumber";
 
-export const reservationDataFormat = (userId: string, studioId: string, data: ReservationData) => {
+export const reservationDataFormat = (userId: string, roomId: string, data: ReservationData) => {
     return {
         userId: parseInt(userId, 10),
-        studioId: parseInt(studioId, 10),
+        roomId: parseInt(roomId, 10),
         reservationStatusId: 1,
         reservationNumber: generateReservationNumber(),
         reservationDate: data.selectedDate,

@@ -37,7 +37,7 @@ export default {
                 attention: "#F6EBDE",
                 checked: "#D5E9FA",
                 accent: "#3C5ADA",
-                studioSelectBorder: "#009944",
+                roomSelectBorder: "#009944",
             },
             fontFamily: {
                 sans: ["Hiragino Kaku Gothic Pro", "Meiryo", "sans-serif"],

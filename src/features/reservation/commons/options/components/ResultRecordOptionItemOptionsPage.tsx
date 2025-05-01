@@ -7,30 +7,30 @@ import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { consumptionTax } from "@/constants/taxRate";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
 import { ResultRecordOptionItemOptionsPage } from "./ResultRecordOptionItem";
-import { StudioInstrument } from "../types/studioInstrument";
+import { RoomInstrument } from "../types/roomInstrument";
 import { InstrumentSelection } from "../types/InstrumentSelection";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
-    const { studioId } = useParams();
-    const [studioInstruments, setStudioInstruments] = useState<StudioInstrument[]>([]);
+    const { roomId } = useParams();
+    const [roomInstruments, setRoomInstruments] = useState<RoomInstrument[]>([]);
 
     // 各機材の選択状態を管理
     const [selectedInstruments, setSelectedInstruments] = useState<Record<number, InstrumentSelection>>({});
 
     useEffect(() => {
-        if (studioId && typeof studioId === "string") {
-            const fetchStudioInstruments = async () => {
+        if (roomId && typeof roomId === "string") {
+            const fetchRoomInstruments = async () => {
                 try {
-                    const response = await fetch(`/api/studioInstruments/${studioId}/reservationOptions`);
+                    const response = await fetch(`/api/roomInstruments/${roomId}/reservationOptions`);
                     if (!response.ok) {
                         throw new Error(`Failed to fetch Instruments: ${response.status}`);
                     }
-                    const data: StudioInstrument[] | null = await response.json();
+                    const data: RoomInstrument[] | null = await response.json();
                     if (data !== null && data !== undefined) {
-                        setStudioInstruments(data);
+                        setRoomInstruments(data);
                         console.log("fetchしたスタジオ機材データの中身:", data);
                     } else {
                         console.log("No data returned from API");
@@ -39,13 +39,13 @@ export const ReservationOptionsList = () => {
                     console.log(error instanceof Error ? error.message : "Unknown error");
                 }
 
-                fetchStudioInstruments();
+                fetchRoomInstruments();
             };
         }
-    }, [studioId]);
+    }, [roomId]);
 
     // カテゴリごとにグループ化
-    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(studioInstruments), [studioInstruments]);
+    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(roomInstruments), [roomInstruments]);
 
     // チェックボックス変更時のハンドラー
     const handleCheckboxChange = (instrumentId: number) => {
@@ -68,7 +68,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 数量を増やす
-    const handleIncrement = (instrument: StudioInstrument) => {
+    const handleIncrement = (instrument: RoomInstrument) => {
         setSelectedInstruments((prev) => {
             const current = prev[instrument.id];
             if (current && current.checked) {
@@ -87,7 +87,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 数量を減らす
-    const handleDecrement = (instrument: StudioInstrument) => {
+    const handleDecrement = (instrument: RoomInstrument) => {
         setSelectedInstruments((prev) => {
             const current = prev[instrument.id];
             if (current && current.checked) {
@@ -108,7 +108,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 数量入力の直接編集
-    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, instrument: StudioInstrument) => {
+    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, instrument: RoomInstrument) => {
         const value = Number(e.target.value);
         if (isNaN(value)) return;
 
@@ -140,10 +140,10 @@ export const ReservationOptionsList = () => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
-                const instrument = studioInstruments.find((inst) => inst.id === Number(id));
+                const instrument = roomInstruments.find((inst) => inst.id === Number(id));
                 return instrument ? sum + instrument.pricePerHour * selection.quantity : sum;
             }, 0);
-    }, [selectedInstruments, studioInstruments]);
+    }, [selectedInstruments, roomInstruments]);
 
     // スタジオ料金 + オプション料金の税別合計
     const amountExcludingTax = useMemo(() => {
@@ -164,7 +164,7 @@ export const ReservationOptionsList = () => {
         const updatedOptions: ReservationOption[] = Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {
-                const instrument = studioInstruments.find((inst) => inst.id === Number(id));
+                const instrument = roomInstruments.find((inst) => inst.id === Number(id));
                 return instrument
                     ? {
                           name: instrument.name,
@@ -198,7 +198,7 @@ export const ReservationOptionsList = () => {
                         {category}
                     </summary>
                     <div className="flex justify-between items-center gap-x-2 p-2 border border-lightGray4 min-h-[47px]">
-                        {instrumentsByCategory[category].map((instrument: StudioInstrument) => {
+                        {instrumentsByCategory[category].map((instrument: RoomInstrument) => {
                             const selection = selectedInstruments[instrument.id] || { checked: false, quantity: 0 };
                             const isDisabled = instrument.availableForLoan === 0;
 
@@ -262,7 +262,7 @@ export const ReservationOptionsList = () => {
                     <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
                         <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
                         <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
-                        <ResultRecordOptionItemOptionsPage value={`¥${optionTotalAmount}`} selectedInstruments={selectedInstruments} studioInstruments={studioInstruments} />
+                        <ResultRecordOptionItemOptionsPage value={`¥${optionTotalAmount}`} selectedInstruments={selectedInstruments} roomInstruments={roomInstruments} />
                         <ResultRecordCommon label="税別" value={`¥${amountExcludingTax}`} />
                         <ResultRecordCommon label="消費税" value={`¥${consumptionTaxAmount}`} />
                         <ResultRecordCommon label="合計金額" value={`¥${resultAmount}`} />

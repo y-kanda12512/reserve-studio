@@ -1,14 +1,14 @@
 import { memo } from "react";
 import { InstrumentSelection } from "../types/InstrumentSelection";
-import { StudioInstrument } from "../types/studioInstrument";
+import { RoomInstrument } from "../types/roomInstrument";
 
 type Props = {
     value: string;
     selectedInstruments: Record<number, InstrumentSelection>;
-    studioInstruments: StudioInstrument[];
+    roomInstruments: RoomInstrument[];
 };
 
-export const ResultRecordOptionItemOptionsPage = memo(({ value, selectedInstruments, studioInstruments }: Props) => {
+export const ResultRecordOptionItemOptionsPage = memo(({ value, selectedInstruments, roomInstruments }: Props) => {
     return (
         <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
             <p className="text-[11px] font-light text-darkGray2">オプション料金</p>
@@ -17,7 +17,7 @@ export const ResultRecordOptionItemOptionsPage = memo(({ value, selectedInstrume
                 {Object.entries(selectedInstruments)
                     .filter(([, selection]) => selection.checked)
                     .map(([id, selection]) => {
-                        const instrument = studioInstruments.find((inst) => inst.id === Number(id));
+                        const instrument = roomInstruments.find((inst) => inst.id === Number(id));
                         if (!instrument) return null;
                         return (
                             <div key={id} className="flex justify-between items-center border-b border-gray-200 py-2">

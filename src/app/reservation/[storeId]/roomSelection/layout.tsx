@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
@@ -53,7 +52,7 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
                             >
                                 {rooms?.map((room, index) => (
                                     <SwiperSlide key={room.id}>
-                                        <button type="button" className={"w-full h-full rounded-[12px] overflow-hidden bg-no-repeat bg-center bg-cover relative" + (currentRoom?.id == room.id) ? "border-[7px] border-roomSelectBorder" : ""} style={{ backgroundImage: `url(${room.imageUrlFirst})` }} onClick={() => selectRoomButton(room.id)}>
+                                        <button type="button" className={"w-full h-full rounded-[12px] overflow-hidden bg-no-repeat bg-center bg-cover relative" + (currentRoom?.id == room.id) ? "border-[7px] border-roomSelectBorder" : ""} style={{ backgroundImage: `url(${room.imageUrl1})` }} onClick={() => selectRoomButton(room.id)}>
                                             <p className="flex flex-wrap items-center justify-center gap-x-3 w-full p-3 absolute top-1/2 left-0 -translate-y-1/2 text-center bg-[rgba(29,29,29,0.6)] text-white">
                                                 <span className="block text-center text-[22px] font-bold lg:text-[24px]">{index + 1}st</span>
                                                 <span className="block text-center text-[13px] lg:text-[16px]">{room.area}帖</span>

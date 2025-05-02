@@ -1,7 +1,7 @@
 export interface Room {
     id: string;
     name: string;
-    imageUrlFirst: string;
+    imageUrl1: string;
     businessStartTime?: string;
     businessEndTime?: string;
     area?: string;

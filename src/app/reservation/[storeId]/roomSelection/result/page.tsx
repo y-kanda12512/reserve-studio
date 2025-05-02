@@ -10,22 +10,53 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Script from "next/script";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
 import { getAuth } from "@firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
+import { User } from "@/features/reservation/commons/result/types/user";
+import { buildQueryString } from "@/utils/buildQueryString";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const { reservationData } = useReservation();
-    const auth = getAuth(app);
     const selectedDateFormatted = formatSelectedDate(reservationData.selectedDate);
     const pathname = usePathname();
     const router = useRouter();
+    const auth = getAuth(app);
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+    const initialQueryParams = {
+        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],
+    };
+
+    const qs = buildQueryString(initialQueryParams);
+
+    useEffect(() => {
+        if (auth.currentUser) {
+            const fetchCurrentUser = async () => {
+                try {
+                    const response = await fetch(`/api/users/${auth.currentUser?.uid}/${qs}`, { credentials: "include" });
+
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch user: ${response.status}`);
+                    }
+
+                    const data: User = await response.json();
+                    console.log("取得した予約者情報", data);
+                    setCurrentUser(data);
+                } catch (error) {
+                    console.log(error instanceof Error ? error.message : "Unknown error");
+                }
+            };
+
+            fetchCurrentUser();
+        }
+    }, []);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -115,10 +146,18 @@ export default function ReservationResultPage() {
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
                     <div className="flex flex-col">
-                        <ReservationResultRecord label="名前" isBold={true}></ReservationResultRecord>
-                        <ReservationResultRecord label="名前(カナ)" isBold={true}></ReservationResultRecord>
-                        <ReservationResultRecord label="住所" isBold={true}></ReservationResultRecord>
-                        <ReservationResultRecord label="電話番号" isBold={false}></ReservationResultRecord>
+                        <ReservationResultRecord label="名前" isBold={true}>
+                            {currentUser?.firstName} {currentUser?.lastName}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="名前(カナ)" isBold={true}>
+                            {currentUser?.firstNameKana} {currentUser?.lastNameKana}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="住所" isBold={true}>
+                            {currentUser?.streetAddress}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="電話番号" isBold={false}>
+                            {currentUser?.phoneNumber}
+                        </ReservationResultRecord>
                     </div>
                 </div>
 

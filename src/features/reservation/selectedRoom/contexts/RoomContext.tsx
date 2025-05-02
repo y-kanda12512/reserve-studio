@@ -16,11 +16,7 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
     const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
 
     const initialQueryParams = {
-        fields: ["id", "name"],
-        offset: 0,
-        limit: 100,
-        order: "updated_date",
-        sort: "desc",
+        fields: ["id", "name", "imageUrl1", "businessStartTime", "businessEndTime", "area", "reservationTimeUnit", "amount"],
     };
 
     const qs = buildQueryString(initialQueryParams);
@@ -29,7 +25,7 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
         if (roomId && typeof roomId === "string") {
             const fetchRooms = async () => {
                 try {
-                    const response = await fetch(`/api/rooms/${roomId}/${qs}`);
+                    const response = await fetch(`/api/rooms/${roomId}?${qs}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch room: ${response.status}`);

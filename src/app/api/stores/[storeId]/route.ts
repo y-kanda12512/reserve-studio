@@ -6,7 +6,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ storeId
 
     console.log("Storeへのクエリ確認", queryStr);
 
-    const res = await fetch(`${process.env.API_URL}/stores/${storeId}${queryStr}`);
+    const res = await fetch(`${process.env.REST_API_URL}/stores/${storeId}${queryStr}`);
 
     console.log("Storeレスポンス確認", res);
 

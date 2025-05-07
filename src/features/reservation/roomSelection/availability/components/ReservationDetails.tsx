@@ -8,6 +8,7 @@ import { TimeSlot } from "@/features/reservation/commons/availability/types/time
 import { createReservationTimeString, createReservationTotalAmountString } from "@/features/reservation/commons/availability/utils/resultStringFunctions";
 import { fetchReservationTime, formatSelectedDate, reservableTimeOutputBusinessHours, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, totalAmountCalculation, reservableJudge } from "@/features/reservation/commons/availability/utils/timeZoneFunctions";
 import { useRoom } from "../../contexts/RoomContext";
+import { ReservationTimeSlotButton } from "@/features/reservation/commons/availability/components/ReservationTimeSlotButton";
 
 type ReservationDetailsProps = {
     selectedDate: string;
@@ -37,14 +38,16 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
     const [totalReservationHours, setTotalReservationHours] = useState<string>("");
     const [totalReservationMinute, setTotalReservationMinute] = useState<string>("");
 
+    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
+
     const getStatusIcon = (status: "available" | "unavailable" | "selected") => {
         switch (status) {
             case "available":
-                return "/reservation/reservation-slot-reservation-possible.png";
+                return reservationIconPaths[0];
             case "unavailable":
-                return "/reservation/reservation-slot-reservation-not-possible.png";
+                return reservationIconPaths[1];
             case "selected":
-                return "/reservation/reservation-slot-check.png";
+                return reservationIconPaths[2];
             default:
                 return "";
         }
@@ -154,9 +157,9 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
     useEffect(() => {
         if (!currentRoom) return;
 
-        const businessHoursReservableSlots = reservableTimeOutputBusinessHours(currentRoom.businessStartTime ?? "00:00", currentRoom.businessEndTime ?? "23:59", currentRoom.reservationTimeUnit ?? "hour").map((timeSlot) => timeSlot.toLocaleTimeString("ja-JP", { hour12: false, hour: "2-digit", minute: "2-digit" }));
+        const businessHoursReservableSlots = reservableTimeOutputBusinessHours(currentRoom.businessStartTime ?? "00:00", currentRoom.businessEndTime ?? "24:00", currentRoom.reservationTimeUnit ?? "hour").map((timeSlot) => timeSlot.toLocaleTimeString("ja-JP", { hour12: false, hour: "2-digit", minute: "2-digit" }));
 
-        const businessEndTimeFull = currentRoom.businessEndTime || "23:59";
+        const businessEndTimeFull = currentRoom.businessEndTime || "24:00";
         const businessEndTimeParts = businessEndTimeFull.split(":");
         const businessEndTimeFormatted = `${businessEndTimeParts[0]}:${businessEndTimeParts[1]}`;
 
@@ -169,7 +172,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
             }
         }
 
-        const reservableSlots = getAvailableTimeSlots(currentRoom.businessStartTime ?? "00:00:00", currentRoom.businessEndTime ?? "23:59:59", reservations, currentRoom.reservationTimeUnit ?? "hour");
+        const reservableSlots = getAvailableTimeSlots(currentRoom.businessStartTime ?? "00:00:00", currentRoom.businessEndTime ?? "24:00:00", reservations, currentRoom.reservationTimeUnit ?? "hour");
 
         const today = new Date().toISOString().split("T")[0];
         const isToday = selectedDate === today;
@@ -221,30 +224,17 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
             <div className="empty-block h-fit mt-6 lg:mt-10">
                 <div className="w-full mx-auto max-w-[400px] py-10 px-6 border border-dashed border-accent text-center font-semibold lg:text-2xl">日付を選択してください</div>
             </div>
-            <div className="time-details display-none mt-10">
+            <div className="time-details display-none">
                 <div className=" pb-[24px] mt-[24px] pb-[24px] border-b border-lightGray4 first:mt-0 lg:mt-[40px]">
                     <h2 className="text-[14px] font-bold lg:text-[18px]">利用時間</h2>
-                    <div className="time-grid grid grid-cols-7 gap-2">
+                    <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
                         {timeSlots.slice(0, -1).map(({ time, status }) => (
-                            <button
-                                key={time}
-                                onClick={() => handleTimeSelect(time)}
-                                disabled={status === "unavailable"}
-                                className={`
-                                text-center border border-gray-300 rounded-sm px-1 py-6 text-sm
-                                hover:bg-gray-100 transition-colors duration-200
-                                ${status === "unavailable" ? "cursor-not-allowed" : ""}
-                                ${status === "selected" ? "bg-blue-500 text-white border-blue-500 pointer-events-none" : "hover:bg-gray-100"}
-                            `}
-                            >
-                                <span className="text-sm">{time}</span>
-                                <Image src={getStatusIcon(status)} alt={status} width={20} height={20} className="w-6 h-6 mt-2 mx-auto object-contain" />
-                            </button>
+                            <ReservationTimeSlotButton key={time} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} onClick={() => handleTimeSelect(time)} />
                         ))}
                     </div>
                 </div>
                 <div className="flex flex-col">
-                    <div className="flex flex-col justify-between py-[24px] border-b border-lightGray4 lg:flex-row lg:items-end lg:gap-x-[78px]">
+                    <div className="flex flex-col py-[24px] border-b border-lightGray4 lg:flex-row lg:items-end lg:gap-x-[78px]">
                         <div className="flex gap-x-[15px] lg:flex-col lg:gap-y-[20px]">
                             <h2 className="text-[14px] font-bold lg:text-[18px]">予約時間</h2>
                             <p className="w-[160px] flex-shrink-0">{selectedDateFormatted}</p>
@@ -252,7 +242,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
                         <div className="flex items-center justify-between mt-[12px] max-w-[400px] lg:mt-0">
                             <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="開始時間"
                                     value={reservationStartHour}
                                     onChange={(e) => {
@@ -274,7 +264,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
 
                             <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="開始分"
                                     value={reservationStartMinutes}
                                     onChange={(e) => {
@@ -302,7 +292,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
 
                             <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="終了時間"
                                     value={reservationEndHour}
                                     onChange={(e) => {
@@ -345,7 +335,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
 
                             <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="終了分"
                                     value={reservationEndMinutes}
                                     onChange={(e) => {
@@ -396,7 +386,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
                             </div>
                             <div className="flex items-center gap-x-[9px]">
                                 <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                    <select title="利用人数" value={numberOfPeoPle} onChange={(e) => setNumberOfPeoPle(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:w-[70px] lg:text-[16px]">
+                                    <select title="利用人数" value={numberOfPeoPle} onChange={(e) => setNumberOfPeoPle(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]">
                                         {Array.from({ length: 20 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}
@@ -412,22 +402,22 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
                     <div className="pt-[24px]">
                         <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
                         <div className="flex mt-[16px]">
-                            <p className="w-[80px]  font-semibold mr-[14px] whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">通常料金</p>
+                            <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">通常料金</p>
                             <div className="flex justify-between gap-x-[20px] w-full reservation-result display-none">
                                 <div>
                                     ¥<span className="text-sm lg:text-base">{createReservationTotalAmountString(totalAmount)}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
                                 </div>
-                                <div>
+                                <div className="flex gap-4 items-center">
                                     {reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots) ? (
-                                        <div>
+                                        <>
                                             <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
-                                            <Image src="/reservation/reservation-slot-reservation-not-possible.png" width={18} height={18} alt="unavailable" />
-                                        </div>
+                                            <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
+                                        </>
                                     ) : (
-                                        <div>
+                                        <>
                                             <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約可能</span>
-                                            <Image src="/reservation/reservation-slot-reservation-possible.png" width={18} height={18} alt="available" />
-                                        </div>
+                                            <Image src={reservationIconPaths[2]} width={18} height={18} alt="available" />
+                                        </>
                                     )}
                                 </div>
                             </div>

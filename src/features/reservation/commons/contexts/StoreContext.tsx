@@ -33,6 +33,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
 
                     const data: Store = await response.json();
                     console.log("fetchした店舗データの中身", data);
+
                     setCurrentStore(data);
                 } catch (error) {
                     console.log(error instanceof Error ? error.message : "Unknown error");

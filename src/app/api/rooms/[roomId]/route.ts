@@ -4,9 +4,11 @@ export async function GET(req: NextRequest, context: { params: Promise<{ roomId:
     const { roomId } = await context.params;
     const queryStr = req.nextUrl.search;
 
+    console.log("Roomへのクエリ確認", queryStr);
+
     const res = await fetch(`${process.env.REST_API_URL}/rooms/${roomId}${queryStr}`);
 
-    console.log("roomレスポンス確認", res);
+    console.log("Roomレスポンス確認", res);
 
     if (!res.ok) {
         return new Response("external api error", { status: res.status });

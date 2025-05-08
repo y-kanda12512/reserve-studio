@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 
-export async function GET(req: NextRequest) {
+export async function GET(req: NextRequest, context: { params: Promise<{ storeId: string }> }) {
+    const { storeId } = await context.params;
     const queryStr = req.nextUrl.search;
 
-    const res = await fetch(`${process.env.REST_API_URL}/rooms/${queryStr}`);
+    const res = await fetch(`${process.env.REST_API_URL}/stores/${storeId}/rooms${queryStr}`);
 
     console.log("roomレスポンス確認", res);
 

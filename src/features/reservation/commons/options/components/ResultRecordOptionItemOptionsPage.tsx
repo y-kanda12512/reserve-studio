@@ -38,9 +38,8 @@ export const ReservationOptionsList = () => {
                 } catch (error: any) {
                     console.log(error instanceof Error ? error.message : "Unknown error");
                 }
-
-                fetchRoomInstruments();
             };
+            fetchRoomInstruments();
         }
     }, [roomId]);
 

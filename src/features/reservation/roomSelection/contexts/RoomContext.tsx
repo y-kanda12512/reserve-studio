@@ -7,15 +7,14 @@ import { buildQueryString } from "@/utils/buildQueryString";
 
 type RoomContextType = {
     rooms: Room[] | null;
-    setRoomId: Dispatch<SetStateAction<string>>;
     currentRoom: Room | null;
+    setCurrentRoom: Dispatch<SetStateAction<Room | null>>;
 };
 
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
 export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
     const { storeId } = useParams();
-    const [roomId, setRoomId] = useState<string>("1");
     const [rooms, setRooms] = useState<Room[] | null>(null);
     const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
 
@@ -29,7 +28,7 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
         if (storeId && typeof storeId === "string") {
             const fetchRooms = async () => {
                 try {
-                    const response = await fetch(`/api/rooms?${qs}`);
+                    const response = await fetch(`/api/stores/${storeId}/rooms?${qs}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch room: ${response.status}`);
@@ -47,29 +46,7 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [storeId]);
 
-    useEffect(() => {
-        if (roomId && typeof roomId === "string") {
-            const fetchRooms = async () => {
-                try {
-                    const response = await fetch(`/api/reservation/room/${roomId}`);
-
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch room: ${response.status}`);
-                    }
-
-                    const data: Room = await response.json();
-                    console.log("fetchしたスタジオデータの中身", data);
-                    setCurrentRoom(data);
-                } catch (error) {
-                    console.log(error instanceof Error ? error.message : "Unknown error");
-                }
-            };
-
-            fetchRooms();
-        }
-    }, [roomId]);
-
-    return <RoomContext.Provider value={{ rooms, setRoomId, currentRoom }}>{children}</RoomContext.Provider>;
+    return <RoomContext.Provider value={{ rooms, currentRoom, setCurrentRoom }}>{children}</RoomContext.Provider>;
 };
 
 export const useRoom = () => {

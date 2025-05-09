@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useParams } from "next/navigation";
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useRoom } from "../../contexts/RoomContext";
 import { ReservationUnavailableTimes } from "@/features/reservation/commons/availability/types/reservationUnavailableTimes";
@@ -22,8 +21,6 @@ type ReservationDetailsProps = {
 };
 
 export const ReservationDetails = ({ selectedDate, reservationStartTime, setReservationStartTime, setReservationEndTime, numberOfPeoPle, setNumberOfPeoPle, totalAmount, setTotalAmount }: ReservationDetailsProps) => {
-    const params = useParams();
-    const { roomId } = params;
     const { currentRoom } = useRoom();
 
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
@@ -123,9 +120,12 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
         if (!selectedDate) return;
 
         const fetchReservations = async () => {
-            if (roomId && typeof roomId === "string") {
+            if (currentRoom?.id && typeof currentRoom?.id === "string") {
                 try {
-                    const data = await fetchReservationTime(roomId, selectedDate);
+                    const data = await fetchReservationTime(currentRoom?.id, selectedDate);
+
+                    console.log("fetchReservationTime取得結果", data);
+
                     if (data) {
                         setReservations(data);
                     }
@@ -139,9 +139,9 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
         setSelectedDateFormatted(formatSelectedDate(selectedDate));
 
         setReservationStartTime("--:--");
-        setReservationEndTime("--:--");
         setReservationStartHour("--");
         setReservationStartMinutes("--");
+        setReservationEndTime("--:--");
         setReservationEndHour("--");
         setReservationEndMinutes("--");
 
@@ -149,28 +149,28 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
         const timeGridBlock = document.querySelector(".time-details");
         emptyBlock?.classList.add("display-none");
         timeGridBlock?.classList.remove("display-none");
-    }, [selectedDate, roomId]);
+    }, [selectedDate, currentRoom]);
 
     // 今日の日付がクリックされ、経過した時間は表示しない
     useEffect(() => {
         if (!currentRoom) return;
 
-        const businessHoursReservableSlots = reservableTimeOutputBusinessHours(currentRoom.businessStartTime ?? "00:00", currentRoom.businessEndTime ?? "24:00", currentRoom.reservationTimeUnit ?? "hour").map((timeSlot) => timeSlot.toLocaleTimeString("ja-JP", { hour12: false, hour: "2-digit", minute: "2-digit" }));
+        const businessHoursReservableSlots = reservableTimeOutputBusinessHours(currentRoom.operatingHourStart ?? "00:00", currentRoom.operatingHourEnd ?? "24:00", currentRoom.availableStartMinute ?? "00").map((timeSlot) => timeSlot.toLocaleTimeString("ja-JP", { hour12: false, hour: "2-digit", minute: "2-digit" }));
 
-        const businessEndTimeFull = currentRoom.businessEndTime || "24:00";
-        const businessEndTimeParts = businessEndTimeFull.split(":");
-        const businessEndTimeFormatted = `${businessEndTimeParts[0]}:${businessEndTimeParts[1]}`;
+        const operatingHourEndFull = currentRoom.operatingHourEnd || "24:00";
+        const operatingHourEndParts = operatingHourEndFull.split(":");
+        const operatingHourEndFormatted = `${operatingHourEndParts[0]}:${operatingHourEndParts[1]}`;
 
         if (businessHoursReservableSlots.length > 0) {
             const lastSlot = businessHoursReservableSlots[businessHoursReservableSlots.length - 1];
-            if (parseTimeToMinutes(lastSlot) < parseTimeToMinutes(businessEndTimeFormatted)) {
-                if (!businessHoursReservableSlots.includes(businessEndTimeFormatted)) {
-                    businessHoursReservableSlots.push(businessEndTimeFormatted);
+            if (parseTimeToMinutes(lastSlot) < parseTimeToMinutes(operatingHourEndFormatted)) {
+                if (!businessHoursReservableSlots.includes(operatingHourEndFormatted)) {
+                    businessHoursReservableSlots.push(operatingHourEndFormatted);
                 }
             }
         }
 
-        const reservableSlots = getAvailableTimeSlots(currentRoom.businessStartTime ?? "00:00:00", currentRoom.businessEndTime ?? "24:00:00", reservations, currentRoom.reservationTimeUnit ?? "hour");
+        const reservableSlots = getAvailableTimeSlots(currentRoom.operatingHourStart ?? "00:00:00", currentRoom.operatingHourEnd ?? "24:00:00", reservations, currentRoom.availableStartMinute ?? "hour");
 
         const today = new Date().toISOString().split("T")[0];
         const isToday = selectedDate === today;

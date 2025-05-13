@@ -172,10 +172,11 @@ export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, 
     useEffect(() => {
         if (!currentRoom || !operatingHourStartDate || !operatingHourEndDate) return;
 
+        // 店舗の営業時間のみで算出した予約枠
         const businessHoursReservableSlots = reservableTimeOutputBusinessHours(operatingHourStartDate, operatingHourEndDate, currentRoom.availableStartMinute ?? "00");
-        const reservableSlots = getAvailableTimeSlots(operatingHourStartDate, operatingHourEndDate, reservations, currentRoom.availableStartMinute ?? "00");
 
-        console.log("計算後の予約可能な時間帯", reservableSlots);
+        // 実際に予約可能な時間枠
+        const reservableSlots = getAvailableTimeSlots(operatingHourStartDate, operatingHourEndDate, reservations, currentRoom.availableStartMinute ?? "00");
 
         const isToday = (() => {
             const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -184,7 +185,7 @@ export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, 
 
         const currentTime = new Date();
 
-        // ×のアイコンも表示するように設定
+        // 予約不可時間も含まれているbusinessHoursReservableSlotsをreservableSlotsを元に予約可否ステータスを設定
         setTimeSlots(
             businessHoursReservableSlots
                 .filter((time) => time >= operatingHourStartDate && time <= operatingHourEndDate && (!isToday || time >= currentTime))
@@ -212,7 +213,7 @@ export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, 
         }
     }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes]);
 
-    // セレクトボタンから作動
+    // セレクトボタンから作動する
     useEffect(() => {
         setTimeSlots((prev) =>
             prev.map((slot) => {

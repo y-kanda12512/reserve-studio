@@ -3,6 +3,7 @@ import { ReservationUnavailableTimes } from "../types/reservationUnavailableTime
 import { TimeSlot } from "../types/timeSlot";
 import { buildQueryString } from "@/utils/buildQueryString";
 
+// 選択された日付の予約時間をバックエンドより取得する
 export const fetchReservationTime = async (roomId: string, selectedDate: string) => {
     if (!selectedDate) {
         console.warn("⚠️ selectedDate が未設定のため、リクエストをスキップします");
@@ -60,21 +61,16 @@ export const reservableTimeOutputBusinessHours = (operatingHourStartDate: Date, 
 
 // 予約ができない時間帯から最終的な予約可能な時間を出力する
 const unreservableTimeOutput = (reservableBusinessHours: Date[], reservationUnavailableTimes: ReservationUnavailableTimes[]) => {
-    console.log("========unreservableTimeOutput実行中=========");
-
-    console.log("reservableBusinessHours確認", reservableBusinessHours);
-    console.log("reservationUnavailableTimes確認", reservationUnavailableTimes);
-
     const reservationTimesDates = reservationUnavailableTimes.map((reservationUnavailableTime) => {
         return { startTime: new Date(reservationUnavailableTime.startTime), endTime: new Date(reservationUnavailableTime.endTime) };
     });
 
     const filteredReservableHours = reservableBusinessHours.filter((timeSlot) => !reservationTimesDates.some((reservationTimesDate) => timeSlot >= reservationTimesDate.startTime && timeSlot < reservationTimesDate.endTime));
 
-    console.log("========unreservableTimeOutput実行完了=========");
     return filteredReservableHours;
 };
 
+// 選択した日付をYYYY年MM月DD日(曜日)の形式でフォーマットする
 export const formatSelectedDate = (selectedDate: string) => {
     const date = new Date(selectedDate);
     const dayOfWeek = getWeekday(selectedDate);
@@ -125,6 +121,7 @@ export const parseTimeToMinutes = (timeStr: string): number => {
     return hour * 60 + minute;
 };
 
+// 選択された時間範囲が予約可能かどうかを判定する
 export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: TimeSlot[]): boolean => {
     const reservationStartTime = `${reservationStartHour}:${reservationStartMinutes}`;
     const reservationEndTime = `${reservationEndHour}:${reservationEndMinutes}`;
@@ -132,6 +129,7 @@ export const reservableJudge = (reservationStartHour: string, reservationStartMi
     return timeSlots.filter((slot) => slot.status === "unavailable").some((slot) => reservationStartTime <= slot.time && reservationEndTime > slot.time);
 };
 
+// 10.0や36.0形式の営業時間をDate型に変換する
 export const convertDecimalHourToDate = (operatingHourStart: number, operatingHourEnd: number, selectedDate: string) => {
     const startHours = Math.floor(operatingHourStart);
     const startMinutes = Math.round((operatingHourStart - startHours) * 60);
@@ -151,6 +149,7 @@ export const convertDecimalHourToDate = (operatingHourStart: number, operatingHo
     return { businessStartDate, businessEndDate };
 };
 
+// 取得した時間をHH:MMの形式で格納する
 export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDate: string) => {
     const [year, month, day] = selectedDate.split("-").map(Number);
     const baseDate = new Date(year, month - 1, day);

@@ -13,8 +13,8 @@ import { useEffect, useState } from "react";
 export default function ReservationsAvailabilityPage() {
     const { currentRoom } = useRoom();
     const [selectedDate, setSelectedDate] = useState<string>("");
-    const [reservationStartDateTime, setReservationStartDateTime] = useState<Date | undefined>(undefined);
-    const [reservationEndDateTime, setReservationEndDateTime] = useState<Date | undefined>(undefined);
+    const [reservationStartDateTime, setReservationStartDateTime] = useState<string | undefined>(undefined);
+    const [reservationEndDateTime, setReservationEndDateTime] = useState<string | undefined>(undefined);
     const [numberOfPeoPle, setNumberOfPeoPle] = useState<number>(1);
     const [totalAmount, setTotalAmount] = useState<number>(0);
     const { defaultData, setReservationData } = useReservation();

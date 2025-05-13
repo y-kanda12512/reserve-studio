@@ -1,16 +1,25 @@
 import { getWeekday } from "@/utils/dateUtils";
 import { ReservationUnavailableTimes } from "../types/reservationUnavailableTimes";
-import { ReservationUnavailableTimesDateType } from "../types/reservationUnavailableTimesDateType";
 import { TimeSlot } from "../types/timeSlot";
+import { buildQueryString } from "@/utils/buildQueryString";
 
-export async function fetchReservationTime(roomId: string, selectedDate: string) {
+export const fetchReservationTime = async (roomId: string, selectedDate: string) => {
     if (!selectedDate) {
         console.warn("⚠️ selectedDate が未設定のため、リクエストをスキップします");
         return null;
     }
 
+    console.log("fetchReservationTime処理スタート");
+
+    const initialQueryParams = {
+        date: selectedDate,
+        fields: ["startTime", "endTime"],
+    };
+
+    const qs = buildQueryString(initialQueryParams);
+
     try {
-        const response = await fetch(`/api/reservations/${roomId}?date=${selectedDate}`);
+        const response = await fetch(`/api/rooms/${roomId}/reservations?${qs}`);
 
         if (!response.ok) {
             console.error(`❌ API error: ${response.statusText}`);
@@ -22,64 +31,49 @@ export async function fetchReservationTime(roomId: string, selectedDate: string)
         console.error("❌ Failed to fetch reservation data:", error);
         return null;
     }
-}
+};
 
 // 部屋ごとの予約可能な時間を出力する
-export function getAvailableTimeSlots(businessStartTime: string, businessEndTime: string, reservationUnavailableTimes: ReservationUnavailableTimes[], reservationTimeUnit: string) {
+export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: string) => {
     // まず営業時間から予約の可能な時間を配列で割り出す
-    // 出力の単位はreservationTimeUnitで選択された値
-    const reservableBusinessHours: Date[] = reservableTimeOutputBusinessHours(businessStartTime, businessEndTime, reservationTimeUnit);
+    // 出力の単位はavailableStartMinuteで選択された値
+    const reservableBusinessHours = reservableTimeOutputBusinessHours(operatingHourStartDate, operatingHourEndDate, availableStartMinute);
 
     // 予約ができない時間帯を割り出して予約可能な時間枠のみ出力する
-    const reservableBusinessHoursAfterCalc = unreservableTimeOutput(reservableBusinessHours, reservationUnavailableTimes);
+    const filteredReservableHours = unreservableTimeOutput(reservableBusinessHours, reservationUnavailableTimes);
 
-    return reservableBusinessHoursAfterCalc;
-}
+    return filteredReservableHours;
+};
 
-// 営業時間から予約可能な時間をreservationTimeUnitの単位で算出する
-export function reservableTimeOutputBusinessHours(businessStartTime: string, businessEndTime: string, reservationTimeUnit: string) {
-    // Date型の値を時間、分、秒で分ける
-    const [startHours, startMinutes] = businessStartTime.split(":").map(Number);
-    const [endHours, endMinutes] = businessEndTime.split(":").map(Number);
+// 営業時間から予約可能な時間をavailableStartMinuteの単位で算出する
+export const reservableTimeOutputBusinessHours = (operatingHourStartDate: Date, operatingHourEndDate: Date, availableStartMinute: string) => {
+    const plusTimeUnit = availableStartMinute === "30" ? 30 : 60;
+    const reservableTimeBusinessHours = [];
 
-    const businessStartTimeDateType = new Date();
-    businessStartTimeDateType.setHours(startHours, startMinutes, 0, 0);
-
-    const businessEndTimeDateType = new Date();
-    businessEndTimeDateType.setHours(endHours, endMinutes, 0, 0);
-
-    const plusTimeUnit = reservationTimeUnit === "half_hour" ? 30 : 60;
-    const reservableTimeBusinessHours: Date[] = [];
-
-    for (const calcStartTime = new Date(businessStartTimeDateType); calcStartTime < businessEndTimeDateType; calcStartTime.setMinutes(calcStartTime.getMinutes() + plusTimeUnit)) {
+    // 予約時間の単位で+していき、関数の戻り値であるreservableTimeBusinessHoursに追加する
+    for (const calcStartTime = new Date(operatingHourStartDate); calcStartTime <= operatingHourEndDate; calcStartTime.setMinutes(calcStartTime.getMinutes() + plusTimeUnit)) {
         reservableTimeBusinessHours.push(new Date(calcStartTime));
     }
+
     return reservableTimeBusinessHours;
-}
+};
 
 // 予約ができない時間帯から最終的な予約可能な時間を出力する
-function unreservableTimeOutput(reservableBusinessHours: Date[], reservationUnavailableTimes: ReservationUnavailableTimes[]) {
-    const reservationUnavailableTimesDateType: ReservationUnavailableTimesDateType[] = [];
+const unreservableTimeOutput = (reservableBusinessHours: Date[], reservationUnavailableTimes: ReservationUnavailableTimes[]) => {
+    console.log("========unreservableTimeOutput実行中=========");
 
-    reservationUnavailableTimes.forEach((item) => {
-        const [startHours, startMinutes] = item.startTime.split(":").map(Number);
-        const [endHours, endMinutes] = item.endTime.split(":").map(Number);
+    console.log("reservableBusinessHours確認", reservableBusinessHours);
+    console.log("reservationUnavailableTimes確認", reservationUnavailableTimes);
 
-        const reservationStartTime = new Date();
-        reservationStartTime.setHours(startHours, startMinutes, 0, 0);
-
-        const reservationEndTime = new Date();
-        reservationEndTime.setHours(endHours, endMinutes, 0, 0);
-
-        const reservationItem: ReservationUnavailableTimesDateType = { startTime: reservationStartTime, endTime: reservationEndTime };
-
-        reservationUnavailableTimesDateType.push(reservationItem);
+    const reservationTimesDates = reservationUnavailableTimes.map((reservationUnavailableTime) => {
+        return { startTime: new Date(reservationUnavailableTime.startTime), endTime: new Date(reservationUnavailableTime.endTime) };
     });
 
-    const reservableBusinessHoursAfterCalc: string[] = reservableBusinessHours.filter((timeSlot) => !reservationUnavailableTimesDateType.some((reservationUnavailableItem) => timeSlot >= reservationUnavailableItem.startTime && timeSlot < reservationUnavailableItem.endTime)).map((timeSlot) => timeSlot.toLocaleTimeString("ja-JP", { hour12: false, hour: "2-digit", minute: "2-digit" }));
+    const filteredReservableHours = reservableBusinessHours.filter((timeSlot) => !reservationTimesDates.some((reservationTimesDate) => timeSlot >= reservationTimesDate.startTime && timeSlot < reservationTimesDate.endTime));
 
-    return reservableBusinessHoursAfterCalc;
-}
+    console.log("========unreservableTimeOutput実行完了=========");
+    return filteredReservableHours;
+};
 
 export const formatSelectedDate = (selectedDate: string) => {
     const date = new Date(selectedDate);
@@ -93,7 +87,7 @@ export const formatSelectedDate = (selectedDate: string) => {
 };
 
 // セレクトボックスで選択された時間を計算して、何時間の予約かを算出する関数
-export function reservationTimeCalculation(reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string) {
+export const reservationTimeCalculation = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string) => {
     const reservationStartTime = new Date();
     reservationStartTime.setHours(parseInt(reservationStartHour), parseInt(reservationStartMinutes), 0, 0);
 
@@ -108,10 +102,10 @@ export function reservationTimeCalculation(reservationStartHour: string, reserva
     const minutes = differenceInMinutes % 60;
 
     return { hours: hours.toString(), minutes: minutes.toString(), totalMinutes: differenceInMinutes.toString() };
-}
+};
 
 // 合計金額を算出する関数
-export function totalAmountCalculation(totalReservationCalcMinute: string, amount: number): number {
+export const totalAmountCalculation = (totalReservationCalcMinute: string, amount: number): number => {
     // 分単位の文字列を数値に変換
     const minutes = parseInt(totalReservationCalcMinute, 10);
 
@@ -121,19 +115,56 @@ export function totalAmountCalculation(totalReservationCalcMinute: string, amoun
     const total = amount * factor;
 
     return total;
-}
+};
 
 // HH:mm形式の時間を分単位で計算する
-export function parseTimeToMinutes(timeStr: string): number {
+export const parseTimeToMinutes = (timeStr: string): number => {
     const [hourStr, minuteStr] = timeStr.split(":");
     const hour = parseInt(hourStr, 10);
     const minute = parseInt(minuteStr, 10);
     return hour * 60 + minute;
-}
+};
 
-export function reservableJudge(reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: TimeSlot[]): boolean {
+export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: TimeSlot[]): boolean => {
     const reservationStartTime = `${reservationStartHour}:${reservationStartMinutes}`;
     const reservationEndTime = `${reservationEndHour}:${reservationEndMinutes}`;
 
     return timeSlots.filter((slot) => slot.status === "unavailable").some((slot) => reservationStartTime <= slot.time && reservationEndTime > slot.time);
-}
+};
+
+export const convertDecimalHourToDate = (operatingHourStart: number, operatingHourEnd: number, selectedDate: string) => {
+    const startHours = Math.floor(operatingHourStart);
+    const startMinutes = Math.round((operatingHourStart - startHours) * 60);
+
+    const endHours = Math.floor(operatingHourEnd);
+    const endMinutes = Math.round((operatingHourEnd - endHours) * 60);
+
+    const businessStartDate = new Date(selectedDate);
+    businessStartDate.setHours(startHours, startMinutes, 0, 0);
+
+    const businessEndDate = new Date(selectedDate);
+    businessEndDate.setHours(endHours, endMinutes, 0, 0);
+
+    console.log("businessStartDateの値確認", businessStartDate);
+    console.log("businessEndDateの値確認", businessEndDate);
+
+    return { businessStartDate, businessEndDate };
+};
+
+export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDate: string) => {
+    const [year, month, day] = selectedDate.split("-").map(Number);
+    const baseDate = new Date(year, month - 1, day);
+
+    const diffHour = Math.floor((reservableDate.getTime() - baseDate.getTime()) / 3_600_000);
+
+    const minutes = reservableDate.getMinutes();
+
+    return `${String(diffHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+};
+
+// HH:MMの形式から日付を取得する関数
+export const findSlotDates = (targetTime: string, timeSlots: TimeSlot[]) => {
+    return timeSlots.find((slot) => {
+        return slot.time === targetTime;
+    })?.date;
+};

@@ -16,7 +16,7 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
     const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
 
     const initialQueryParams = {
-        fields: ["id", "name", "imageUrl1", "businessStartTime", "businessEndTime", "area", "reservationTimeUnit", "amount"],
+        fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
     };
 
     const qs = buildQueryString(initialQueryParams);

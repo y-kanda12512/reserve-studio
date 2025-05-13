@@ -170,7 +170,7 @@ export const ReservationDetails = ({ selectedDate, reservationStartTime, setRese
             }
         }
 
-        const reservableSlots = getAvailableTimeSlots(currentRoom.operatingHourStart ?? "00:00:00", currentRoom.operatingHourEnd ?? "24:00:00", reservations, currentRoom.availableStartMinute ?? "hour");
+        const reservableSlots = getAvailableTimeSlots(currentRoom.operatingHourStart ?? "00:00:00", currentRoom.operatingHourEnd ?? "24:00:00", reservations, currentRoom.availableStartMinute ?? "00");
 
         const today = new Date().toISOString().split("T")[0];
         const isToday = selectedDate === today;

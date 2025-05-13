@@ -8,8 +8,8 @@ import { ReservationOption } from "../options/types/reservationOption";
 export type ReservationData = {
     // STEP1
     selectedDate: string;
-    reservationStartTime: string;
-    reservationEndTime: string;
+    startTime?: string;
+    endTime?: string;
     numberOfPeoPle: number;
     baseTotalAmount: number;
     amountPlan?: string;
@@ -33,16 +33,16 @@ export type ReservationData = {
 
 export const defaultData: ReservationData = {
     selectedDate: "",
-    reservationStartTime: "",
-    reservationEndTime: "",
     numberOfPeoPle: 1,
     baseTotalAmount: 0,
     amountPlan: "basic",
+
     options: [],
     optionTotalAmount: 0,
     amountExcludingTax: 0,
     consumptionTaxAmount: 0,
     resultAmount: 0,
+
     paymentMethod: PaymentMethod.LocalPayment,
     newCreditCardNumber: "",
     newCreditCardExpiryYear: 0,

@@ -13,8 +13,8 @@ import { useEffect, useState } from "react";
 export default function ReservationsAvailabilityPage() {
     const { currentRoom } = useRoom();
     const [selectedDate, setSelectedDate] = useState<string>("");
-    const [reservationStartTime, setReservationStartTime] = useState<string>("--");
-    const [reservationEndTime, setReservationEndTime] = useState<string>("--");
+    const [reservationStartDateTime, setReservationStartDateTime] = useState<Date | undefined>(undefined);
+    const [reservationEndDateTime, setReservationEndDateTime] = useState<Date | undefined>(undefined);
     const [numberOfPeoPle, setNumberOfPeoPle] = useState<number>(1);
     const [totalAmount, setTotalAmount] = useState<number>(0);
     const { defaultData, setReservationData } = useReservation();
@@ -30,8 +30,8 @@ export default function ReservationsAvailabilityPage() {
     return (
         <>
             <ReservaitonCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservaitonCalendar>
-            <ReservationDetails selectedDate={selectedDate} reservationStartTime={reservationStartTime} setReservationStartTime={setReservationStartTime} setReservationEndTime={setReservationEndTime} numberOfPeoPle={numberOfPeoPle} setNumberOfPeoPle={setNumberOfPeoPle} totalAmount={totalAmount} setTotalAmount={setTotalAmount}></ReservationDetails>
-            <AvailabilityReservationSubmitArea selectedDate={selectedDate} reservationStartTime={reservationStartTime} reservationEndTime={reservationEndTime} numberOfPeoPle={numberOfPeoPle} totalAmount={totalAmount} />
+            <ReservationDetails selectedDate={selectedDate} setReservationStartDateTime={setReservationStartDateTime} setReservationEndDateTime={setReservationEndDateTime} numberOfPeoPle={numberOfPeoPle} setNumberOfPeoPle={setNumberOfPeoPle} totalAmount={totalAmount} setTotalAmount={setTotalAmount}></ReservationDetails>
+            <AvailabilityReservationSubmitArea selectedDate={selectedDate} reservationStartDateTime={reservationStartDateTime} reservationEndDateTime={reservationEndDateTime} numberOfPeoPle={numberOfPeoPle} totalAmount={totalAmount} />
         </>
     );
 }

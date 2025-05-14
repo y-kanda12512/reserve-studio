@@ -4,7 +4,7 @@ import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.share
 
 // オプション選択画面にてselectedDateが選択 されていない場合、日付選択画面へ移行する
 export const checkReservationSelectedDate = (reservationData: ReservationData, redirectPath: string, router: AppRouterInstance) => {
-    if (!reservationData.selectedDate || !reservationData.reservationStartTime || !reservationData.reservationEndTime) {
+    if (!reservationData.selectedDate || !reservationData.startTime || !reservationData.endTime) {
         deleteSessionInfo();
         alert("日付と時間は必ず設定してください");
         localStorage.removeItem("reservationData");

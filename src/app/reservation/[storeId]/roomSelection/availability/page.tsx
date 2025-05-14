@@ -25,6 +25,7 @@ export default function ReservationsAvailabilityPage() {
         if (didRedirectByDate) return;
 
         setReservationSession();
+        setReservationData(defaultData);
     }, []);
 
     return (

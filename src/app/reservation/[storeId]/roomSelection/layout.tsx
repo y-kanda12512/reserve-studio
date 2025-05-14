@@ -88,7 +88,7 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
                                         <button type="button" className={"w-full h-full py-20 rounded-[12px] overflow-hidden bg-no-repeat bg-center bg-cover relative" + (currentRoom?.id == room.id ? " ring-[7px] ring-roomSelectBorder ring-inset" : "")} style={{ backgroundImage: `url(${room.imageUrl1})` }} onClick={() => selectRoomButton(room.id)}>
                                             <p className="flex flex-wrap items-center justify-center gap-x-3 w-full absolute top-1/2 left-0 transform -translate-y-1/2 text-center bg-[rgba(29,29,29,0.6)] text-white">
                                                 <span className="block text-center text-[22px] font-bold lg:text-[24px]">{index + 1}st</span>
-                                                <span className="block text-center text-[13px] lg:text-[16px]">{room.area}帖</span>
+                                                <span className="block text-center text-[13px] lg:text-[16px]">{room.fllorArea}帖</span>
                                             </p>
                                         </button>
                                     </SwiperSlide>
@@ -116,11 +116,13 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
                             </div>
                             <div className="flex flex-col gap-y-[10px] lg:flex-row lg:items-center lg:gap-x-[14px]">
                                 <div className="text-[11px] w-[44px]">利用日時</div>
-                                <div className="text-[12px] font-semibold text-accent">
+                                <div className="flex flex-row gap-x-2 text-[12px] font-semibold text-accent">
                                     <span className="text-[12px] font-semibold">
                                         {getMonth(reservationData.selectedDate)}/{getDate(reservationData.selectedDate)}({getWeekday(reservationData.selectedDate)})
                                     </span>
-                                    <span>{reservationData.reservationStartTime}</span>〜<span>{reservationData.reservationEndTime}</span>
+                                    <div>
+                                        <span>{reservationData.startTime}18:00</span>〜<span>{reservationData.startTime}22:00</span>
+                                    </div>
                                 </div>
                             </div>
                             <div className="flex flex-col gap-y-[10px] lg:flex-row lg:items-center lg:gap-x-[14px]">

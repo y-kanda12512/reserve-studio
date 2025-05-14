@@ -1,4 +1,3 @@
-import { reservationSessionData } from "@/types/reservationSessionData";
 import { setReservationUrlPath } from "@/features/reservation/commons/utils/reservaionLocalStorageUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { getSessionInfo } from "@/utils/cookieUtils";

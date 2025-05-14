@@ -143,9 +143,6 @@ export const convertDecimalHourToDate = (operatingHourStart: number, operatingHo
     const businessEndDate = new Date(selectedDate);
     businessEndDate.setHours(endHours, endMinutes, 0, 0);
 
-    console.log("businessStartDateの値確認", businessStartDate);
-    console.log("businessEndDateの値確認", businessEndDate);
-
     return { businessStartDate, businessEndDate };
 };
 

@@ -33,6 +33,8 @@ export type ReservationData = {
 
 export const defaultData: ReservationData = {
     selectedDate: "",
+    startTime: "",
+    endTime: "",
     numberOfPeoPle: 1,
     baseTotalAmount: 0,
     amountPlan: "basic",

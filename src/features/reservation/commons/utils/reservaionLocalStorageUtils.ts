@@ -12,6 +12,6 @@ export const setReservationUrlPath = (pathname: string) => {
     }
 };
 
-export const removeReservationUrlPath = (pathName: string) => {
+export const removeReservationUrlPath = () => {
     localStorage.removeItem("reservationRoutePath");
 };

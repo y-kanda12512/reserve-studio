@@ -236,6 +236,9 @@ export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, 
         if (reservationStartTime && reservationEndTime) {
             setReservationStartDateTime(toPgTimestamp(reservationStartTime));
             setReservationEndDateTime(toPgTimestamp(reservationEndTime));
+        } else {
+            setReservationStartDateTime("");
+            setReservationEndDateTime("");
         }
     }, [reservationStartTimeString, reservationEndTimeString, timeSlots]);
 

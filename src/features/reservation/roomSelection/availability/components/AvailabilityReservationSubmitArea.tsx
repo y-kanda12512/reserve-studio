@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/elements/button/Button";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
@@ -16,14 +16,13 @@ export const AvailabilityReservationSubmitArea = ({ selectedDate, reservationSta
     const { reservationData, setReservationData } = useReservation();
     const { currentStore } = useStore();
     const router = useRouter();
+    const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useEffect(() => {
-        const reservationSubmitButton = document.querySelector(".reservation-submit-button");
-
-        if (selectedDate !== "" && reservationStartDateTime && reservationEndDateTime && numberOfPeoPle !== 0 && totalAmount !== 1) {
-            reservationSubmitButton?.classList.remove("inactive");
+        if (selectedDate !== "" && reservationStartDateTime && reservationEndDateTime && numberOfPeoPle !== 0 && totalAmount !== 0) {
+            setIsDisabled(false);
         } else {
-            reservationSubmitButton?.classList.add("inactive");
+            setIsDisabled(true);
         }
     }, [reservationStartDateTime, reservationEndDateTime, numberOfPeoPle, totalAmount]);
 
@@ -51,7 +50,7 @@ export const AvailabilityReservationSubmitArea = ({ selectedDate, reservationSta
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button className="reservation-submit-button" onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
+                    <Button onClick={handleSubmit} isDisabled={isDisabled} onContextMenu={(e) => e.preventDefault()}>
                         選択の日付で予約する
                     </Button>
                 </div>

@@ -354,7 +354,7 @@ summary::marker {
     display: none;
 }
 
-.reservation-submit-button.inactive {
+.inactive {
     background-color: gray;
     pointer-events: none;
 }

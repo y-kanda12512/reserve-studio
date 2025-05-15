@@ -113,7 +113,7 @@ export const totalAmountCalculation = (totalReservationCalcMinute: string, amoun
     return total;
 };
 
-// HH:mm形式の時間を分単位で計算する
+// HH:MM形式の時間を分単位で計算する
 export const parseTimeToMinutes = (timeStr: string): number => {
     const [hourStr, minuteStr] = timeStr.split(":");
     const hour = parseInt(hourStr, 10);
@@ -146,7 +146,7 @@ export const convertDecimalHourToDate = (operatingHourStart: number, operatingHo
     return { businessStartDate, businessEndDate };
 };
 
-// 取得した時間をHH:MMの形式で格納する
+// 取得したDate型変数をHH:MMの形式で格納する
 export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDate: string) => {
     const [year, month, day] = selectedDate.split("-").map(Number);
     const baseDate = new Date(year, month - 1, day);
@@ -163,4 +163,9 @@ export const findSlotDates = (targetTime: string, timeSlots: TimeSlot[]) => {
     return timeSlots.find((slot) => {
         return slot.time === targetTime;
     })?.date;
+};
+
+// ReservationContextから取得したString型時刻の変数をHH:MMの形式で格納する
+export const formatDateToShortTimeString = (reservationDateTime: string) => {
+    return reservationDateTime.slice(11, 16);
 };

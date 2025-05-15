@@ -3,43 +3,26 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/elements/button/Button";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
+import { useRoom } from "../../contexts/RoomContext";
 
-type ReservationSubmitAreaProps = {
-    selectedDate: string;
-    reservationStartDateTime: string | undefined;
-    reservationEndDateTime: string | undefined;
-    numberOfPeoPle: number;
-    totalAmount: number;
-};
-
-export const AvailabilityReservationSubmitArea = ({ selectedDate, reservationStartDateTime, reservationEndDateTime, numberOfPeoPle, totalAmount }: ReservationSubmitAreaProps) => {
-    const { reservationData, setReservationData } = useReservation();
+export const AvailabilityReservationSubmitArea = () => {
+    const { reservationData } = useReservation();
     const { currentStore } = useStore();
+    const { currentRoom } = useRoom();
     const router = useRouter();
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useEffect(() => {
-        if (selectedDate !== "" && reservationStartDateTime && reservationEndDateTime && numberOfPeoPle !== 0 && totalAmount !== 0) {
+        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.numberOfPeoPle !== 0 && reservationData.baseTotalAmount !== 1) {
             setIsDisabled(false);
         } else {
             setIsDisabled(true);
         }
-    }, [reservationStartDateTime, reservationEndDateTime, numberOfPeoPle, totalAmount]);
+    }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.numberOfPeoPle, reservationData.baseTotalAmount]);
 
     const handleSubmit = () => {
-        setReservationData({
-            startTime: reservationStartDateTime,
-            endTime: reservationEndDateTime,
-            numberOfPeoPle: numberOfPeoPle,
-            baseTotalAmount: totalAmount,
-        });
-
-        router.push(`/reservation/${currentStore?.id}/roomSelection/options`);
+        router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/options`);
     };
-
-    useEffect(() => {
-        console.log("reservationDataの確認", reservationData);
-    }, [reservationData]);
 
     return (
         <div className="res-info-form__submit-area fixed bottom-0 left-0 w-full bg-white opacity-0 transition-all duration-300 ease-linear z-[100] js-show:opacity-100 js-show">

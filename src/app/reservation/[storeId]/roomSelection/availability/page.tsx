@@ -32,7 +32,7 @@ export default function ReservationsAvailabilityPage() {
         <>
             <ReservaitonCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservaitonCalendar>
             <ReservationDetails selectedDate={selectedDate} setReservationStartDateTime={setReservationStartDateTime} setReservationEndDateTime={setReservationEndDateTime} numberOfPeoPle={numberOfPeoPle} setNumberOfPeoPle={setNumberOfPeoPle} totalAmount={totalAmount} setTotalAmount={setTotalAmount}></ReservationDetails>
-            <AvailabilityReservationSubmitArea selectedDate={selectedDate} reservationStartDateTime={reservationStartDateTime} reservationEndDateTime={reservationEndDateTime} numberOfPeoPle={numberOfPeoPle} totalAmount={totalAmount} />
+            <AvailabilityReservationSubmitArea />
         </>
     );
 }

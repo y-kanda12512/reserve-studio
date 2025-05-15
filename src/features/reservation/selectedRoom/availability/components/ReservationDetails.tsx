@@ -16,8 +16,8 @@ type ReservationDetailsProps = {
 };
 
 export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) => {
-    const { currentRoom } = useRoom();
     const { setReservationData } = useReservation();
+    const { currentRoom } = useRoom();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");

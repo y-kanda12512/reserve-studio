@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ReservationUnavailableTimes } from "@/features/reservation/commons/availability/types/reservationUnavailableTimes";
 import { TimeSlot } from "@/features/reservation/commons/availability/types/timeSlot";
 import { createReservationTimeString, createReservationTotalAmountString } from "@/features/reservation/commons/availability/utils/resultStringFunctions";
@@ -9,18 +9,14 @@ import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvaila
 import { useRoom } from "../../contexts/RoomContext";
 import { ReservationTimeSlotButton } from "@/features/reservation/commons/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
+import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 
 type ReservationDetailsProps = {
     selectedDate: string;
-    setReservationStartDateTime: Dispatch<SetStateAction<string | undefined>>;
-    setReservationEndDateTime: Dispatch<SetStateAction<string | undefined>>;
-    numberOfPeoPle: number;
-    setNumberOfPeoPle: Dispatch<SetStateAction<number>>;
-    totalAmount: number;
-    setTotalAmount: Dispatch<SetStateAction<number>>;
 };
 
-export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, setReservationEndDateTime, numberOfPeoPle, setNumberOfPeoPle, totalAmount, setTotalAmount }: ReservationDetailsProps) => {
+export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) => {
+    const { setReservationData } = useReservation();
     const { currentRoom } = useRoom();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
@@ -39,6 +35,12 @@ export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, 
 
     const [operatingHourStartDate, setOperatingHourStartDate] = useState<Date>();
     const [operatingHourEndDate, setOperatingHourEndDate] = useState<Date>();
+
+    // reservationDataに格納する値
+    const [reservationStartDateTime, setReservationStartDateTime] = useState<string | undefined>(undefined);
+    const [reservationEndDateTime, setReservationEndDateTime] = useState<string | undefined>(undefined);
+    const [numberOfPeoPle, setNumberOfPeoPle] = useState<number>(1);
+    const [totalAmount, setTotalAmount] = useState<number>(0);
 
     const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
 
@@ -233,14 +235,28 @@ export const ReservationDetails = ({ selectedDate, setReservationStartDateTime, 
         const reservationStartTime = findSlotDates(reservationStartTimeString, timeSlots);
         const reservationEndTime = findSlotDates(reservationEndTimeString, timeSlots);
 
-        if (reservationStartTime && reservationEndTime) {
+        if (reservationStartTime) {
             setReservationStartDateTime(toPgTimestamp(reservationStartTime));
-            setReservationEndDateTime(toPgTimestamp(reservationEndTime));
         } else {
             setReservationStartDateTime("");
+        }
+
+        if (reservationEndTime) {
+            setReservationEndDateTime(toPgTimestamp(reservationEndTime));
+        } else {
             setReservationEndDateTime("");
         }
     }, [reservationStartTimeString, reservationEndTimeString, timeSlots]);
+
+    // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservaitonDataに格納する
+    useEffect(() => {
+        setReservationData({
+            startTime: reservationStartDateTime,
+            endTime: reservationEndDateTime,
+            numberOfPeoPle: numberOfPeoPle,
+            baseTotalAmount: totalAmount,
+        });
+    }, [reservationStartDateTime, reservationEndDateTime, numberOfPeoPle, totalAmount]);
 
     return (
         <>

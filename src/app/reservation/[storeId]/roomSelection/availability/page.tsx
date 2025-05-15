@@ -13,10 +13,6 @@ import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomConte
 export default function ReservationsAvailabilityPage() {
     const { currentRoom } = useRoom();
     const [selectedDate, setSelectedDate] = useState<string>("");
-    const [reservationStartDateTime, setReservationStartDateTime] = useState<string | undefined>(undefined);
-    const [reservationEndDateTime, setReservationEndDateTime] = useState<string | undefined>(undefined);
-    const [numberOfPeoPle, setNumberOfPeoPle] = useState<number>(1);
-    const [totalAmount, setTotalAmount] = useState<number>(0);
     const { defaultData, setReservationData } = useReservation();
     const router = useRouter();
 
@@ -31,7 +27,7 @@ export default function ReservationsAvailabilityPage() {
     return (
         <>
             <ReservaitonCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservaitonCalendar>
-            <ReservationDetails selectedDate={selectedDate} setReservationStartDateTime={setReservationStartDateTime} setReservationEndDateTime={setReservationEndDateTime} numberOfPeoPle={numberOfPeoPle} setNumberOfPeoPle={setNumberOfPeoPle} totalAmount={totalAmount} setTotalAmount={setTotalAmount}></ReservationDetails>
+            <ReservationDetails selectedDate={selectedDate}></ReservationDetails>
             <AvailabilityReservationSubmitArea />
         </>
     );

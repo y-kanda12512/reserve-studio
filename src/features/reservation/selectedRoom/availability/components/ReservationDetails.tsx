@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { ReservationUnavailableTimes } from "@/features/reservation/commons/availability/types/reservationUnavailableTimes";
@@ -250,6 +248,10 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
     // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservaitonDataに格納する
     useEffect(() => {
+        if (!reservationStartDateTime && !reservationEndDateTime) {
+            return;
+        }
+
         setReservationData({
             startTime: reservationStartDateTime,
             endTime: reservationEndDateTime,

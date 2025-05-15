@@ -13,7 +13,7 @@ import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomConte
 export default function ReservationsAvailabilityPage() {
     const { currentRoom } = useRoom();
     const [selectedDate, setSelectedDate] = useState<string>("");
-    const { defaultData, setReservationData } = useReservation();
+    const { defaultData, reservationData, setReservationData } = useReservation();
     const router = useRouter();
 
     useEffect(() => {
@@ -21,8 +21,11 @@ export default function ReservationsAvailabilityPage() {
         if (didRedirectByDate) return;
 
         setReservationSession();
-        setReservationData(defaultData);
     }, []);
+
+    useEffect(() => {
+        console.log("reservationDataの中身を確認", reservationData);
+    }, [reservationData]);
 
     return (
         <>

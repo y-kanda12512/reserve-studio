@@ -1,7 +1,7 @@
 "use client";
 
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { ReservationOptionsList } from "@/features/reservation/commons/options/components/ResultRecordOptionItemOptionsPage";
+import { ReservationOptionsList } from "@/features/reservation/commons/options/components/ReservationOptionsList";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -49,7 +49,6 @@ export default function ReservationOptionPage() {
 
     return (
         <>
-            <h2 className="text-base font-bold mb-3 lg:text-lg">オプション機材</h2>
             <ReservationOptionsList />
             <OptionsReservationSubmitArea />
         </>

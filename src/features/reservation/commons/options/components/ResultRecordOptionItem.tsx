@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { InstrumentSelection } from "../types/InstrumentSelection";
 import { RoomInstrument } from "../types/roomInstrument";
 
@@ -8,7 +7,7 @@ type Props = {
     roomInstruments: RoomInstrument[];
 };
 
-export const ResultRecordOptionItemOptionsPage = memo(({ value, selectedInstruments, roomInstruments }: Props) => {
+export const ResultRecordOptionItemOptionsPage = ({ value, selectedInstruments, roomInstruments }: Props) => {
     return (
         <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
             <p className="text-[11px] font-light text-darkGray2">オプション料金</p>
@@ -34,4 +33,4 @@ export const ResultRecordOptionItemOptionsPage = memo(({ value, selectedInstrume
             </div>
         </div>
     );
-});
+};

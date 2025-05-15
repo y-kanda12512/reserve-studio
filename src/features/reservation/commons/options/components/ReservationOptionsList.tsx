@@ -11,13 +11,12 @@ import { RoomInstrument } from "../types/roomInstrument";
 import { InstrumentSelection } from "../types/InstrumentSelection";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
+import { formatDateToShortTimeString } from "../../availability/utils/timeZoneFunctions";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
     const { roomId } = useParams();
     const [roomInstruments, setRoomInstruments] = useState<RoomInstrument[]>([]);
-
-    // 各機材の選択状態を管理
     const [selectedInstruments, setSelectedInstruments] = useState<Record<number, InstrumentSelection>>({});
 
     useEffect(() => {
@@ -25,10 +24,13 @@ export const ReservationOptionsList = () => {
             const fetchRoomInstruments = async () => {
                 try {
                     const response = await fetch(`/api/roomInstruments/${roomId}/reservationOptions`);
+
                     if (!response.ok) {
                         throw new Error(`Failed to fetch Instruments: ${response.status}`);
                     }
+
                     const data: RoomInstrument[] | null = await response.json();
+
                     if (data !== null && data !== undefined) {
                         setRoomInstruments(data);
                         console.log("fetchしたスタジオ機材データの中身:", data);
@@ -191,6 +193,7 @@ export const ReservationOptionsList = () => {
 
     return (
         <>
+            <h2 className="text-base font-bold mb-3 lg:text-lg">オプション機材</h2>
             {Object.keys(instrumentsByCategory).map((category) => (
                 <details key={category} className="js-details">
                     <summary className="js-summary res-info-form__option-title text-sm pt-[10px] pr-[12px] pb-[9px] pl-[12px] font-semibold border border-darkGray9 bg-lightGray4 relative before:content-[''] before:absolute before:origin-center before:right-[14px] before:top-1/2 before:-translate-y-1/2 before:w-[12px] before:h-[16px] before:rotate-[90deg] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:transition-transform before:duration-300">
@@ -254,12 +257,11 @@ export const ReservationOptionsList = () => {
                     </div>
                 </details>
             ))}
-
             <div className="mt-[60px] lg:mt-[80px]">
                 <h2 className="text-[18px] font-semibold">金額</h2>
                 <div className="p-2 mt-[14px] bg-lightGray4 rounded lg:mt-[24px]">
                     <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
+                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTime && formatDateToShortTimeString(reservationData.startTime)} 〜 ${reservationData.endTime && formatDateToShortTimeString(reservationData.endTime)}`} />
                         <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
                         <ResultRecordOptionItemOptionsPage value={`¥${optionTotalAmount}`} selectedInstruments={selectedInstruments} roomInstruments={roomInstruments} />
                         <ResultRecordCommon label="税別" value={`¥${amountExcludingTax}`} />

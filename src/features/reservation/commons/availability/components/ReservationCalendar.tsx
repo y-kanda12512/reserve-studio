@@ -1,5 +1,3 @@
-"use client";
-
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";

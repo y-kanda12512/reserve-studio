@@ -11,7 +11,7 @@ export const AvailabilityReservationSubmitArea = () => {
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useEffect(() => {
-        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.numberOfPeoPle !== 0 && reservationData.baseTotalAmount !== 1) {
+        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.numberOfPeoPle !== 0 && reservationData.baseTotalAmount !== 0) {
             setIsDisabled(false);
         } else {
             setIsDisabled(true);

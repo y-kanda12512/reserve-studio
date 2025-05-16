@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useReservation } from "../../contexts/ReservationContext";
-import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { formatDateToShortTimeString, getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { consumptionTax } from "@/constants/taxRate";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
 import { ResultRecordOptionItemOptionsPage } from "./ResultRecordOptionItem";
@@ -11,7 +11,6 @@ import { RoomInstrument } from "../types/roomInstrument";
 import { InstrumentSelection } from "../types/InstrumentSelection";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
-import { formatDateToShortTimeString } from "../../utils/timeZoneFunctions";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();

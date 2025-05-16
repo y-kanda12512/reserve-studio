@@ -17,7 +17,7 @@ export const OptionsReservationSubmitArea = () => {
             if (!answer) return;
         }
 
-        router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/options`);
+        router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/payment`);
     };
 
     return (

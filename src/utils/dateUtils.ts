@@ -15,3 +15,7 @@ export const getDate = (selectedDate: string) => {
     const date = selectedDate.split("-")[2] || "";
     return date;
 };
+
+export const formatDateToShortTimeString = (reservationDateTime: string) => {
+    return reservationDateTime.slice(11, 16);
+};

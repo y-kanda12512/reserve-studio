@@ -5,14 +5,13 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
-import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { formatDateToShortTimeString, getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
 import { ReservationStepsHeader } from "@/features/reservation/commons/components/ReservationStepsHeader";
 import { usePathname } from "next/navigation";
 import { RoomProvider, useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
 import { useEffect, useState } from "react";
-import { formatDateToShortTimeString } from "@/features/reservation/commons/utils/timeZoneFunctions";
 
 export default function ReservationContentLayout({ children }: { children: React.ReactNode }) {
     return (

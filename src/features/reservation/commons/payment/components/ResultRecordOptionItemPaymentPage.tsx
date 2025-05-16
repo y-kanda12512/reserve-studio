@@ -14,7 +14,7 @@ export const ResultRecordOptionItemPaymentPage = () => {
                             <div className="text-[12px] font-light">{option.name}</div>
                             <div className="flex justify-between gap-x-5 w-[92px] flex-shrink-0">
                                 <div className="whitespace-nowrap text-[12px] font-light">{option.count}個</div>
-                                <div className="text-[12px] font-light font-semibold">¥{option.amount}</div>
+                                <div className="text-[12px] font-light font-semibold">¥{option.baseHourlyRate}</div>
                             </div>
                         </div>
                     </div>

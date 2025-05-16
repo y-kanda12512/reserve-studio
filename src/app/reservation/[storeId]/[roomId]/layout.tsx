@@ -7,7 +7,7 @@ import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
 import { ReservationStepsHeader } from "@/features/reservation/commons/components/ReservationStepsHeader";
 import { usePathname } from "next/navigation";
 import { RoomProvider, useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
-import { formatDateToShortTimeString } from "@/features/reservation/commons/availability/utils/timeZoneFunctions";
+import { formatDateToShortTimeString } from "@/features/reservation/commons/utils/timeZoneFunctions";
 
 export default function ReservationContentLayout({ children }: { children: React.ReactNode }) {
     return (

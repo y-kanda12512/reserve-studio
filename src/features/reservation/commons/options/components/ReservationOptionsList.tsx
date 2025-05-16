@@ -11,7 +11,7 @@ import { RoomInstrument } from "../types/roomInstrument";
 import { InstrumentSelection } from "../types/InstrumentSelection";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
-import { formatDateToShortTimeString } from "../../availability/utils/timeZoneFunctions";
+import { formatDateToShortTimeString } from "../../utils/timeZoneFunctions";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();

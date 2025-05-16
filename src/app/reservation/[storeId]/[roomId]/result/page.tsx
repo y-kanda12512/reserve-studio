@@ -1,6 +1,6 @@
 "use client";
 
-import { formatSelectedDate } from "@/features/reservation/commons/availability/utils/timeZoneFunctions";
+import { formatSelectedDate } from "@/features/reservation/commons/utils/timeZoneFunctions";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
 import { ReservationResultRecord } from "@/features/reservation/commons/result/components/ReservationResultRecord";

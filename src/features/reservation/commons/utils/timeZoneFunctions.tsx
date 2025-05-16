@@ -1,6 +1,6 @@
 import { getWeekday } from "@/utils/dateUtils";
-import { ReservationUnavailableTimes } from "../types/reservationUnavailableTimes";
-import { TimeSlot } from "../types/timeSlot";
+import { ReservationUnavailableTimes } from "../availability/types/reservationUnavailableTimes";
+import { TimeSlot } from "../availability/types/timeSlot";
 import { buildQueryString } from "@/utils/buildQueryString";
 
 // 選択された日付の予約時間をバックエンドより取得する

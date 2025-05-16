@@ -205,7 +205,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
             setTotalReservationHours(hours);
             setTotalReservationMinute(minutes);
 
-            const totalAmount = totalAmountCalculation(totalMinutes, currentRoom?.amount ?? 0);
+            const totalAmount = totalAmountCalculation(totalMinutes, currentRoom?.baseHourlyRate ?? 0);
             setTotalAmount(totalAmount);
         } else {
             setTotalReservationHours("--:--");

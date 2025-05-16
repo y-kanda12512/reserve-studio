@@ -164,7 +164,7 @@ export default function ReservationPaymentPage() {
                 <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
                 <div className="p-2 mt-[14px] bg-lightGray4 rounded lg:mt-[24px]">
                     <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
+                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTime} 〜 ${reservationData.endTime}`} />
                         <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
                         <ResultRecordOptionItemPaymentPage />
                         <ResultRecordCommon label="税別" value={`¥${reservationData.amountExcludingTax.toString()}`} />

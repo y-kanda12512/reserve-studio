@@ -6,5 +6,5 @@ export interface Room {
     operatingHourEnd: number;
     fllorArea?: string;
     availableStartMinute?: string;
-    amount?: number;
+    baseHourlyRate?: number;
 }

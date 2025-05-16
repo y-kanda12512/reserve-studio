@@ -101,14 +101,14 @@ export const reservationTimeCalculation = (reservationStartHour: string, reserva
 };
 
 // 合計金額を算出する関数
-export const totalAmountCalculation = (totalReservationCalcMinute: string, amount: number): number => {
+export const totalAmountCalculation = (totalReservationCalcMinute: string, baseHourlyRate: number): number => {
     // 分単位の文字列を数値に変換
     const minutes = parseInt(totalReservationCalcMinute, 10);
 
     // 単位あたりの分数に応じた計算
     const factor = minutes / 60;
 
-    const total = amount * factor;
+    const total = baseHourlyRate * factor;
 
     return total;
 };

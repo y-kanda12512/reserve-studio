@@ -104,7 +104,7 @@ export default function ReservationResultPage() {
                             {selectedDateFormatted}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="予約時間" isBold={true}>
-                            {reservationData.reservationStartTime} 〜 {reservationData.reservationEndTime}
+                            {reservationData.startTime} 〜 {reservationData.endTime}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="人数" isBold={false}>
                             {reservationData.numberOfPeoPle}名
@@ -123,7 +123,7 @@ export default function ReservationResultPage() {
                                 {reservationData.options.map((option) => (
                                     <div key={option.id} className="flex justify-between gap-[20px]">
                                         <p>{option.name}</p>
-                                        <p className="font-semibold">¥{option.amount.toLocaleString()}</p>
+                                        <p className="font-semibold">¥{option.baseHourlyRate.toLocaleString()}</p>
                                     </div>
                                 ))}
                             </div>

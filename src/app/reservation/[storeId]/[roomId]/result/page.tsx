@@ -104,7 +104,7 @@ export default function ReservationResultPage() {
                             {selectedDateFormatted}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="予約時間" isBold={true}>
-                            {reservationData.reservationStartTime} 〜 {reservationData.reservationEndTime}
+                            {reservationData.startTime} 〜 {reservationData.endTime}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="人数" isBold={false}>
                             {reservationData.numberOfPeoPle}名

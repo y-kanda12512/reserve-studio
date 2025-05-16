@@ -169,7 +169,7 @@ export const ReservationOptionsList = () => {
                 return instrument
                     ? {
                           name: instrument.name,
-                          amount: instrument.pricePerHour * selection.quantity,
+                          baseHourlyRate: instrument.pricePerHour * selection.quantity,
                           count: selection.quantity,
                       }
                     : null;

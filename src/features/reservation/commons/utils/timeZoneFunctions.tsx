@@ -164,8 +164,3 @@ export const findSlotDates = (targetTime: string, timeSlots: TimeSlot[]) => {
         return slot.time === targetTime;
     })?.date;
 };
-
-// ReservationContextから取得したString型時刻の変数をHH:MMの形式で格納する
-export const formatDateToShortTimeString = (reservationDateTime: string) => {
-    return reservationDateTime.slice(11, 16);
-};

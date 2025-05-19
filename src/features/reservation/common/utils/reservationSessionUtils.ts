@@ -7,7 +7,7 @@ export const checkReservationSessionExpired = (pathname: string, router: AppRout
     const sessionData = getSessionInfo();
 
     if (!sessionData) {
-        router.push(`/reservation/sessionExpired`);
+        router.push(`/reservation/sessionError`);
         localStorage.removeItem("reservationData");
         setReservationUrlPath(pathname);
         return true;

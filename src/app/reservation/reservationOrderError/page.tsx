@@ -8,7 +8,7 @@ export default function ReservationOrderErrorPage() {
 
     const handleSubmit = () => {
         if (reservaitonPath) {
-            removeReservationUrlPath(reservaitonPath);
+            removeReservationUrlPath();
         }
     };
 

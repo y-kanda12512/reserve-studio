@@ -8,7 +8,7 @@ export default function ReservationSessionExpiredPage() {
 
     const handleSubmit = () => {
         if (reservaitonPath) {
-            removeReservationUrlPath(reservaitonPath);
+            removeReservationUrlPath();
         }
     };
 

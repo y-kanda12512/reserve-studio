@@ -41,42 +41,38 @@ summary::-webkit-details-marker {
 summary::marker {
     content: "";
 }
-.res-info-form__option-checkbox-label .res-info-form__option-checkbox-input {
+.option-checkbox-input {
     position: absolute;
     width: 1px;
     height: 1px;
     clip: rect(0, 0, 0, 0);
     overflow: hidden;
 }
-.res-info-form__option-checkbox-label .res-info-form__option-checkbox-input:checked + .res-info-form__option-checkbox-text::before {
+.option-checkbox-input:checked + .option-checkbox-icon::before {
     opacity: 0;
 }
-.res-info-form__option-checkbox-label .res-info-form__option-checkbox-input:checked + .res-info-form__option-checkbox-text::after {
+.option-checkbox-input:checked + .option-checkbox-icon::after {
     opacity: 1;
 }
-.res-info-form__option-checkbox-label .res-info-form__option-checkbox-text {
-    position: relative;
-    padding-left: 32px;
-}
-.res-info-form__option-checkbox-label .res-info-form__option-checkbox-text::before {
+.option-checkbox-icon::before {
     content: "";
     position: absolute;
-    width: 28.689px;
-    height: 28.689px;
+    width: 24px;
+    height: 24px;
     top: 50%;
-    left: 0;
+    left: -32px;
     translate: 0 -50%;
     background: url(/common/checkboxUnchecked.png) no-repeat center center / contain;
     z-index: 10;
     opacity: 1;
 }
-.res-info-form__option-checkbox-label .res-info-form__option-checkbox-text::after {
+.option-checkbox-icon::after {
     content: "";
     position: absolute;
-    width: 28.689px;
-    height: 28.689px;
+    width: 24px;
+    height: 24px;
     top: 50%;
-    left: 0;
+    left: -32px;
     translate: 0 -50%;
     background: url(/common/checkboxChecked.png) no-repeat center center / contain;
     z-index: 10;
@@ -107,8 +103,8 @@ summary::marker {
 .reservation-privacy__label-text::before {
     content: "";
     position: absolute;
-    width: 28.689px;
-    height: 28.689px;
+    width: 24px;
+    height: 24px;
     top: 50%;
     left: 0;
     transform: translate(0, -50%);
@@ -119,8 +115,8 @@ summary::marker {
 .reservation-privacy__label-text::after {
     content: "";
     position: absolute;
-    width: 28.689px;
-    height: 28.689px;
+    width: 24px;
+    height: 24px;
     top: 50%;
     left: 0;
     transform: translate(0, -50%);

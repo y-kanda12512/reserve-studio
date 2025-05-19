@@ -205,62 +205,61 @@ export const ReservationOptionsList = () => {
                     <summary className="js-summary res-info-form__option-title text-sm pt-[10px] pr-[12px] pb-[9px] pl-[12px] font-semibold border border-darkGray9 bg-lightGray4 relative before:content-[''] before:absolute before:origin-center before:right-[14px] before:top-1/2 before:-translate-y-1/2 before:w-[12px] before:h-[16px] before:rotate-[90deg] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:transition-transform before:duration-300">
                         {category}
                     </summary>
-                    <div className="flex justify-between items-center gap-x-2 p-2 border border-lightGray4 min-h-[47px]">
-                        {instrumentsByCategory[category].map((instrument: StoreInstrument) => {
-                            const selection = selectedInstruments[instrument.id] || { checked: false, quantity: 0 };
-                            const isDisabled = instrument.stockQuantity - instrument.inUseCount <= 0;
+                    {instrumentsByCategory[category].map((instrument: StoreInstrument) => {
+                        const selection = selectedInstruments[instrument.id] || { checked: false, quantity: 0 };
+                        const isDisabled = instrument.stockQuantity - instrument.inUseCount <= 0;
 
-                            return (
-                                <div key={instrument.id} className={`flex flex-col gap-y-2 items-center space-x-2 mb-2 p-2 rounded ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
+                        return (
+                            <div key={instrument.id} className={`flex justify-between py-[7px] px-[14px] gap-y-2 items-center border border-lightGray4 ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
+                                <label className="pl-8 flex items-center cursor-pointer" htmlFor={instrument.id}>
                                     {/* チェックボックスと機材名 */}
-                                    <div className="res-info-form__option-checkbox-label flex items-center gap-2 cursor-pointer flex items-center space-x-1">
-                                        <input
-                                            type="checkbox"
-                                            checked={selection.checked}
-                                            onChange={() => handleCheckboxChange(instrument.id)}
-                                            className="res-info-form__option-checkbox-input h-4 w-4 text-blue-600 border-gray-300 rounded"
-                                            disabled={isDisabled} // 貸出不可の場合は押せない
-                                        />
-                                        <span>{instrument.equipmentName}</span>
+                                    <div>
+                                        <input type="checkbox" id={instrument.id} checked={selection.checked} onChange={() => handleCheckboxChange(instrument.id)} className="option-checkbox-input h-4 w-4" disabled={isDisabled} />
+                                        <p className="option-checkbox-icon relative"></p>
                                     </div>
+                                    <div>
+                                        <span className="relative">{instrument.equipmentName}</span>
+                                        <div className="flex items-center gap-1 text-xs lg:hidden">
+                                            <span className="text-sm ">¥{instrument.rentalFee} </span>
+                                            <span className="font-semibold">/1時間</span>
+                                        </div>
+                                    </div>
+                                </label>
 
+                                <div className="flex lg:gap-x-[57px]">
                                     {/* チェックされている場合のみ数量と料金を表示 */}
                                     {selection.checked && !isDisabled && (
-                                        <div className="flex items-center gap-5">
+                                        <div className="flex items-center gap-2 lg:gap-5">
                                             {/* マイナスボタン */}
                                             <button
                                                 type="button"
                                                 onClick={() => handleDecrement(instrument)}
-                                                className="w-6 h-6 flex items-center justify-center bg-darkGray5 text-white rounded hover:opacity-[0.7] relative before:content-[''] before:absolute before:w-[10px] before:h-[2px] before:bg-white before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 md:before:w-[16px] md:before:h-[2px] lg:w-8 lg:h-8 lg:before:w-[20px] lg:before:h-[2px]"
-                                            >
-                                                -
-                                            </button>
+                                                className="w-6 h-6 flex items-center justify-center bg-darkGray5 text-white rounded hover:opacity-[0.7] relative before:content-[''] before:absolute before:w-[14px] before:h-[2px] before:bg-white before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 lg:before:w-[16px] lg:before:h-[2px] lg:before:w-[12px] lg:before:h-[2px]"
+                                            ></button>
 
                                             {/* 数量入力 */}
-                                            <input type="number" value={selection.quantity} onChange={(e) => handleQuantityChange(e, instrument)} min={1} max={instrument.stockQuantity - instrument.inUseCount} disabled={!selection.checked} className="w-10 text-center border border-gray-300 rounded focus:outline-none appearance-none" />
+                                            <input type="number" value={selection.quantity} onChange={(e) => handleQuantityChange(e, instrument)} min={1} max={instrument.stockQuantity - instrument.inUseCount} disabled={!selection.checked} className="w-10 h-6 text-center border border-darkGray5 rounded focus:outline-none appearance-none" />
 
                                             {/* プラスボタン */}
                                             <button
                                                 type="button"
                                                 onClick={() => handleIncrement(instrument)}
-                                                className="w-6 h-6 flex items-center justify-center bg-white text-accent border border-accent rounded hover:opacity-[0.7] relative before:content-[''] before:absolute before:w-[10px] before:h-[1px] before:bg-accent before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rotate-[90deg] after:content-[''] after:absolute after:w-[10px] after:h-[1px] after:bg-accent after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 lg:w-8 lg:h-8"
-                                            >
-                                                +
-                                            </button>
+                                                className="w-6 h-6 flex items-center justify-center bg-white text-accent border border-accent rounded hover:opacity-[0.7] relative before:content-[''] before:absolute before:w-[10px] before:h-[1px] before:bg-accent before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rotate-[90deg] after:content-[''] after:absolute after:w-[10px] after:h-[1px] after:bg-accent after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2"
+                                            ></button>
                                         </div>
                                     )}
 
                                     {/* 料金表示 */}
-                                    <div className="hidden items-center gap-1 flex-shrink-0 md:flex">
-                                        <span className="text-xs font-semibold">
-                                            <span className="text-sm">¥{instrument.rentalFee}</span>
-                                            /1時間
+                                    <div className="hidden items-center gap-1 flex-shrink-0 lg:flex">
+                                        <span className="text-xs">
+                                            <span className="text-sm ">¥{instrument.rentalFee} </span>
+                                            <span className="font-semibold">/1時間</span>
                                         </span>
                                     </div>
                                 </div>
-                            );
-                        })}
-                    </div>
+                            </div>
+                        );
+                    })}
                 </details>
             ))}
             <div className="mt-[60px] lg:mt-[80px]">

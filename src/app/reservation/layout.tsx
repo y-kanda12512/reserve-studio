@@ -1,7 +1,7 @@
 "use client";
 
-import { ReservationProvider } from "@/features/reservation/commons/contexts/ReservationContext";
-import { StoreProvider } from "@/features/reservation/commons/contexts/StoreContext";
+import { ReservationProvider } from "@/features/reservation/common/contexts/ReservationContext";
+import { StoreProvider } from "@/features/reservation/common/contexts/StoreContext";
 import Script from "next/script";
 
 export default function ReservationProviderLayout({ children }: { children: React.ReactNode }) {

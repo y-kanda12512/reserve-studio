@@ -1,5 +1,5 @@
 import { ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 // オプション選択画面からのブラウザバック検知、ルーチング処理
@@ -34,6 +34,7 @@ export const reservationStepBrowserBack = (currentIndex: number, setIndex: numbe
         const answer = confirm("入力データが失われますがよろしいですか？");
         if (answer) {
             sessionData.orderIndex = setIndex;
+            setSessionInfo(sessionData, 60 * 30);
         } else {
             router.push(redirectPath);
             return true;

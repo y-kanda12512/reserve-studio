@@ -1,22 +1,22 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import bcrypt from "bcryptjs";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
-import { PaymentRadioOption } from "@/features/reservation/commons/payment/components/PaymentRadioOption";
-import { NewCreditCardForm } from "@/features/reservation/commons/payment/components/NewCreditCardForm";
-import { ResultRecordOptionItemPaymentPage } from "@/features/reservation/commons/payment/components/ResultRecordOptionItemPaymentPage";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { PaymentRadioOption } from "@/features/reservation/common/payment/components/PaymentRadioOption";
+import { NewCreditCardForm } from "@/features/reservation/common/payment/components/NewCreditCardForm";
+import { ResultRecordOptionItemPaymentPage } from "@/features/reservation/common/payment/components/ResultRecordOptionItemPaymentPage";
 import { PaymentReservationSubmitArea } from "@/features/reservation/selectedRoom/payment/components/PaymentReservationSubmitArea";
-import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
-import { reservationStepBrowserBack } from "@/features/reservation/commons/utils/reservationNavigationUtils";
-import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
-import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
+import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
+import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 
 export default function ReservationPaymentPage() {

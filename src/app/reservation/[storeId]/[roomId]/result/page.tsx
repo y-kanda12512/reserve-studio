@@ -1,9 +1,9 @@
 "use client";
 
-import { formatSelectedDate } from "@/features/reservation/commons/utils/timeZoneFunctions";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
-import { ReservationResultRecord } from "@/features/reservation/commons/result/components/ReservationResultRecord";
+import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { ReservationResultRecord } from "@/features/reservation/common/result/components/ReservationResultRecord";
 import { ResultReservationSubmitArea } from "@/features/reservation/selectedRoom/result/components/ResultReservationSubmitArea";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import Image from "next/image";
@@ -11,14 +11,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
-import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
-import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
-import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
+import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import { buildQueryString } from "@/utils/buildQueryString";
-import { User } from "@/features/reservation/commons/result/types/user";
+import { User } from "@/features/reservation/common/result/types/user";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();

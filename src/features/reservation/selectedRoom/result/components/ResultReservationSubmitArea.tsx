@@ -4,9 +4,9 @@ import { getAuth } from "firebase/auth";
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useRoom } from "../../contexts/RoomContext";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { registerReservation, reservationDataFormat } from "@/features/reservation/commons/result/utils/reservationResultFunctions";
-import { ReservationDataFormatType } from "@/features/reservation/commons/result/types/reservationDataFormatType";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { registerReservation, reservationDataFormat } from "@/features/reservation/common/result/utils/reservationResultFunctions";
+import { ReservationDataFormatType } from "@/features/reservation/common/result/types/reservationDataFormatType";
 
 export const ResultReservationSubmitArea = () => {
     const router = useRouter();

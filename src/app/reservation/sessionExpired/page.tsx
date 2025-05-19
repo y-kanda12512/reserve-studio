@@ -1,6 +1,6 @@
 "use client";
 
-import { removeReservationUrlPath } from "@/features/reservation/commons/utils/reservaionLocalStorageUtils";
+import { removeReservationUrlPath } from "@/features/reservation/common/utils/reservaionLocalStorageUtils";
 import Link from "next/link";
 
 export default function ReservationSessionExpiredPage() {

@@ -1,13 +1,13 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import { ReservationUnavailableTimes } from "@/features/reservation/commons/availability/types/reservationUnavailableTimes";
-import { TimeSlot } from "@/features/reservation/commons/availability/types/timeSlot";
-import { createReservationTimeString, createReservationTotalAmountString } from "@/features/reservation/commons/availability/utils/resultStringFunctions";
-import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, totalAmountCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/commons/utils/timeZoneFunctions";
+import { ReservationUnavailableTimes } from "@/features/reservation/common/availability/types/reservationUnavailableTimes";
+import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
+import { createReservationTimeString, createReservationTotalAmountString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
+import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, totalAmountCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useRoom } from "../../contexts/RoomContext";
-import { ReservationTimeSlotButton } from "@/features/reservation/commons/availability/components/ReservationTimeSlotButton";
+import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 
 type ReservationDetailsProps = {
     selectedDate: string;

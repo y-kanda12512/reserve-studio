@@ -1,17 +1,17 @@
 "use client";
 
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { ReservationOptionsList } from "@/features/reservation/commons/options/components/ReservationOptionsList";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { ReservationOptionsList } from "@/features/reservation/common/options/components/ReservationOptionsList";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { OptionsReservationSubmitArea } from "@/features/reservation/roomSelection/options/components/OptionsReservationSubmitArea";
-import { reservationStepBrowserBack } from "@/features/reservation/commons/utils/reservationNavigationUtils";
-import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/commons/utils/reservationSessionUtils";
-import { checkReservationSelectedDate } from "@/features/reservation/commons/utils/reservationDateValidUtils";
-import { checkReservationStepOrder } from "@/features/reservation/commons/utils/reservationStepOrderUtils";
-import { updateReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
+import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
+import { checkReservationSelectedDate } from "@/features/reservation/common/utils/reservationDateValidUtils";
+import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 
 export default function ReservationOptionPage() {
     const { currentStore } = useStore();

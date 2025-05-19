@@ -1,4 +1,4 @@
-import { ReservationData } from "@/features/reservation/commons/contexts/ReservationContext";
+import { ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 

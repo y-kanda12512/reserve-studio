@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationDetails } from "@/features/reservation/selectedRoom/availability/components/ReservationDetails";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/selectedRoom/availability/components/AvailabilityReservationSubmitArea";
-import { ReservaitonCalendar } from "@/features/reservation/commons/availability/components/ReservationCalendar";
-import { reservationFirstBrowserBack } from "@/features/reservation/commons/utils/reservationNavigationUtils";
-import { setReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
+import { ReservaitonCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
+import { reservationFirstBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
+import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 
 export default function ReservationsAvailabilityPage() {

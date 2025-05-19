@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ReservaitonCalendar } from "@/features/reservation/commons/availability/components/ReservationCalendar";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { reservationFirstBrowserBack } from "@/features/reservation/commons/utils/reservationNavigationUtils";
-import { setReservationSession } from "@/features/reservation/commons/utils/reservationStepSessionUtils";
+import { ReservaitonCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { reservationFirstBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
+import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/roomSelection/availability/components/AvailabilityReservationSubmitArea";
 import { ReservationDetails } from "@/features/reservation/roomSelection/availability/components/ReservationDetails";
 import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";

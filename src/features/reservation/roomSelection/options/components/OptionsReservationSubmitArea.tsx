@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/elements/button/Button";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 
 export const OptionsReservationSubmitArea = () => {
     const { reservationData } = useReservation();

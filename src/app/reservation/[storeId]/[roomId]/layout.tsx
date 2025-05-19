@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { formatDateToShortTimeString, getDate, getMonth, getWeekday } from "@/utils/dateUtils";
-import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
-import { ReservationStepsHeader } from "@/features/reservation/commons/components/ReservationStepsHeader";
+import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { ReservationStepsHeader } from "@/features/reservation/common/components/ReservationStepsHeader";
 import { usePathname } from "next/navigation";
 import { RoomProvider, useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 

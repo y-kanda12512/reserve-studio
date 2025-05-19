@@ -1,5 +1,5 @@
 import { Button } from "@/components/elements/button/Button";
-import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useRoom } from "../../contexts/RoomContext";

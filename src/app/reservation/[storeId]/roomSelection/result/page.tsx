@@ -123,7 +123,7 @@ export default function ReservationResultPage() {
                                 {reservationData.options.map((option) => (
                                     <div key={option.id} className="flex justify-between gap-[20px]">
                                         <p>{option.name}</p>
-                                        <p className="font-semibold">¥{option.baseHourlyRate.toLocaleString()}</p>
+                                        <p className="font-semibold">¥{option.rentalFee.toLocaleString()}</p>
                                     </div>
                                 ))}
                             </div>

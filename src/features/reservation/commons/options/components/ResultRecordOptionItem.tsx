@@ -1,5 +1,5 @@
-import { InstrumentSelection } from "../types/InstrumentSelection";
-import { RoomInstrument } from "../types/roomInstrument";
+import { InstrumentSelection } from "../types/instrumentSelection";
+import { RoomInstrument } from "../types/storeInstrument";
 
 type Props = {
     value: string;

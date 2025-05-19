@@ -7,48 +7,55 @@ import { formatDateToShortTimeString, getDate, getMonth, getWeekday } from "@/ut
 import { consumptionTax } from "@/constants/taxRate";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
 import { ResultRecordOptionItemOptionsPage } from "./ResultRecordOptionItem";
-import { RoomInstrument } from "../types/roomInstrument";
-import { InstrumentSelection } from "../types/InstrumentSelection";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
+import { StoreInstrument } from "../types/storeInstrument";
+import { InstrumentSelection } from "../types/instrumentSelection";
+import { buildQueryString } from "@/utils/buildQueryString";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
-    const { roomId } = useParams();
-    const [roomInstruments, setRoomInstruments] = useState<RoomInstrument[]>([]);
-    const [selectedInstruments, setSelectedInstruments] = useState<Record<number, InstrumentSelection>>({});
+    const { storeId } = useParams();
+    const [roomInstruments, setStoreInstruments] = useState<StoreInstrument[]>([]);
+    const [selectedInstruments, setSelectedInstruments] = useState<Record<string, InstrumentSelection>>({});
+
+    const initialQueryParams = {
+        fields: ["id", "equipmentName", "equipmentCategory", "rentalFee", "stockQuantity", "inUseCount"],
+    };
+
+    const qs = buildQueryString(initialQueryParams);
 
     useEffect(() => {
-        if (roomId && typeof roomId === "string") {
-            const fetchRoomInstruments = async () => {
+        if (storeId && typeof storeId === "string") {
+            const fetchStoreInstruments = async () => {
                 try {
-                    const response = await fetch(`/api/roomInstruments/${roomId}/reservationOptions`);
+                    const response = await fetch(`/api/stores/${storeId}/equipments?${qs}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch Instruments: ${response.status}`);
                     }
 
-                    const data: RoomInstrument[] | null = await response.json();
+                    const data: StoreInstrument[] | null = await response.json();
 
                     if (data !== null && data !== undefined) {
-                        setRoomInstruments(data);
+                        setStoreInstruments(data);
                         console.log("fetchしたスタジオ機材データの中身:", data);
                     } else {
                         console.log("No data returned from API");
                     }
-                } catch (error: any) {
+                } catch (error: unknown) {
                     console.log(error instanceof Error ? error.message : "Unknown error");
                 }
             };
-            fetchRoomInstruments();
+            fetchStoreInstruments();
         }
-    }, [roomId]);
+    }, [storeId]);
 
     // カテゴリごとにグループ化
     const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(roomInstruments), [roomInstruments]);
 
     // チェックボックス変更時のハンドラー
-    const handleCheckboxChange = (instrumentId: number) => {
+    const handleCheckboxChange = (instrumentId: string) => {
         setSelectedInstruments((prev) => {
             const current = prev[instrumentId];
             // チェックが入っていなければチェックを入れ、数量は1に初期化
@@ -68,12 +75,12 @@ export const ReservationOptionsList = () => {
     };
 
     // 数量を増やす
-    const handleIncrement = (instrument: RoomInstrument) => {
+    const handleIncrement = (instrument: StoreInstrument) => {
         setSelectedInstruments((prev) => {
             const current = prev[instrument.id];
             if (current && current.checked) {
                 const newQty = current.quantity + 1;
-                if (newQty > instrument.availableForLoan) {
+                if (newQty > instrument.stockQuantity - instrument.inUseCount) {
                     alert("貸出可能数を超えることはできません");
                     return prev;
                 }
@@ -87,7 +94,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 数量を減らす
-    const handleDecrement = (instrument: RoomInstrument) => {
+    const handleDecrement = (instrument: StoreInstrument) => {
         setSelectedInstruments((prev) => {
             const current = prev[instrument.id];
             if (current && current.checked) {
@@ -108,7 +115,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 数量入力の直接編集
-    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, instrument: RoomInstrument) => {
+    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, instrument: StoreInstrument) => {
         const value = Number(e.target.value);
         if (isNaN(value)) return;
 
@@ -117,7 +124,7 @@ export const ReservationOptionsList = () => {
             return;
         }
 
-        if (value > instrument.availableForLoan) {
+        if (value > instrument.stockQuantity - instrument.inUseCount) {
             alert("貸出可能数を超えることはできません");
             return;
         }
@@ -140,8 +147,8 @@ export const ReservationOptionsList = () => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
-                const instrument = roomInstruments.find((inst) => inst.id === Number(id));
-                return instrument ? sum + instrument.pricePerHour * selection.quantity : sum;
+                const instrument = roomInstruments.find((inst) => inst.id === id);
+                return instrument ? sum + instrument.rentalFee * selection.quantity : sum;
             }, 0);
     }, [selectedInstruments, roomInstruments]);
 
@@ -164,11 +171,11 @@ export const ReservationOptionsList = () => {
         const updatedOptions: ReservationOption[] = Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {
-                const instrument = roomInstruments.find((inst) => inst.id === Number(id));
+                const instrument = roomInstruments.find((inst) => inst.id === id);
                 return instrument
                     ? {
-                          name: instrument.name,
-                          baseHourlyRate: instrument.pricePerHour * selection.quantity,
+                          name: instrument.equipmentName,
+                          rentalFee: instrument.rentalFee * selection.quantity,
                           count: selection.quantity,
                       }
                     : null;
@@ -199,9 +206,9 @@ export const ReservationOptionsList = () => {
                         {category}
                     </summary>
                     <div className="flex justify-between items-center gap-x-2 p-2 border border-lightGray4 min-h-[47px]">
-                        {instrumentsByCategory[category].map((instrument: RoomInstrument) => {
+                        {instrumentsByCategory[category].map((instrument: StoreInstrument) => {
                             const selection = selectedInstruments[instrument.id] || { checked: false, quantity: 0 };
-                            const isDisabled = instrument.availableForLoan === 0;
+                            const isDisabled = instrument.stockQuantity - instrument.inUseCount <= 0;
 
                             return (
                                 <div key={instrument.id} className={`flex flex-col gap-y-2 items-center space-x-2 mb-2 p-2 rounded ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
@@ -214,7 +221,7 @@ export const ReservationOptionsList = () => {
                                             className="res-info-form__option-checkbox-input h-4 w-4 text-blue-600 border-gray-300 rounded"
                                             disabled={isDisabled} // 貸出不可の場合は押せない
                                         />
-                                        <span>{instrument.name}</span>
+                                        <span>{instrument.equipmentName}</span>
                                     </div>
 
                                     {/* チェックされている場合のみ数量と料金を表示 */}
@@ -230,7 +237,7 @@ export const ReservationOptionsList = () => {
                                             </button>
 
                                             {/* 数量入力 */}
-                                            <input type="number" value={selection.quantity} onChange={(e) => handleQuantityChange(e, instrument)} min={1} max={instrument.availableForLoan} disabled={!selection.checked} className="w-10 text-center border border-gray-300 rounded focus:outline-none appearance-none" />
+                                            <input type="number" value={selection.quantity} onChange={(e) => handleQuantityChange(e, instrument)} min={1} max={instrument.stockQuantity - instrument.inUseCount} disabled={!selection.checked} className="w-10 text-center border border-gray-300 rounded focus:outline-none appearance-none" />
 
                                             {/* プラスボタン */}
                                             <button
@@ -246,7 +253,7 @@ export const ReservationOptionsList = () => {
                                     {/* 料金表示 */}
                                     <div className="hidden items-center gap-1 flex-shrink-0 md:flex">
                                         <span className="text-xs font-semibold">
-                                            <span className="text-sm">¥{instrument.pricePerHour}</span>
+                                            <span className="text-sm">¥{instrument.rentalFee}</span>
                                             /1時間
                                         </span>
                                     </div>

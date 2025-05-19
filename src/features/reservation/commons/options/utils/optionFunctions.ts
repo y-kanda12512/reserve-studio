@@ -1,8 +1,8 @@
-import { RoomInstrument } from "../types/roomInstrument";
+import { StoreInstrument } from "../types/storeInstrument";
 
-export const groupInstrumentsByCategory = (instruments: RoomInstrument[]): Record<string, RoomInstrument[]> => {
-    return instruments.reduce((acc: Record<string, RoomInstrument[]>, instrument: RoomInstrument) => {
-        const category = instrument.category;
+export const groupInstrumentsByCategory = (instruments: StoreInstrument[]): Record<string, StoreInstrument[]> => {
+    return instruments.reduce((acc: Record<string, StoreInstrument[]>, instrument: StoreInstrument) => {
+        const category = instrument.equipmentCategory;
 
         if (!acc[category]) {
             acc[category] = [];

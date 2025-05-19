@@ -1,6 +1,6 @@
 export type ReservationOption = {
     id: string;
     name: string;
-    baseHourlyRate: number;
+    rentalFee: number;
     count: number;
 };

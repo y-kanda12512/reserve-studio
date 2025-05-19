@@ -6,7 +6,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ storeId
 
     const res = await fetch(`${process.env.REST_API_URL}/stores/${storeId}/rooms${queryStr}`);
 
-    console.log("roomレスポンス確認", res);
+    console.log("部屋レスポンス確認", res);
 
     if (!res.ok) {
         return new Response("external api error", { status: res.status });

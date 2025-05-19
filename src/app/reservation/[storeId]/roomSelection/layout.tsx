@@ -102,7 +102,7 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
                     )}
 
                     <div className="flex w-full mt-[24px] pb-[24px] gap-x-[12px] border-b border-lightGray4 max-w-[800px] mx-auto mb-[24px] md:gap-x-[40px] lg:pb-[40px] lg:mt-[40px] lg:mb-[40px] lg:items-center">
-                        <div className="rounded-[6px] overflow-hidden">
+                        <div className="h-fit rounded-[6px] overflow-hidden">
                             <Image src={currentRoom?.imageUrl1 ?? "/common/studio1.png"} alt="スタジオ画像" width={200} height={135} className="w-[120px] h-[81px] object-cover lg:w-[200px] lg:h-[135px] mx-auto" />
                         </div>
                         <div className="flex flex-col gap-y-[4px] lg:gap-y-[14px]">

@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useReservation } from "../../contexts/ReservationContext";
-import { formatDateToShortTimeString, getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { consumptionTax } from "@/constants/taxRate";
 import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
 import { ResultRecordOptionItemOptionsPage } from "./ResultRecordOptionItem";
@@ -266,7 +266,10 @@ export const ReservationOptionsList = () => {
                 <h2 className="text-[18px] font-semibold">金額</h2>
                 <div className="p-2 mt-[14px] bg-lightGray4 rounded lg:mt-[24px]">
                     <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTime && formatDateToShortTimeString(reservationData.startTime)} 〜 ${reservationData.endTime && formatDateToShortTimeString(reservationData.endTime)}`} />
+                        <ResultRecordCommon
+                            label="利用日時"
+                            value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly}`}
+                        />
                         <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
                         <ResultRecordOptionItemOptionsPage value={`¥${optionTotalAmount}`} selectedInstruments={selectedInstruments} roomInstruments={roomInstruments} />
                         <ResultRecordCommon label="税別" value={`¥${amountExcludingTax}`} />

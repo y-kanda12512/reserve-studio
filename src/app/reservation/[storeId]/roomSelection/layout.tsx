@@ -5,7 +5,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
-import { formatDateToShortTimeString, getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { useReservation } from "@/features/reservation/commons/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/commons/contexts/StoreContext";
 import { ReservationStepsHeader } from "@/features/reservation/commons/components/ReservationStepsHeader";
@@ -127,7 +127,7 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
                                         )}
                                     </span>
                                     <div>
-                                        <span>{reservationData.startTime && formatDateToShortTimeString(reservationData.startTime)}</span>〜<span>{reservationData.endTime && formatDateToShortTimeString(reservationData.endTime)}</span>
+                                        <span>{reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly}</span>〜<span>{reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly}</span>
                                     </div>
                                 </div>
                             </div>

@@ -146,7 +146,7 @@ export const convertDecimalHourToDate = (operatingHourStart: number, operatingHo
     return { businessStartDate, businessEndDate };
 };
 
-// 取得したDate型変数をHH:MMの形式で格納する
+// 取得したDate型変数をHH:MMの形式で格納する（timeSlot用）
 export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDate: string) => {
     const [year, month, day] = selectedDate.split("-").map(Number);
     const baseDate = new Date(year, month - 1, day);
@@ -158,7 +158,7 @@ export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDat
     return `${String(diffHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 };
 
-// HH:MMの形式から日付を取得する関数
+// HH:MMの形式からtimeSlots内の日付を取得する関数
 export const findSlotDates = (targetTime: string, timeSlots: TimeSlot[]) => {
     return timeSlots.find((slot) => {
         return slot.time === targetTime;

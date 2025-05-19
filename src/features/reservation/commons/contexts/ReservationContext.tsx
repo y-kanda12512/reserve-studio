@@ -14,6 +14,10 @@ export type ReservationData = {
     baseTotalAmount: number;
     amountPlan?: string;
 
+    // 予約の開始時刻と終了時刻（HH:MMの形式）
+    startTimeOnly?: string;
+    endTimeOnly?: string;
+
     // STEP2
     options: ReservationOption[];
     optionTotalAmount: number;
@@ -38,6 +42,9 @@ export const defaultData: ReservationData = {
     numberOfPeoPle: 1,
     baseTotalAmount: 0,
     amountPlan: "basic",
+
+    startTimeOnly: "",
+    endTimeOnly: "",
 
     options: [],
     optionTotalAmount: 0,

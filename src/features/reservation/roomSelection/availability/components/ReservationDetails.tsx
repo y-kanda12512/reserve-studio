@@ -20,8 +20,8 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");
 
-    const [reservationStartTimeString, setReservationStartTimeString] = useState<string>("--");
-    const [reservationEndTimeString, setReservationEndTimeString] = useState<string>("--");
+    const [reservationStartTimeString, setReservationStartTimeString] = useState<string>("");
+    const [reservationEndTimeString, setReservationEndTimeString] = useState<string>("");
 
     const [reservationStartHour, setReservationStartHour] = useState<string>("--");
     const [reservationStartMinutes, setReservationStartMinutes] = useState<string>("--");
@@ -72,6 +72,10 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationStartMinutes(minute);
         setReservationEndHour("--");
         setReservationEndMinutes("--");
+
+        setReservationData({
+            startTimeOnly: `${hour}:${minute}`,
+        });
     };
 
     // 開始時間のドロップダウンから変更された場合
@@ -82,6 +86,10 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationStartMinutes("--");
         setReservationEndHour("--");
         setReservationEndMinutes("--");
+
+        setReservationData({
+            startTimeOnly: "",
+        });
     };
 
     // 開始分のドロップダウンから変更された場合
@@ -93,17 +101,38 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationStartTimeString(reservationStartTimeString);
         setReservationEndHour("--");
         setReservationEndMinutes("--");
-    };
 
-    // 終了分のドロップダウンから変更された場合
-    const handleEndHourChange = (value: string) => {
-        setReservationEndHour(value);
-        setReservationEndMinutes("--");
+        if (value === "--") {
+            console.log("分は--だったのでtrue");
+
+            setReservationData({
+                startTimeOnly: "",
+            });
+        } else {
+            console.log("分は--ではないのでfalse");
+            setReservationData({
+                startTimeOnly: reservationStartTimeString,
+            });
+        }
     };
 
     // 終了時間のドロップダウンから変更された場合
+    const handleEndHourChange = (value: string) => {
+        setReservationEndHour(value);
+        setReservationEndMinutes("--");
+
+        setReservationData({ endTimeOnly: "" });
+    };
+
+    // 終了分のドロップダウンから変更された場合
     const handleEndMinutesChange = (value: string) => {
         setReservationEndMinutes(value);
+
+        if (value === "--") {
+            setReservationData({ endTimeOnly: "" });
+        } else {
+            setReservationData({ endTimeOnly: `${reservationEndHour}:${value}` });
+        }
     };
 
     useEffect(() => {
@@ -117,7 +146,9 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
     // 終了時間セット
     useEffect(() => {
-        setReservationEndTimeString(`${reservationEndHour}:${reservationEndMinutes}`);
+        if (reservationEndHour !== "--" && reservationEndMinutes !== "--") {
+            setReservationEndTimeString(`${reservationEndHour}:${reservationEndMinutes}`);
+        }
     }, [reservationEndHour, reservationEndMinutes]);
 
     // 予約終了分入力を監視し、有効な値が入った場合は予約結果を表示する
@@ -154,12 +185,17 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         fetchReservations();
         setSelectedDateFormatted(formatSelectedDate(selectedDate));
 
-        setReservationStartTimeString("--:--");
+        setReservationStartTimeString("");
         setReservationStartHour("--");
         setReservationStartMinutes("--");
-        setReservationEndTimeString("--:--");
+        setReservationEndTimeString("");
         setReservationEndHour("--");
         setReservationEndMinutes("--");
+
+        setReservationData({
+            startTimeOnly: "",
+            endTimeOnly: "",
+        });
 
         const emptyBlock = document.querySelector(".empty-block");
         const timeGridBlock = document.querySelector(".time-details");
@@ -208,8 +244,8 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
             const totalAmount = totalAmountCalculation(totalMinutes, currentRoom?.baseHourlyRate ?? 0);
             setTotalAmount(totalAmount);
         } else {
-            setTotalReservationHours("--:--");
-            setTotalReservationMinute("--:--");
+            setTotalReservationHours("");
+            setTotalReservationMinute("");
         }
     }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes]);
 

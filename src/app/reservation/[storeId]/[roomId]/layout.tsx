@@ -59,7 +59,7 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
                                         )}
                                     </span>
                                     <div>
-                                        <span>{reservationData.startTime && formatDateToShortTimeString(reservationData.startTime)}</span>〜<span>{reservationData.endTime && formatDateToShortTimeString(reservationData.endTime)}</span>
+                                        <span>{reservationData.startTimeOnly && reservationData.startTimeOnly}</span>〜<span>{reservationData.endTimeOnly && reservationData.endTimeOnly}</span>
                                     </div>
                                 </div>
                             </div>

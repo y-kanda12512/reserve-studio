@@ -5,30 +5,19 @@ import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useRoom } from "../../contexts/RoomContext";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { registerReservation, reservationDataFormat } from "@/features/reservation/common/result/utils/reservationResultFunctions";
-import { ReservationDataFormatType } from "@/features/reservation/common/result/types/reservationDataFormatType";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 
 export const ResultReservationSubmitArea = () => {
     const router = useRouter();
+    const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const { reservationData } = useReservation();
     const auth = getAuth(app);
-    const [reservationDataFormatted, setReservationDataFormatted] = useState<ReservationDataFormatType>();
 
     const userId = auth.currentUser?.uid;
 
-    useEffect(() => {
-        if (currentRoom?.id && typeof currentRoom?.id === "string" && userId) {
-            const formattedData = reservationDataFormat(userId, currentRoom.id, reservationData);
-            setReservationDataFormatted(formattedData);
-        }
-    }, [currentRoom?.id, userId, reservationData]);
-
     const handleSubmit = async () => {
-        if (reservationDataFormatted) {
-            registerReservation(reservationDataFormatted);
-            router.push("reservation/thanks");
-        }
+        router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/thanks`);
     };
 
     return (

@@ -93,7 +93,7 @@ export default function ReservationResultPage() {
             <div className="flex flex-col gap-y-6 mt-6">
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
-                    <div className="flex flex-col">
+                    <div className="flex flex-col border border-lightGray4">
                         <ReservationResultRecord label="店舗名" isBold={true}>
                             {currentStore?.name}
                         </ReservationResultRecord>
@@ -145,25 +145,29 @@ export default function ReservationResultPage() {
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
-                    <div className="flex flex-col">
-                        <ReservationResultRecord label="名前" isBold={true}>
+                    <div className="flex flex-col border border-lightGray4">
+                        <ReservationResultRecord label="名前" isBold={false}>
                             {currentUser?.firstName} {currentUser?.lastName}
+                            テスト太郎
                         </ReservationResultRecord>
-                        <ReservationResultRecord label="名前(カナ)" isBold={true}>
+                        <ReservationResultRecord label="名前(カナ)" isBold={false}>
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
+                            テストタロウ
                         </ReservationResultRecord>
-                        <ReservationResultRecord label="住所" isBold={true}>
+                        <ReservationResultRecord label="住所" isBold={false}>
                             {currentUser?.streetAddress}
+                            東京都新宿区西新宿3丁目7-30 フロンティアグラン西新宿　７F
                         </ReservationResultRecord>
                         <ReservationResultRecord label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}
+                            0359258905
                         </ReservationResultRecord>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
-                    <div className="flex flex-col">
+                    <div className="flex flex-col border border-lightGray4">
                         <ReservationResultRecord label="支払い方法" isBold={false}>
                             {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : reservationData.paymentMethod === "NEW_CREDIT_CARD" ? "新しいクレジットカード" : reservationData.paymentMethod === "REGISTERED_CREDIT_DEBIT_CARD" ? "登録済みのクレジットカード / デビットカード" : <></>}
                         </ReservationResultRecord>

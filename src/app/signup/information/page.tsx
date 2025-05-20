@@ -1,10 +1,6 @@
 "use client";
 
 import { UserInformationForm } from "@/features/signup/components/UserInformationForm";
-import { app } from "@/libs/FirebaseConfig";
-import { getAuth, isSignInWithEmailLink, signInWithEmailLink } from "firebase/auth";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 export default function SignupInformationPage() {
     return (

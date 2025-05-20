@@ -16,11 +16,11 @@ export const ResultList = () => {
                         value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly}`}
                         isDayInfo={true}
                     />
-                    <ResultRecordCommon label={`スタジオ料金 ${reservationData.numberOfPeoPle}名`} value={`¥${reservationData.baseTotalAmount.toString()}`} />
+                    <ResultRecordCommon label={`スタジオ料金 ${reservationData.participantCount}名`} value={`¥${reservationData.baseTotalAmount.toString()}`} />
                     <ResultRecordOptionItem />
                     <ResultRecordCommon label="税別" value={`¥${reservationData.amountExcludingTax.toString()}`} />
-                    <ResultRecordCommon label="消費税" value={`¥${reservationData.consumptionTaxAmount.toString()}`} />
-                    <ResultRecordCommon label="合計金額" value={`¥${reservationData.resultAmount.toString()}`} />
+                    <ResultRecordCommon label="消費税" value={`¥${reservationData.taxAmount.toString()}`} />
+                    <ResultRecordCommon label="合計金額" value={`¥${reservationData.totalAmount.toString()}`} />
                 </div>
             </div>
         </div>

@@ -6,5 +6,5 @@ export type ReservationDataFormatType = {
     reservationDate: string;
     startTime: string;
     endTime: string;
-    numberOfPeople: number;
+    participantCount: number;
 };

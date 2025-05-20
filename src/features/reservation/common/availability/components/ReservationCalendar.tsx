@@ -2,6 +2,7 @@ import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } fro
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
+import { DatesSetArg, DayCellContentArg } from "@fullcalendar/core";
 import { useReservation } from "../../contexts/ReservationContext";
 
 type calenderProps = {
@@ -61,7 +62,7 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
     }, [currentMonth]);
 
     // クリックされた日付が過去の日付かチェックする
-    const clickDateCheckPastDate = (selectInfo: any): boolean => {
+    const clickDateCheckPastDate = (selectInfo: DateClickArg): boolean => {
         const today = new Date().toISOString().split("T")[0];
         const clickedDate = new Date(selectInfo.date)
             .toLocaleDateString("ja-JP", {
@@ -80,7 +81,7 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
     };
 
     // クリックされた日付が今月の日付かチェックする
-    const clickDateCheckCurrentMonth = (selectInfo: any): boolean => {
+    const clickDateCheckCurrentMonth = (selectInfo: DateClickArg): boolean => {
         const clickedDate = selectInfo.date;
         const clickedMonth = clickedDate.getMonth();
         const currentMonth = new Date(selectInfo.view.currentStart).getMonth();
@@ -94,7 +95,7 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
     };
 
     // チェックした日付に色をつける
-    const dateAddColor = (selectInfo: any) => {
+    const dateAddColor = (selectInfo: DateClickArg) => {
         const clickedDate = selectInfo.dateStr;
         const clickedDateEl = document.querySelector(`[data-date="${clickedDate}"]`);
 
@@ -109,7 +110,7 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
     // 現在の選択している日付かどうかをチェックする
     // 選択している日付であればそのまま処理を実行しない
     // それ以外の場合は現在ハイライトが当たっているセルの色を変更する
-    const checkCurrentDate = (selectInfo: any): boolean => {
+    const checkCurrentDate = (selectInfo: DateClickArg): boolean => {
         if (selectedDate === selectInfo.dateStr) {
             console.log("現在選択されている日付はすでに選択されています");
             return true;
@@ -123,7 +124,7 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
     };
 
     const handleViewDatesSet = useCallback(
-        (info: any) => {
+        (info: DatesSetArg) => {
             const currentMonth = info.view.currentStart.getMonth() + 1;
             const currentYear = info.view.currentStart.getFullYear();
             // 今日の日付を取得
@@ -224,7 +225,7 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
             titleFormat={{ year: "numeric", month: "long" }}
             selectable={false}
             dateClick={handleDateSelect}
-            dayCellContent={(arg: any) => {
+            dayCellContent={(arg: DayCellContentArg) => {
                 return arg.date.getDate();
             }}
             datesSet={handleViewDatesSet}

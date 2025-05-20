@@ -37,7 +37,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     // reservationDataに格納する値
     const [reservationStartDateTime, setReservationStartDateTime] = useState<string | undefined>(undefined);
     const [reservationEndDateTime, setReservationEndDateTime] = useState<string | undefined>(undefined);
-    const [numberOfPeoPle, setNumberOfPeoPle] = useState<number>(1);
+    const [participantCount, setParticipantCount] = useState<number>(1);
     const [totalAmount, setTotalAmount] = useState<number>(0);
 
     const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
@@ -247,7 +247,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
             setTotalReservationHours("");
             setTotalReservationMinute("");
         }
-    }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes]);
+    }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, currentRoom?.baseHourlyRate]);
 
     // セレクトボタンから作動する
     useEffect(() => {
@@ -291,10 +291,10 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationData({
             startTime: reservationStartDateTime,
             endTime: reservationEndDateTime,
-            numberOfPeoPle: numberOfPeoPle,
+            participantCount: participantCount,
             baseTotalAmount: totalAmount,
         });
-    }, [reservationStartDateTime, reservationEndDateTime, numberOfPeoPle, totalAmount]);
+    }, [reservationStartDateTime, reservationEndDateTime, participantCount, totalAmount]);
 
     return (
         <>
@@ -470,7 +470,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
                             </div>
                             <div className="flex items-center gap-x-[9px]">
                                 <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                    <select title="利用人数" value={numberOfPeoPle} onChange={(e) => setNumberOfPeoPle(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]">
+                                    <select title="利用人数" value={participantCount} onChange={(e) => setParticipantCount(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]">
                                         {Array.from({ length: 20 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}

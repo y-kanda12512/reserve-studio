@@ -1,16 +1,10 @@
-import { app } from "@/libs/FirebaseConfig";
-import { getAuth } from "firebase/auth";
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 
 export const ResultReservationSubmitArea = () => {
     const router = useRouter();
     const { currentStore } = useStore();
-    const { reservationData } = useReservation();
-    const auth = getAuth(app);
-    const userId = auth.currentUser?.uid;
 
     const handleSubmit = async () => {
         router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);

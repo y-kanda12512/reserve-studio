@@ -11,6 +11,7 @@ import { getAuth } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import Link from "next/link";
 import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignupEmail";
+import { FirebaseError } from "firebase/app";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
@@ -45,17 +46,30 @@ export const SignupForm = () => {
         try {
             await sendVerificationEmail(email, auth);
             router.push("/signup/thanks");
-        } catch (error: any) {
-            auth.currentUser?.delete();
-            console.error("メール送信エラー:", error);
-            if (error.code === "auth/email-already-in-use") {
-                alert("このメールアドレスは既に登録されています。");
-            } else if (error.code === "auth/invalid-email") {
-                alert("無効なメールアドレスです。");
-            } else if (error.code === "auth/weak-password") {
-                alert("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                const firebaseErr = error as FirebaseError;
+                auth.currentUser?.delete();
+
+                switch (firebaseErr.code) {
+                    case "auth/email-already-in-use":
+                        alert("このメールアドレスは既に登録されています。");
+                        break;
+                    case "auth/invalid-email":
+                        alert("無効なメールアドレスです。");
+                        break;
+                    case "auth/weak-password":
+                        alert("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
+                        break;
+                    default:
+                        alert("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                }
+            } else if (error instanceof Error) {
+                console.error("Error:", error.message);
+                alert("エラーが発生しました: " + error.message);
             } else {
-                alert("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                console.error("予期せぬエラー:", error);
+                alert("予期せぬエラーが発生しました。");
             }
         }
     };

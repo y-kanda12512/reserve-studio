@@ -9,6 +9,7 @@ import { useState } from "react";
 import { app } from "@/libs/FirebaseConfig";
 import { triggerPasswordResetEmail } from "@/features/passwordReset/firebaseResetPassword";
 import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
+import { FirebaseError } from "firebase/app";
 
 export default function PasswordResetPage() {
     const auth = getAuth(app);
@@ -35,14 +36,27 @@ export default function PasswordResetPage() {
             console.log("入力したメールはこちら", email);
             await triggerPasswordResetEmail(email, auth);
             router.push("/passwordReset/thanks");
-        } catch (error: any) {
-            if (error.code === "auth/invalid-email") {
-                alert("無効なメールアドレスです。");
-            } else if (error.code === "auth/user-not-found") {
-                alert("該当するユーザーが見つかりません。");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                const firebaseErr = error as FirebaseError;
+
+                switch (firebaseErr.code) {
+                    case "auth/invalid-email":
+                        alert("無効なメールアドレスです。");
+                        break;
+                    case "auth/user-not-found":
+                        alert("該当するユーザーが見つかりません。");
+                        break;
+                    default:
+                        console.error(firebaseErr);
+                        alert("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                }
+            } else if (error instanceof Error) {
+                console.error("Error:", error.message);
+                alert("エラーが発生しました: " + error.message);
             } else {
-                console.log(error);
-                alert("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                console.error("予期せぬエラー:", error);
+                alert("予期せぬエラーが発生しました。");
             }
         }
     };

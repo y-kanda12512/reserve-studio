@@ -11,6 +11,7 @@ import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import Link from "next/link";
+import { FirebaseError } from "firebase/app";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -66,16 +67,29 @@ export const LoginForm = () => {
 
             router.push("/");
             alert("ログインに成功しました。");
-        } catch (error: any) {
-            console.error("ログインエラー:", error);
-            if (error.code === "auth/invalid-credential") {
-                alert("メールアドレス、またはパスワードが間違ってます。");
-            } else if (error.code === "auth/user-not-found") {
-                alert("ユーザーが見つかりません。");
-            } else if (error.code === "auth/wrong-password") {
-                alert("パスワードが正しくありません。");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                const firebaseErr = error as FirebaseError;
+
+                switch (firebaseErr.code) {
+                    case "auth/invalid-credential":
+                        alert("メールアドレス、またはパスワードが間違ってます。");
+                        break;
+                    case "auth/user-not-found":
+                        alert("ユーザーが見つかりません。");
+                        break;
+                    case "auth/wrong-password":
+                        alert("パスワードが正しくありません。");
+                        break;
+                    default:
+                        alert("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                }
+            } else if (error instanceof Error) {
+                console.error("Error:", error.message);
+                alert("エラーが発生しました: " + error.message);
             } else {
-                alert("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                console.error("予期せぬエラー:", error);
+                alert("予期せぬエラーが発生しました。");
             }
         }
     };
@@ -88,7 +102,9 @@ export const LoginForm = () => {
                     <GoogleAuthButton auth={auth} />
                     <AppleAuthButton auth={auth} />
                 </div>
-                <p className="mt-[40px] text-center relative lg:mt-[60px] before:content-[''] before:absolute before:top-1/2 before:left-0 before:w-[calc((139/354)*100%)] before:h-[1px] before:bg-darkGray5 before:-translate-y-1/2 after:content-[''] after:absolute after:top-1/2 after:right-0 after:w-[calc((139/354)*100%)] after:h-[1px] after:bg-darkGray5 after:-translate-y-1/2 lg:before:left-[-40px] lg:after:right-[-40px]">または</p>
+                <p className="mt-[40px] text-center relative lg:mt-[60px] before:content-[''] before:absolute before:top-1/2 before:left-0 before:w-[calc((139/354)*100%)] before:h-[1px] before:bg-darkGray5 before:-translate-y-1/2 after:content-[''] after:absolute after:top-1/2 after:right-0 after:w-[calc((139/354)*100%)] after:h-[1px] after:bg-darkGray5 after:-translate-y-1/2 lg:before:left-[-40px] lg:after:right-[-40px]">
+                    または
+                </p>
                 <div className="mt-[40px] lg:mt-[60px]">
                     <form onSubmit={handleSubmit}>
                         <div className="flex flex-col gap-y-4">

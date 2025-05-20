@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Auth, getAdditionalUserInfo, OAuthProvider, signInWithPopup } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
+import { FirebaseError } from "firebase/app";
 
 type AppleAuthButtonProps = {
     auth: Auth;
@@ -26,14 +27,22 @@ export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
                 router.push("/");
                 alert("ログインしました。");
             }
-        } catch (error) {
-            auth.currentUser?.delete();
-            alert("Appleログインに失敗しました、\nしばらく経ってからお試しください。");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                auth.currentUser?.delete();
+                alert("Appleログインに失敗しました、\nしばらく経ってからお試しください。");
 
-            if (pathname.startsWith("/login")) {
-                router.push("/login");
+                if (pathname.startsWith("/login")) {
+                    router.push("/login");
+                } else {
+                    router.push("/signup");
+                }
+            } else if (error instanceof Error) {
+                console.error("Error:", error.message);
+                alert("エラーが発生しました: " + error.message);
             } else {
-                router.push("/signup");
+                console.error("予期せぬエラー:", error);
+                alert("予期せぬエラーが発生しました。");
             }
         }
     };

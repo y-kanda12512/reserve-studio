@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from "react";
 import { app } from "@/libs/FirebaseConfig";
 import { getAuth } from "firebase/auth";
 import { Button } from "@/components/elements/button/Button";

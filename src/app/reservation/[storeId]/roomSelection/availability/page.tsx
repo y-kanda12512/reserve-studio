@@ -15,12 +15,14 @@ export default function ReservationsAvailabilityPage() {
     const [selectedDate, setSelectedDate] = useState<string>("");
     const { defaultData, reservationData, setReservationData } = useReservation();
     const router = useRouter();
+    const [firstLoading, setFirstLoading] = useState<boolean>(false);
 
     useEffect(() => {
         const didRedirectByDate = reservationFirstBrowserBack(2, `/reservation/${currentRoom?.id}/roomSelection/options`, defaultData, setReservationData, router);
         if (didRedirectByDate) return;
 
         setReservationSession();
+        setReservationData(defaultData);
     }, []);
 
     useEffect(() => {

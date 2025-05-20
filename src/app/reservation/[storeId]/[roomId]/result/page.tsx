@@ -1,0 +1,219 @@
+"use client";
+
+import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { ReservationResultRecord } from "@/features/reservation/common/result/components/ReservationResultRecord";
+import { ResultReservationSubmitArea } from "@/features/reservation/selectedRoom/result/components/ResultReservationSubmitArea";
+import { getSessionInfo } from "@/utils/cookieUtils";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import Script from "next/script";
+import { useEffect, useState } from "react";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
+import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
+import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
+import { getAuth } from "firebase/auth";
+import { app } from "@/libs/FirebaseConfig";
+import { buildQueryString } from "@/utils/buildQueryString";
+import { User } from "@/features/reservation/common/result/types/user";
+
+export default function ReservationResultPage() {
+    const { currentStore } = useStore();
+    const { currentRoom } = useRoom();
+    const { reservationData } = useReservation();
+    const selectedDateFormatted = formatSelectedDate(reservationData.selectedDate);
+    const pathname = usePathname();
+    const router = useRouter();
+    const auth = getAuth(app);
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+    const initialQueryParams = {
+        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],
+    };
+
+    const qs = buildQueryString(initialQueryParams);
+
+    useEffect(() => {
+        if (auth.currentUser) {
+            const fetchCurrentUser = async () => {
+                try {
+                    const response = await fetch(`/api/users/${auth.currentUser?.uid}/${qs}`, { credentials: "include" });
+
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch user: ${response.status}`);
+                    }
+
+                    const data: User = await response.json();
+                    console.log("取得した予約者情報", data);
+                    setCurrentUser(data);
+                } catch (error) {
+                    console.log(error instanceof Error ? error.message : "Unknown error");
+                }
+            };
+
+            fetchCurrentUser();
+        }
+    }, []);
+
+    useEffect(() => {
+        const sessionData = getSessionInfo();
+        const currentTime = Date.now();
+        const allowedDuration = 30 * 60 * 1000;
+
+        console.log("sessionDataの中身:result時点", sessionData);
+        console.log("reservationData:result時点", reservationData);
+
+        const didRedirectBySession = checkReservationSessionExpired(pathname, router);
+        if (didRedirectBySession) return;
+
+        const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
+        if (didRedirectByTimeout) return;
+
+        const didRedirectByOrder = checkReservationStepOrder(3, 4, pathname, router);
+        if (didRedirectByOrder) return;
+
+        updateReservationSession(currentTime, "result", 4);
+    }, [router]);
+
+    return (
+        <>
+            <Script src="/js/reservationConfirmButton.js" strategy="afterInteractive" />
+            <div className="flex gap-x-3.5 items-center p-[14px] bg-attention lg:pt-6 lg:pr-[18px] lg:pb-6 lg:pl-5">
+                <div className="flex-shrink-0">
+                    <Image src="/reservation/warning.png" alt="危険アイコン" width={52} height={52} className="w-[52px] h-[52px] object-contain" />
+                </div>
+                <div>
+                    <p className="text-textAttention text-[18px] font-semibold lg:text-[24px]">予約はまだ成立していません</p>
+                    <p className="text-[12px] font-light lg:text-[16px]">予約内容をご確認の上、「予約を確定する」ボタンを押してください。</p>
+                </div>
+            </div>
+            <div className="flex flex-col gap-y-6 mt-6">
+                <div>
+                    <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
+                    <div className="flex flex-col border border-lightGray4">
+                        <ReservationResultRecord label="店舗名" isBold={true}>
+                            {currentStore?.name}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="スタジオ名" isBold={true}>
+                            {currentRoom?.name}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="予約日" isBold={true}>
+                            {selectedDateFormatted}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="予約時間" isBold={true}>
+                            {reservationData.startTime} 〜 {reservationData.endTime}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="人数" isBold={false}>
+                            {reservationData.numberOfPeoPle}名
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="駐車場" isBold={false}>
+                            {currentStore?.hasParking ? "あり" : "なし"}
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="プラン" isBold={false}>
+                            <div className="flex justify-between gap-[20px]">
+                                <span>{reservationData.amountPlan === "basic" ? "通常料金" : reservationData.amountPlan === "night" ? "深夜料金" : ""}</span>
+                                <span className="font-semibold">{reservationData.baseTotalAmount.toLocaleString()}</span>
+                            </div>
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="オプション" isBold={false}>
+                            <div className="flex flex-col gap-y-[14px]">
+                                {reservationData.options.map((option) => (
+                                    <div key={option.id} className="flex justify-between gap-[20px]">
+                                        <p>{option.name}</p>
+                                        <p className="font-semibold">¥{option.rentalFee.toLocaleString()}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="消費税" isBold={false}>
+                            <div className="flex justify-end">
+                                <div className="font-semibold">¥{reservationData.consumptionTaxAmount.toLocaleString()}</div>
+                            </div>
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="合計" isBold={false}>
+                            <div className="flex justify-end">
+                                <div className="flex justify-end">
+                                    <div className="font-semibold">¥{reservationData.resultAmount.toLocaleString()}</div>
+                                </div>
+                            </div>
+                        </ReservationResultRecord>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
+                    <div className="flex flex-col border border-lightGray4">
+                        <ReservationResultRecord label="名前" isBold={false}>
+                            {currentUser?.firstName} {currentUser?.lastName}
+                            テスト太郎
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="名前(カナ)" isBold={false}>
+                            {currentUser?.firstNameKana} {currentUser?.lastNameKana}
+                            テストタロウ
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="住所" isBold={false}>
+                            {currentUser?.streetAddress}
+                            東京都新宿区西新宿3丁目7-30 フロンティアグラン西新宿　７F
+                        </ReservationResultRecord>
+                        <ReservationResultRecord label="電話番号" isBold={false}>
+                            {currentUser?.phoneNumber}
+                            0359258905
+                        </ReservationResultRecord>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
+                    <div className="flex flex-col border border-lightGray4">
+                        <ReservationResultRecord label="支払い方法" isBold={false}>
+                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : reservationData.paymentMethod === "NEW_CREDIT_CARD" ? "新しいクレジットカード" : reservationData.paymentMethod === "REGISTERED_CREDIT_DEBIT_CARD" ? "登録済みのクレジットカード / デビットカード" : <></>}
+                        </ReservationResultRecord>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 className="pb-[14px] text-[18px] font-semibold">キャンセル規定</h2>
+                    <div>
+                        <div>
+                            【キャンセルについて】
+                            <br />
+                            3日前までは無料でキャンセル可能です。
+                            <br />
+                            予約日当日、前日、前々日はご予約料金の100％がキャンセル料金として発生いたします。
+                            <br />
+                            キャンセル確定後、再度利用する場合は改めてご予約ください。有料期間のキャンセルの場合も同様であり、キャンセル確定後は原則再度利用する場合は予約が必要です。
+                        </div>
+                        <div className="mt-10">
+                            【変更について】
+                            <br />
+                            3日前までは自由に変更可能です。時間短縮も可能です。
+                            <br />
+                            前々日、前日、当日の変更の場合、1度限り変更が可能です。ただし、予約日以降の日程に変更することはできません。また、お時間の短縮はできません。
+                            <br />
+                            変更のご連絡は、ご利用開始時刻までに店舗までお電話にてお願いいたします。
+                            <br />
+                            予約時間の追加、延長はご予約状況により可能です。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="mt-[24px] lg:mt-[40px]">
+                <label htmlFor="your-privacy" className="cursor-pointer">
+                    <input type="checkbox" id="your-privacy" className="reservation-privacy__input" />
+                    <span className="reservation-privacy__label-text">
+                        <Link className="text-accent" target="_blank" href="#">
+                            プライバシーポリシー
+                        </Link>
+                        に同意する
+                    </span>
+                </label>
+            </div>
+
+            <ResultReservationSubmitArea />
+        </>
+    );
+}

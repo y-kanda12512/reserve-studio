@@ -3,15 +3,13 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useReservation } from "../../contexts/ReservationContext";
-import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import { consumptionTax } from "@/constants/taxRate";
-import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
-import { ResultRecordOptionItemOptionsPage } from "./ResultRecordOptionItem";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
 import { StoreInstrument } from "../types/storeInstrument";
 import { InstrumentSelection } from "../types/instrumentSelection";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { ResultList } from "../../components/ResultList";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
@@ -183,6 +181,7 @@ export const ReservationOptionsList = () => {
             .filter((option): option is ReservationOption => option !== null);
 
         console.log("オプション機材変更を検知", updatedOptions);
+
         setReservationData({
             options: updatedOptions,
         });
@@ -262,22 +261,7 @@ export const ReservationOptionsList = () => {
                     })}
                 </details>
             ))}
-            <div className="mt-[60px] lg:mt-[80px]">
-                <h2 className="text-[18px] font-semibold">金額</h2>
-                <div className="p-2 mt-[14px] bg-lightGray4 rounded lg:mt-[24px]">
-                    <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                        <ResultRecordCommon
-                            label="利用日時"
-                            value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly}`}
-                        />
-                        <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
-                        <ResultRecordOptionItemOptionsPage value={`¥${optionTotalAmount}`} selectedInstruments={selectedInstruments} roomInstruments={roomInstruments} />
-                        <ResultRecordCommon label="税別" value={`¥${amountExcludingTax}`} />
-                        <ResultRecordCommon label="消費税" value={`¥${consumptionTaxAmount}`} />
-                        <ResultRecordCommon label="合計金額" value={`¥${resultAmount}`} />
-                    </div>
-                </div>
-            </div>
+            <ResultList />
         </>
     );
 };

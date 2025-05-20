@@ -2,21 +2,19 @@
 
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { ResultRecordCommon } from "@/components/elements/reservation/ResultRecordCommon";
 import { getSessionInfo } from "@/utils/cookieUtils";
-import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
 import bcrypt from "bcryptjs";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { PaymentRadioOption } from "@/features/reservation/common/payment/components/PaymentRadioOption";
 import { NewCreditCardForm } from "@/features/reservation/common/payment/components/NewCreditCardForm";
-import { ResultRecordOptionItemPaymentPage } from "@/features/reservation/common/payment/components/ResultRecordOptionItemPaymentPage";
 import { PaymentReservationSubmitArea } from "@/features/reservation/roomSelection/payment/components/PaymentReservationSubmitArea";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
+import { ResultList } from "@/features/reservation/common/components/ResultList";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
@@ -158,19 +156,7 @@ export default function ReservationPaymentPage() {
                 <li className="text-[14px] font-light leading-[1.5]">※クレジットカードでのお支払いは、株式会社リクルートのAirペイ オンラインを利用いたします。</li>
             </ul>
 
-            <div className="mt-[60px] lg:mt-[80px]">
-                <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
-                <div className="p-2 mt-[14px] bg-lightGray4 rounded lg:mt-[24px]">
-                    <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
-                        <ResultRecordCommon label="利用日時" value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.reservationStartTime} 〜 ${reservationData.reservationEndTime}`} />
-                        <ResultRecordCommon label="スタジオ料金" value={`¥${reservationData.baseTotalAmount.toString()}`} />
-                        <ResultRecordOptionItemPaymentPage />
-                        <ResultRecordCommon label="税別" value={`¥${reservationData.amountExcludingTax.toString()}`} />
-                        <ResultRecordCommon label="消費税" value={`¥${reservationData.consumptionTaxAmount.toString()}`} />
-                        <ResultRecordCommon label="合計金額" value={`¥${reservationData.resultAmount.toString()}`} />
-                    </div>
-                </div>
-            </div>
+            <ResultList />
 
             <PaymentReservationSubmitArea onSubmit={handleSubmit} />
         </>

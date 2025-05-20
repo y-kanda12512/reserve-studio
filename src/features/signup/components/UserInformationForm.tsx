@@ -6,6 +6,7 @@ import Link from "next/link";
 import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import { useRouter } from "next/navigation";
+import { FirebaseError } from "firebase/app";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
@@ -119,15 +120,27 @@ export const UserInformationForm = () => {
                         window.localStorage.removeItem("emailForSignIn");
                         alert("認証が完了しました。");
                     }
-                } catch (error: any) {
-                    console.error("signInWithEmailLink error:", error);
-                    if (error.code === "auth/invalid-action-code") {
-                        alert("認証リンクが無効です。再度メールをご確認ください。");
+                } catch (error: unknown) {
+                    if (error instanceof FirebaseError) {
+                        const firebaseErr = error as FirebaseError;
+
+                        switch (firebaseErr.code) {
+                            case "auth/invalid-action-code":
+                                alert("認証リンクが無効です。再度メールをご確認ください。");
+                                break;
+                            default:
+                                alert("認証に失敗しました。再度お試しください。");
+                        }
+
+                        router.push("/signup");
+                        return;
+                    } else if (error instanceof Error) {
+                        console.error("Error:", error.message);
+                        alert("エラーが発生しました: " + error.message);
                     } else {
-                        alert("認証に失敗しました。再度お試しください。");
+                        console.error("予期せぬエラー:", error);
+                        alert("予期せぬエラーが発生しました。");
                     }
-                    router.push("/signup");
-                    return;
                 }
             } else {
                 setSocialLoginFlag(true);

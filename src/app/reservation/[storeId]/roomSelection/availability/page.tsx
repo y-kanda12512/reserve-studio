@@ -8,17 +8,16 @@ import { reservationFirstBrowserBack } from "@/features/reservation/common/utils
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/roomSelection/availability/components/AvailabilityReservationSubmitArea";
 import { ReservationDetails } from "@/features/reservation/roomSelection/availability/components/ReservationDetails";
-import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 
 export default function ReservationsAvailabilityPage() {
-    const { currentRoom } = useRoom();
+    const { currentStore } = useStore();
     const [selectedDate, setSelectedDate] = useState<string>("");
     const { defaultData, reservationData, setReservationData } = useReservation();
     const router = useRouter();
-    const [firstLoading, setFirstLoading] = useState<boolean>(false);
 
     useEffect(() => {
-        const didRedirectByDate = reservationFirstBrowserBack(2, `/reservation/${currentRoom?.id}/roomSelection/options`, defaultData, setReservationData, router);
+        const didRedirectByDate = reservationFirstBrowserBack(2, `/reservation/${currentStore?.id}/roomSelection/options`, defaultData, setReservationData, router);
         if (didRedirectByDate) return;
 
         setReservationSession();

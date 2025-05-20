@@ -172,6 +172,7 @@ export const ReservationOptionsList = () => {
                 const instrument = roomInstruments.find((inst) => inst.id === id);
                 return instrument
                     ? {
+                          id: instrument.id,
                           name: instrument.equipmentName,
                           rentalFee: instrument.rentalFee * selection.quantity,
                           count: selection.quantity,

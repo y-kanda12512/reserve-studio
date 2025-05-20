@@ -56,7 +56,7 @@ export default function ReservationResultPage() {
 
             fetchCurrentUser();
         }
-    }, []);
+    }, [auth.currentUser, qs]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -76,7 +76,7 @@ export default function ReservationResultPage() {
         if (didRedirectByOrder) return;
 
         updateReservationSession(currentTime, "result", 4);
-    }, [router]);
+    }, []);
 
     return (
         <>

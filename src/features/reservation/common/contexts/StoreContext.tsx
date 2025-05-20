@@ -42,7 +42,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
 
             fetchStore();
         }
-    }, [storeId]);
+    }, [storeId, qs]);
 
     return <StoreContext.Provider value={{ currentStore }}>{children}</StoreContext.Provider>;
 };

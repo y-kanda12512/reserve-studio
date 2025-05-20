@@ -41,7 +41,7 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
 
             fetchRooms();
         }
-    }, [roomId]);
+    }, [roomId, qs]);
 
     return <RoomContext.Provider value={{ currentRoom }}>{children}</RoomContext.Provider>;
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useReservation, ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import bcrypt from "bcryptjs";
 import { usePathname, useRouter } from "next/navigation";
@@ -49,7 +49,7 @@ export default function ReservationPaymentPage() {
         if (didRedirectByOrder) return;
 
         updateReservationSession(currentTime, "payment", 3);
-    }, [router]);
+    }, []);
 
     const today = new Date();
     const currentYear = today.getFullYear();
@@ -105,7 +105,7 @@ export default function ReservationPaymentPage() {
             return false; // バリデーションエラーの場合、送信中止
         }
 
-        const data: any = {
+        const data: Partial<ReservationData> = {
             paymentMethod: mappedPaymentMethod,
         };
 

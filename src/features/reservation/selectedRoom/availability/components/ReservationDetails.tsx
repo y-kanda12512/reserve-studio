@@ -247,7 +247,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
             setTotalReservationHours("");
             setTotalReservationMinute("");
         }
-    }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes]);
+    }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, currentRoom?.baseHourlyRate]);
 
     // セレクトボタンから作動する
     useEffect(() => {

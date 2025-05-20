@@ -1,8 +1,9 @@
 import { getSessionInfo, setSessionInfo } from "@/utils/cookieUtils";
+import { ReservationSessionInfo } from "../types/ReservationSessionInfo";
 
 // 予約時点のセッションを記録
 export const setReservationSession = () => {
-    const sessionData = {
+    const sessionData: ReservationSessionInfo = {
         lastVisitedPage: "availability",
         orderIndex: 1,
         timestamp: Date.now(),

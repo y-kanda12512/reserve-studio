@@ -1,3 +1,4 @@
+import { ReservationSessionInfo } from "@/features/reservation/common/types/ReservationSessionInfo";
 import nookies from "nookies";
 
 // クッキーを削除する関数
@@ -5,7 +6,7 @@ export const deleteCookie = (cookieName: string) => {
     nookies.destroy(null, cookieName, { path: "/" });
 };
 
-export const setSessionInfo = (sessionInfo: Record<string, any>, maxAge: number) => {
+export const setSessionInfo = (sessionInfo: ReservationSessionInfo, maxAge: number) => {
     nookies.set(null, "sessionInfo", JSON.stringify(sessionInfo), {
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
@@ -20,7 +21,7 @@ export const getSessionInfo = () => {
 
     try {
         return JSON.parse(cookies.sessionInfo);
-    } catch (error) {
+    } catch {
         return null;
     }
 };

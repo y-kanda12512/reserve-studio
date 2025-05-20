@@ -47,7 +47,7 @@ export const ReservationOptionsList = () => {
             };
             fetchStoreInstruments();
         }
-    }, [storeId]);
+    }, [storeId, qs]);
 
     // カテゴリごとにグループ化
     const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(roomInstruments), [roomInstruments]);

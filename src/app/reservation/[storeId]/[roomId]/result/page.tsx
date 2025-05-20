@@ -107,7 +107,7 @@ export default function ReservationResultPage() {
                             {reservationData.startTime} 〜 {reservationData.endTime}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="人数" isBold={false}>
-                            {reservationData.numberOfPeoPle}名
+                            {reservationData.participantCount}名
                         </ReservationResultRecord>
                         <ReservationResultRecord label="駐車場" isBold={false}>
                             {currentStore?.hasParking ? "あり" : "なし"}
@@ -130,13 +130,13 @@ export default function ReservationResultPage() {
                         </ReservationResultRecord>
                         <ReservationResultRecord label="消費税" isBold={false}>
                             <div className="flex justify-end">
-                                <div className="font-semibold">¥{reservationData.consumptionTaxAmount.toLocaleString()}</div>
+                                <div className="font-semibold">¥{reservationData.taxAmount.toLocaleString()}</div>
                             </div>
                         </ReservationResultRecord>
                         <ReservationResultRecord label="合計" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="flex justify-end">
-                                    <div className="font-semibold">¥{reservationData.resultAmount.toLocaleString()}</div>
+                                    <div className="font-semibold">¥{reservationData.totalAmount.toLocaleString()}</div>
                                 </div>
                             </div>
                         </ReservationResultRecord>

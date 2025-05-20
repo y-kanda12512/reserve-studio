@@ -10,7 +10,7 @@ export type ReservationData = {
     selectedDate: string;
     startTime?: string;
     endTime?: string;
-    numberOfPeoPle: number;
+    participantCount: number;
     baseTotalAmount: number;
     amountPlan?: string;
 
@@ -22,8 +22,8 @@ export type ReservationData = {
     options: ReservationOption[];
     optionTotalAmount: number;
     amountExcludingTax: number;
-    consumptionTaxAmount: number;
-    resultAmount: number;
+    taxAmount: number;
+    totalAmount: number;
 
     // STEP3
     paymentMethod: PaymentMethod;
@@ -39,7 +39,7 @@ export const defaultData: ReservationData = {
     selectedDate: "",
     startTime: "",
     endTime: "",
-    numberOfPeoPle: 1,
+    participantCount: 1,
     baseTotalAmount: 0,
     amountPlan: "basic",
 
@@ -49,8 +49,8 @@ export const defaultData: ReservationData = {
     options: [],
     optionTotalAmount: 0,
     amountExcludingTax: 0,
-    consumptionTaxAmount: 0,
-    resultAmount: 0,
+    taxAmount: 0,
+    totalAmount: 0,
 
     paymentMethod: PaymentMethod.LocalPayment,
     newCreditCardNumber: "",

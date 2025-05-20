@@ -156,14 +156,14 @@ export const ReservationOptionsList = () => {
     }, [optionTotalAmount, reservationData.baseTotalAmount]);
 
     // 消費税額を計算
-    const consumptionTaxAmount = useMemo(() => {
+    const taxAmount = useMemo(() => {
         return amountExcludingTax * consumptionTax;
     }, [amountExcludingTax]);
 
     // 税込み合計
-    const resultAmount = useMemo(() => {
-        return amountExcludingTax + consumptionTaxAmount;
-    }, [amountExcludingTax, consumptionTaxAmount]);
+    const totalAmount = useMemo(() => {
+        return amountExcludingTax + taxAmount;
+    }, [amountExcludingTax, taxAmount]);
 
     useEffect(() => {
         const updatedOptions: ReservationOption[] = Object.entries(selectedInstruments)
@@ -186,16 +186,16 @@ export const ReservationOptionsList = () => {
         setReservationData({
             options: updatedOptions,
         });
-    }, [selectedInstruments, optionTotalAmount, amountExcludingTax, consumptionTaxAmount, resultAmount]);
+    }, [selectedInstruments, optionTotalAmount, amountExcludingTax, taxAmount, totalAmount]);
 
     useEffect(() => {
         setReservationData({
             optionTotalAmount: optionTotalAmount,
             amountExcludingTax: amountExcludingTax,
-            consumptionTaxAmount: consumptionTaxAmount,
-            resultAmount: resultAmount,
+            taxAmount: taxAmount,
+            totalAmount: totalAmount,
         });
-    }, [optionTotalAmount, amountExcludingTax, consumptionTaxAmount, resultAmount]);
+    }, [optionTotalAmount, amountExcludingTax, taxAmount, totalAmount]);
 
     return (
         <>

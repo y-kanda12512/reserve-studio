@@ -13,12 +13,12 @@ export const AvailabilityReservationSubmitArea = () => {
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useEffect(() => {
-        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.numberOfPeoPle !== 0 && reservationData.baseTotalAmount !== 0) {
+        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.participantCount !== 0 && reservationData.baseTotalAmount !== 0) {
             setIsDisabled(false);
         } else {
             setIsDisabled(true);
         }
-    }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.numberOfPeoPle, reservationData.baseTotalAmount]);
+    }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.participantCount, reservationData.baseTotalAmount]);
 
     const handleSubmit = () => {
         router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/options`);

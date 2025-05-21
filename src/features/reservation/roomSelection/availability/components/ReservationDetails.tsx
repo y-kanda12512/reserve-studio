@@ -148,6 +148,8 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     useEffect(() => {
         if (reservationEndHour !== "--" && reservationEndMinutes !== "--") {
             setReservationEndTimeString(`${reservationEndHour}:${reservationEndMinutes}`);
+        } else {
+            setReservationEndTimeString("");
         }
     }, [reservationEndHour, reservationEndMinutes]);
 

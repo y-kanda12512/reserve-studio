@@ -11,9 +11,10 @@
     "dependencies": {
         "bcryptjs": "^3.0.2",
         "clsx": "^2.1.1",
-        "cookie": "^1.0.2",
         "firebase": "^11.5.0",
+        "js-cookie": "^3.0.5",
         "next": "^15.2.4",
+        "nookies": "^2.5.2",
         "query-string": "^9.2.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",

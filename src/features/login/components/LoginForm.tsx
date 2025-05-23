@@ -12,6 +12,8 @@ import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { app } from "@/libs/FirebaseConfig";
 import Link from "next/link";
 import { FirebaseError } from "firebase/app";
+import Cookies from "js-cookie";
+import { cookieOptions } from "@/utils/cookieOptions";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -64,6 +66,11 @@ export const LoginForm = () => {
                 alert("メール認証が完了していません。認証メールのリンクをクリックしてください。");
                 return;
             }
+
+            // ログイン後、Cookieのリフレッシュトークンを登録する
+            const user = userCredential.user;
+            const refreshToken = user.refreshToken;
+            Cookies.set("refreshToken", refreshToken, cookieOptions);
 
             router.push("/");
             alert("ログインに成功しました。");

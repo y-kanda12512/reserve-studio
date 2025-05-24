@@ -2,6 +2,8 @@ import Image from "next/image";
 import { Auth, getAdditionalUserInfo, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
+import Cookies from "js-cookie";
+import { cookieOptions } from "@/utils/cookieOptions";
 
 type GoogleButtonProps = {
     auth: Auth;
@@ -20,6 +22,9 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
         try {
             const userCredential = await signInWithPopup(auth, provider);
             const isNewUser = getAdditionalUserInfo(userCredential)?.isNewUser;
+
+            const refreshToken = userCredential.user.refreshToken!;
+            Cookies.set("refreshToken", refreshToken, cookieOptions);
 
             if (isNewUser) {
                 router.push("/signup/information");

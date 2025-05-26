@@ -10,7 +10,7 @@ type calenderProps = {
     setSelectedDate: Dispatch<SetStateAction<string>>;
 };
 
-export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderProps) => {
+export const ReservationCalendar = ({ selectedDate, setSelectedDate }: calenderProps) => {
     const { setReservationData } = useReservation();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);

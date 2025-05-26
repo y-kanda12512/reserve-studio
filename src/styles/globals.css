@@ -127,7 +127,7 @@ summary::marker {
 
 /*
 * =================================
-* FillCalenderのスタイル
+* FillCalendarのスタイル
 * =================================
 */
 .fc .fc-day-other .fc-daygrid-day-top {
@@ -288,7 +288,7 @@ summary::marker {
 }
 
 .fc-prev-area {
-    background: url(/reservation/calenderPrev.png) no-repeat center center / contain;
+    background: url(/reservation/calendarPrev.png) no-repeat center center / contain;
     left: 0;
 }
 
@@ -298,7 +298,7 @@ summary::marker {
 }
 
 .fc-next-area {
-    background: url(/reservation/calenderNext.png) no-repeat center center / contain;
+    background: url(/reservation/calendarNext.png) no-repeat center center / contain;
     right: 0;
 }
 

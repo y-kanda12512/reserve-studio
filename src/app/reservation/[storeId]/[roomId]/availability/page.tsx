@@ -6,7 +6,7 @@ import { useReservation } from "@/features/reservation/common/contexts/Reservati
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationDetails } from "@/features/reservation/selectedRoom/availability/components/ReservationDetails";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/selectedRoom/availability/components/AvailabilityReservationSubmitArea";
-import { ReservaitonCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
+import { ReservationCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
 import { reservationFirstBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
@@ -28,7 +28,7 @@ export default function ReservationsAvailabilityPage() {
 
     return (
         <>
-            <ReservaitonCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservaitonCalendar>
+            <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservationCalendar>
             <ReservationDetails selectedDate={selectedDate}></ReservationDetails>
             <AvailabilityReservationSubmitArea />
         </>

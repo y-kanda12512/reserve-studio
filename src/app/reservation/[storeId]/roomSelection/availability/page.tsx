@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ReservaitonCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
+import { ReservationCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { reservationFirstBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
@@ -30,7 +30,7 @@ export default function ReservationsAvailabilityPage() {
 
     return (
         <>
-            <ReservaitonCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservaitonCalendar>
+            <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservationCalendar>
             <ReservationDetails selectedDate={selectedDate}></ReservationDetails>
             <AvailabilityReservationSubmitArea />
         </>

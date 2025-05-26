@@ -303,7 +303,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         }
     }, [reservationStartTimeString, reservationEndTimeString, timeSlots]);
 
-    // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservaitonDataに格納する
+    // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservationDataに格納する
     useEffect(() => {
         if (!reservationStartDateTime && !reservationEndDateTime) return;
 

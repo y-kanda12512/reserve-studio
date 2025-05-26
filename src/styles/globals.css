@@ -162,6 +162,7 @@ summary::marker {
 /* 日付を枠の高さいっぱいに */
 .fc .fc-daygrid-day-frame {
     height: 100%;
+    cursor: pointer;
 }
 
 /* 日付を枠の中心に */
@@ -302,8 +303,8 @@ summary::marker {
     right: 0;
 }
 
-.fc-prev-area.focus-outline,
-.fc-next-area.focus-outline {
+.fc-prev-area:focus-within,
+.fc-next-area:focus-within {
     outline: 2px solid #3c5ada;
     border-radius: 4px;
 }

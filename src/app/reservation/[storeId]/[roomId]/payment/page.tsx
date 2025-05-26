@@ -1,0 +1,166 @@
+"use client";
+
+import { PaymentMethod } from "@/constants/paymentMethod";
+import { useReservation, ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
+import { getSessionInfo } from "@/utils/cookieUtils";
+import bcrypt from "bcryptjs";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { PaymentRadioOption } from "@/features/reservation/common/payment/components/PaymentRadioOption";
+import { NewCreditCardForm } from "@/features/reservation/common/payment/components/NewCreditCardForm";
+import { PaymentReservationSubmitArea } from "@/features/reservation/selectedRoom/payment/components/PaymentReservationSubmitArea";
+import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
+import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
+import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
+import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
+import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
+import { ResultList } from "@/features/reservation/common/components/ResultList";
+
+export default function ReservationPaymentPage() {
+    const { currentStore } = useStore();
+    const { currentRoom } = useRoom();
+    const pathname = usePathname();
+    const router = useRouter();
+    const { reservationData, setReservationData } = useReservation();
+
+    useEffect(() => {
+        setReservationData({ paymentMethod: PaymentMethod.LocalPayment, newCreditCardNumber: "", newCreditCardExpiryYear: 0, newCreditCardExpiryMonth: 0, newCreditCardExpiryUserName: "" });
+    }, []);
+
+    useEffect(() => {
+        const currentTime = Date.now();
+        const allowedDuration = 30 * 60 * 1000;
+        const sessionData = getSessionInfo();
+
+        console.log("sessionDataの中身:payment時点", sessionData);
+        console.log("reservationData:payment時点", reservationData);
+
+        const didRedirectBySession = checkReservationSessionExpired(pathname, router);
+        if (didRedirectBySession) return;
+
+        const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
+        if (didRedirectByTimeout) return;
+
+        const didRedirectByFirstBack = reservationStepBrowserBack(4, 2, `/reservation/${currentStore?.id}/${currentRoom?.id}/result`, router);
+        if (didRedirectByFirstBack) return;
+
+        const didRedirectByOrder = checkReservationStepOrder(2, 3, pathname, router);
+        if (didRedirectByOrder) return;
+
+        updateReservationSession(currentTime, "payment", 3);
+    }, []);
+
+    const today = new Date();
+    const currentYear = today.getFullYear();
+
+    // 年の選択状態（初期値は現在の年）
+    const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+    const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const year = Number(e.target.value);
+        setSelectedYear(year);
+    };
+
+    const [paymentMethod, setPaymentMethod] = useState<string>("registered");
+
+    // 新規クレジットカード入力用のローカル状態
+    const [newCreditCardNumber, setNewCreditCardNumber] = useState<string>("");
+    const [newCreditCardExpiryMonth, setNewCreditCardExpiryMonth] = useState<number>(0);
+    const [newCreditCardExpiryUserName, setNewCreditCardExpiryUserName] = useState<string>("");
+
+    // 送信前のバリデーションチェック（新しいクレジットカードの場合）
+    const validateNewCreditCardInfo = (): boolean => {
+        let errorMessages = "";
+        const trimmedCardNumber = newCreditCardNumber.trim();
+        if (!/^\d{16}$/.test(trimmedCardNumber)) {
+            errorMessages += "カード番号は16桁の数字で入力してください。\n";
+        }
+        if (!newCreditCardExpiryMonth) {
+            errorMessages += "有効月を選択してください。\n";
+        }
+        if (newCreditCardExpiryUserName.trim() === "") {
+            errorMessages += "カード名義を入力してください。\n";
+        }
+
+        if (errorMessages) {
+            alert(errorMessages);
+            return false;
+        }
+        return true;
+    };
+
+    // リンク押下時に Context へ保存する処理
+    // 送信成功時は true を返し、エラーがあれば false を返す
+    const handleSubmit = (): boolean => {
+        let mappedPaymentMethod: PaymentMethod;
+        if (paymentMethod === "registered") {
+            mappedPaymentMethod = PaymentMethod.RegisteredCreditDebitCard;
+        } else if (paymentMethod === "new") {
+            mappedPaymentMethod = PaymentMethod.NewCreditCard;
+        } else {
+            mappedPaymentMethod = PaymentMethod.LocalPayment;
+        }
+
+        if (paymentMethod === "new" && !validateNewCreditCardInfo()) {
+            return false; // バリデーションエラーの場合、送信中止
+        }
+
+        const data: Partial<ReservationData> = {
+            paymentMethod: mappedPaymentMethod,
+        };
+
+        if (paymentMethod === "new") {
+            // bcryptjs を利用してカード番号をハッシュ化
+            const saltRounds = 10;
+            const encryptedCardNumber = bcrypt.hashSync(newCreditCardNumber, saltRounds);
+            Object.assign(data, {
+                newCreditCardNumber: encryptedCardNumber,
+                newCreditCardExpiryYear: selectedYear,
+                newCreditCardExpiryMonth,
+                newCreditCardExpiryUserName,
+            });
+        }
+
+        setReservationData(data);
+        return true;
+    };
+
+    return (
+        <>
+            <div className="py-6 border-b border-lightGray4">
+                <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
+                <div className="mt-6">
+                    <div className="flex flex-col gap-y-6">
+                        <PaymentRadioOption id="registered" value="registered" label="登録済みのクレジットカード / デビットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
+                        <PaymentRadioOption id="new" value="new" label="新しいクレジットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
+                        {paymentMethod === "new" && (
+                            <NewCreditCardForm
+                                selectedYear={selectedYear}
+                                handleYearChange={handleYearChange}
+                                newCreditCardNumber={newCreditCardNumber}
+                                setNewCreditCardNumber={setNewCreditCardNumber}
+                                newCreditCardExpiryMonth={newCreditCardExpiryMonth}
+                                setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
+                                newCreditCardExpiryUserName={newCreditCardExpiryUserName}
+                                setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
+                            />
+                        )}
+                        <PaymentRadioOption id="onsite" value="onsite" label="現地決済" selectedValue={paymentMethod} onChange={setPaymentMethod} />
+                    </div>
+                </div>
+            </div>
+
+            <ul className="list-disc mt-6 pl-5">
+                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済は、予約成立と同時に決済処理が行われます。予約成立日がカード利用日となります。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済で「領収書」が必要な場合は、予約完了後にマイページの「領収書データ表示」サービスのご利用が可能です。ご利用に際しては、必ず事前にこちらをご確認ください。 また、領収書データは人数・部屋数・泊数ごとに分割して表示できます。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※「クーポン利用後のお支払金額が0円」の場合は、自動的にクーポン利用額が100円分減算され、100円の決済が発生いたします。この場合、減算されたクーポン利用額の100円分は返却されません。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済をご利用いただく場合、安心してご利用いただくため、提携事業者が提供する不正注文検知サービスを利用します。ご利用者の個人情報、注文情報およびご利用の端末情報を提携事業者に必要な範囲内で提供いたします。</li>
+                <li className="text-[14px] font-light leading-[1.5]">※クレジットカードでのお支払いは、株式会社リクルートのAirペイ オンラインを利用いたします。</li>
+            </ul>
+
+            <ResultList />
+
+            <PaymentReservationSubmitArea onSubmit={handleSubmit} />
+        </>
+    );
+}

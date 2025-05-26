@@ -4,7 +4,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ userId:
     const { userId } = await context.params;
     const queryStr = req.nextUrl.search;
 
-    const res = await fetch(`${process.env.REST_API_URL}/users/${userId}${queryStr}`);
+    const res = await fetch(`${process.env.API_URL}/users/${userId}${queryStr}`);
 
     console.log("userレスポンス確認", res);
 

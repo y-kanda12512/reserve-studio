@@ -3,7 +3,11 @@ import { useRouter } from "next/navigation";
 import { useRoom } from "../../contexts/RoomContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 
-export const ResultReservationSubmitArea = () => {
+type Props = {
+    privacyCheck: boolean;
+};
+
+export const ResultReservationSubmitArea = ({ privacyCheck }: Props) => {
     const router = useRouter();
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
@@ -21,7 +25,7 @@ export const ResultReservationSubmitArea = () => {
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button className="res-info-form__submit inactive" onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
+                    <Button className={`${privacyCheck ? "inactive" : ""} `} onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
                         予約確定
                     </Button>
                 </div>

@@ -336,20 +336,6 @@ summary::marker {
     }
 }
 
-/* 予約の詳細情報を日付がクリックされるまで表示しない */
-.time-details.display-none {
-    display: none;
-}
-
-.empty-block.display-none {
-    display: none;
-}
-
-/* 予約終了分を入力するまで表示しない */
-.reservation-result.display-none {
-    display: none;
-}
-
 .inactive {
     background-color: gray;
     pointer-events: none;

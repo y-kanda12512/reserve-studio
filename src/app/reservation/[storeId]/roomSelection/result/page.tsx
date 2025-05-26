@@ -29,12 +29,17 @@ export default function ReservationResultPage() {
     const router = useRouter();
     const auth = getAuth(app);
     const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
 
     const initialQueryParams = {
         fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],
     };
 
     const qs = buildQueryString(initialQueryParams);
+
+    const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setPrivacyCheck(e.target.checked);
+    };
 
     useEffect(() => {
         if (auth.currentUser) {
@@ -203,7 +208,7 @@ export default function ReservationResultPage() {
 
             <div className="mt-[24px] lg:mt-[40px]">
                 <label htmlFor="your-privacy" className="cursor-pointer">
-                    <input type="checkbox" id="your-privacy" className="reservation-privacy__input" />
+                    <input type="checkbox" id="your-privacy" className="reservation-privacy__input" onChange={handlePrivacyCheck} />
                     <span className="reservation-privacy__label-text">
                         <Link className="text-accent" target="_blank" href="#">
                             プライバシーポリシー
@@ -213,7 +218,7 @@ export default function ReservationResultPage() {
                 </label>
             </div>
 
-            <ResultReservationSubmitArea />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} />
         </>
     );
 }

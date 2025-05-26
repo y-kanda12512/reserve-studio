@@ -2,6 +2,7 @@ import { getWeekday } from "@/utils/dateUtils";
 import { ReservationUnavailableTimes } from "../availability/types/reservationUnavailableTimes";
 import { TimeSlot } from "../availability/types/timeSlot";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { EstimateRequestBody } from "../availability/types/estimateRequestBody";
 
 // 選択された日付の予約時間をバックエンドより取得する
 export const fetchReservationTime = async (roomId: string, selectedDate: string) => {
@@ -20,17 +21,40 @@ export const fetchReservationTime = async (roomId: string, selectedDate: string)
     const qs = buildQueryString(initialQueryParams);
 
     try {
-        const response = await fetch(`/api/rooms/${roomId}/reservations?${qs}`);
+        const res = await fetch(`/api/rooms/${roomId}/reservations?${qs}`);
 
-        if (!response.ok) {
-            console.error(`❌ API error: ${response.statusText}`);
+        if (!res.ok) {
+            console.error(`❌ API error: ${res.statusText}`);
             return null;
         }
 
-        return await response.json();
+        return await res.json();
     } catch (error) {
         console.error("❌ Failed to fetch reservation data:", error);
         return null;
+    }
+};
+
+export const postEstimate = async (estimateRequestBody: EstimateRequestBody, idToken: string) => {
+    try {
+        const res = await fetch("/api/reservations/estimate", {
+            method: "POST",
+            headers: {
+                authorization: `${idToken}`,
+            },
+            body: JSON.stringify(estimateRequestBody),
+        });
+
+        if (!res.ok) {
+            const errorBody = await res.json().catch(() => ({}));
+            console.error("予約情報送信エラー:", res.status, errorBody);
+            throw new Error(`予約情報送信に失敗しました (status: ${res.status})`);
+        }
+
+        return await res.json();
+    } catch (error) {
+        console.error("予約情報送信に失敗しました:", error);
+        throw error;
     }
 };
 
@@ -101,17 +125,17 @@ export const reservationTimeCalculation = (reservationStartHour: string, reserva
 };
 
 // 合計金額を算出する関数
-export const totalAmountCalculation = (totalReservationCalcMinute: string, baseHourlyRate: number): number => {
-    // 分単位の文字列を数値に変換
-    const minutes = parseInt(totalReservationCalcMinute, 10);
+// export const totalAmountCalculation = (totalReservationCalcMinute: string, baseHourlyRate: number): number => {
+//     // 分単位の文字列を数値に変換
+//     const minutes = parseInt(totalReservationCalcMinute, 10);
 
-    // 単位あたりの分数に応じた計算
-    const factor = minutes / 60;
+//     // 単位あたりの分数に応じた計算
+//     const factor = minutes / 60;
 
-    const total = baseHourlyRate * factor;
+//     const total = baseHourlyRate * factor;
 
-    return total;
-};
+//     return total;
+// };
 
 // HH:MM形式の時間を分単位で計算する
 export const parseTimeToMinutes = (timeStr: string): number => {

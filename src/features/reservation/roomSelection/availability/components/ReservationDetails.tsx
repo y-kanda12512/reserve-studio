@@ -52,7 +52,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     const [timeGridBlockShow, setTimeGridBlockShow] = useState<boolean>(false);
 
     const estimateDefaultData = {
-        amout: 0,
+        amount: 0,
         regularAmount: 0,
         rateType: "hourly",
         packId: null,
@@ -342,7 +342,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     // 見積もりAPIから取得した合計金額を予約情報に入れる
     useEffect(() => {
         setReservationData({
-            totalAmount: estimateData?.amout,
+            totalAmount: estimateData?.amount,
         });
     }, [estimateData]);
 
@@ -539,7 +539,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
                             <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
                             <div className="flex justify-between gap-x-[20px] w-full reservation-result">
                                 <div>
-                                    ¥<span className="text-sm lg:text-base">{estimateData?.amout}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
+                                    ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
                                 </div>
                                 <div className="flex gap-4 items-center">
                                     {reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots) ? (

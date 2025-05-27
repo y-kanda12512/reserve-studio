@@ -1,5 +1,5 @@
 export type EstimateData = {
-    amout: number;
+    amount: number;
     regularAmount: number;
     rateType: string;
     packId: string | null;

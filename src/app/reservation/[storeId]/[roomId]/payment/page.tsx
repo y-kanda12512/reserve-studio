@@ -7,8 +7,6 @@ import bcrypt from "bcryptjs";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { PaymentRadioOption } from "@/features/reservation/common/payment/components/PaymentRadioOption";
-import { NewCreditCardForm } from "@/features/reservation/common/payment/components/NewCreditCardForm";
 import { PaymentReservationSubmitArea } from "@/features/reservation/selectedRoom/payment/components/PaymentReservationSubmitArea";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
@@ -16,6 +14,8 @@ import { checkReservationStepOrder } from "@/features/reservation/common/utils/r
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 import { ResultList } from "@/features/reservation/common/components/ResultList";
+import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
+import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
@@ -127,36 +127,20 @@ export default function ReservationPaymentPage() {
 
     return (
         <>
-            <div className="py-6 border-b border-lightGray4">
-                <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
-                <div className="mt-6">
-                    <div className="flex flex-col gap-y-6">
-                        <PaymentRadioOption id="registered" value="registered" label="登録済みのクレジットカード / デビットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
-                        <PaymentRadioOption id="new" value="new" label="新しいクレジットカード" selectedValue={paymentMethod} onChange={setPaymentMethod} />
-                        {paymentMethod === "new" && (
-                            <NewCreditCardForm
-                                selectedYear={selectedYear}
-                                handleYearChange={handleYearChange}
-                                newCreditCardNumber={newCreditCardNumber}
-                                setNewCreditCardNumber={setNewCreditCardNumber}
-                                newCreditCardExpiryMonth={newCreditCardExpiryMonth}
-                                setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
-                                newCreditCardExpiryUserName={newCreditCardExpiryUserName}
-                                setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
-                            />
-                        )}
-                        <PaymentRadioOption id="onsite" value="onsite" label="現地決済" selectedValue={paymentMethod} onChange={setPaymentMethod} />
-                    </div>
-                </div>
-            </div>
+            <PaymentSelect
+                paymentMethod={paymentMethod}
+                setPaymentMethod={setPaymentMethod}
+                selectedYear={selectedYear}
+                handleYearChange={handleYearChange}
+                newCreditCardNumber={newCreditCardNumber}
+                setNewCreditCardNumber={setNewCreditCardNumber}
+                newCreditCardExpiryMonth={newCreditCardExpiryMonth}
+                setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
+                newCreditCardExpiryUserName={newCreditCardExpiryUserName}
+                setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
+            />
 
-            <ul className="list-disc mt-6 pl-5">
-                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済は、予約成立と同時に決済処理が行われます。予約成立日がカード利用日となります。</li>
-                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済で「領収書」が必要な場合は、予約完了後にマイページの「領収書データ表示」サービスのご利用が可能です。ご利用に際しては、必ず事前にこちらをご確認ください。 また、領収書データは人数・部屋数・泊数ごとに分割して表示できます。</li>
-                <li className="text-[14px] font-light leading-[1.5]">※「クーポン利用後のお支払金額が0円」の場合は、自動的にクーポン利用額が100円分減算され、100円の決済が発生いたします。この場合、減算されたクーポン利用額の100円分は返却されません。</li>
-                <li className="text-[14px] font-light leading-[1.5]">※オンラインカード決済をご利用いただく場合、安心してご利用いただくため、提携事業者が提供する不正注文検知サービスを利用します。ご利用者の個人情報、注文情報およびご利用の端末情報を提携事業者に必要な範囲内で提供いたします。</li>
-                <li className="text-[14px] font-light leading-[1.5]">※クレジットカードでのお支払いは、株式会社リクルートのAirペイ オンラインを利用いたします。</li>
-            </ul>
+            <PaymentDetail />
 
             <ResultList />
 

@@ -16,6 +16,7 @@ import { registerUserInDatabase } from "../utils/registerUserInDatabase";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "../types/address";
+import { DuplicateUserError } from "@/errors";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
@@ -25,6 +26,7 @@ export const UserInformationForm = () => {
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [formData, setFormData] = useState<SignupUserFormData>({
         id: "",
         email: "",
@@ -110,7 +112,7 @@ export const UserInformationForm = () => {
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
-                message: "生年月日は YYYY-MM-DD の形式で入力してください",
+                message: "年、月、日全て選択してください",
             })
             .refine(
                 (val) => {
@@ -150,7 +152,7 @@ export const UserInformationForm = () => {
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
-                message: "生年月日は YYYY-MM-DD の形式で入力してください",
+                message: "年・月・日をすべて選択してください。",
             })
             .refine(
                 (val) => {
@@ -206,6 +208,7 @@ export const UserInformationForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setErrorMessage(null);
         console.log("handleSubmit処理実行中");
 
         const idToken = await getIdToken();
@@ -238,7 +241,6 @@ export const UserInformationForm = () => {
         const { password: _password, ...signupUserData } = formData;
 
         console.log("formDataの処理を確認", signupUserData);
-        console.log("idTokenが存在するか確認", idToken);
 
         if (!idToken) {
             console.log("存在していない場合はhandleSubmit処理中断");
@@ -246,8 +248,19 @@ export const UserInformationForm = () => {
             return;
         }
 
-        // ユーザーデータPOST処理
-        await registerUserInDatabase(signupUserData, idToken);
+        try {
+            await registerUserInDatabase(signupUserData, idToken);
+        } catch (err: unknown) {
+            if (err instanceof DuplicateUserError) {
+                setErrorMessage("このユーザーは既に登録されています。");
+            } else if (err instanceof Error) {
+                setErrorMessage(err.message);
+            } else {
+                setErrorMessage("予期せぬエラーが発生しました。時間をおいて再度お試しください。");
+            }
+
+            return;
+        }
 
         alert("ユーザーの登録が完了しました。");
         router.push("/login");
@@ -277,6 +290,7 @@ export const UserInformationForm = () => {
             if (isSignInWithEmailLink(auth, currentUrl)) {
                 setSocialLoginFlag(false);
                 let email = window.localStorage.getItem("emailForSignIn");
+
                 if (!email) {
                     email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
                     if (email.trim() === "") {
@@ -285,6 +299,7 @@ export const UserInformationForm = () => {
                         return;
                     }
                 }
+
                 try {
                     if (email) {
                         await signInWithEmailLink(auth, email, currentUrl);
@@ -336,6 +351,7 @@ export const UserInformationForm = () => {
         <>
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">新規ユーザー登録</p>
             <p className="mt-[14px] text-center text-[14px] lg:mt-[8px]">必要事項を入力してください</p>
+            <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>
             <form onSubmit={handleSubmit} className="mt-[38px]">
                 <div className="flex flex-col gap-y-[14px] lg:gap-y-0">
                     {/* お名前 */}

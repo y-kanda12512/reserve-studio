@@ -16,7 +16,7 @@ export const signupUserDataSchema = z.object({
     dateOfBirth: z
         .string()
         .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
-            message: "生年月日は YYYY-MM-DD の形式で入力してください",
+            message: "年・月・日をすべて選択してください。",
         })
         .refine(
             (val) => {

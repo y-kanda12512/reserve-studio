@@ -9,7 +9,6 @@ import { getSessionInfo } from "@/utils/cookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import Script from "next/script";
 import { useEffect, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
@@ -85,7 +84,6 @@ export default function ReservationResultPage() {
 
     return (
         <>
-            <Script src="/js/reservationConfirmButton.js" strategy="afterInteractive" />
             <div className="flex gap-x-3.5 items-center p-[14px] bg-attention lg:pt-6 lg:pr-[18px] lg:pb-6 lg:pl-5">
                 <div className="flex-shrink-0">
                     <Image src="/reservation/warning.png" alt="危険アイコン" width={52} height={52} className="w-[52px] h-[52px] object-contain" />
@@ -119,7 +117,7 @@ export default function ReservationResultPage() {
                         </ReservationResultRecord>
                         <ReservationResultRecord label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
-                                <span>{reservationData.amountPlan === "basic" ? "通常料金" : reservationData.amountPlan === "night" ? "深夜料金" : ""}</span>
+                                <span>{reservationData.packName ?? "通常料金"}</span>
                                 <span className="font-semibold">{reservationData.baseTotalAmount.toLocaleString()}</span>
                             </div>
                         </ReservationResultRecord>
@@ -153,19 +151,15 @@ export default function ReservationResultPage() {
                     <div className="flex flex-col border border-lightGray4">
                         <ReservationResultRecord label="名前" isBold={false}>
                             {currentUser?.firstName} {currentUser?.lastName}
-                            テスト太郎
                         </ReservationResultRecord>
                         <ReservationResultRecord label="名前(カナ)" isBold={false}>
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
-                            テストタロウ
                         </ReservationResultRecord>
                         <ReservationResultRecord label="住所" isBold={false}>
                             {currentUser?.streetAddress}
-                            東京都新宿区西新宿3丁目7-30 フロンティアグラン西新宿　７F
                         </ReservationResultRecord>
                         <ReservationResultRecord label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}
-                            0359258905
                         </ReservationResultRecord>
                     </div>
                 </div>

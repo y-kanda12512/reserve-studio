@@ -12,7 +12,7 @@ export type ReservationData = {
     endTime?: string;
     participantCount: number;
     baseTotalAmount: number;
-    amountPlan?: string;
+    packName?: string | null;
 
     // 予約の開始時刻と終了時刻（HH:MMの形式）
     startTimeOnly?: string;
@@ -41,7 +41,7 @@ export const defaultData: ReservationData = {
     endTime: "",
     participantCount: 1,
     baseTotalAmount: 0,
-    amountPlan: "basic",
+    packName: null,
 
     startTimeOnly: "",
     endTimeOnly: "",

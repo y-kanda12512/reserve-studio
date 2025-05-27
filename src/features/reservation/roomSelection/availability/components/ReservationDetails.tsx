@@ -343,6 +343,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     useEffect(() => {
         setReservationData({
             totalAmount: estimateData?.amount,
+            packName: estimateData?.packName,
         });
     }, [estimateData]);
 

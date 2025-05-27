@@ -5,7 +5,7 @@ export async function POST(req: Request) {
     const body = await req.json();
 
     try {
-        const externalRes = await fetch(`${process.env.API_URL}/reservations/estimate`, {
+        const res = await fetch(`${process.env.API_URL}/reservations/estimate`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -14,13 +14,15 @@ export async function POST(req: Request) {
             body: JSON.stringify(body),
         });
 
-        if (!externalRes.ok) {
-            const text = await externalRes.text();
-            console.error("External API error:", externalRes.status, text);
-            return NextResponse.json({ error: "ユーザー登録に失敗しました", detail: text }, { status: externalRes.status });
+        if (!res.ok) {
+            const text = await res.text();
+            console.error("External API error:", res.status, text);
+            return NextResponse.json({ error: "見積もり情報送信に失敗しました", detail: text }, { status: res.status });
         }
 
-        return NextResponse.json({ success: true }, { status: 201 });
+        const data = await res.json();
+
+        return NextResponse.json(data, { status: res.status });
     } catch (err) {
         console.error("Network or unexpected error:", err);
         return NextResponse.json({ error: "サーバー側で予期せぬエラーが発生しました" }, { status: 500 });

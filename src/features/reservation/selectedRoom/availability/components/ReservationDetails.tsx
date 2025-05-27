@@ -12,11 +12,11 @@ import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { getIdToken } from "@/utils/getIdToken";
 import { EstimateData } from "@/features/reservation/common/availability/types/estimateData";
 
-type ReservationDetailsProps = {
+type Props = {
     selectedDate: string;
 };
 
-export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) => {
+export const ReservationDetails = ({ selectedDate }: Props) => {
     const { setReservationData } = useReservation();
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
@@ -178,10 +178,10 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
     // 予約終了分入力を監視し、有効な値が入った場合は予約結果を表示する
     useEffect(() => {
-        if (!(reservationEndMinutes === "--")) {
-            setReservationResultShow(true);
-        } else {
+        if (reservationEndMinutes === "--") {
             setReservationResultShow(false);
+        } else {
+            setReservationResultShow(true);
         }
     }, [reservationEndMinutes]);
 
@@ -305,7 +305,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
     // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservationDataに格納する
     useEffect(() => {
-        if (!reservationStartDateTime && !reservationEndDateTime) return;
+        if (!reservationStartDateTime || !reservationEndDateTime) return;
 
         (async () => {
             const idToken = await getIdToken();
@@ -341,8 +341,11 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
     // 見積もりAPIから取得した合計金額を予約情報に入れる
     useEffect(() => {
+        console.log("EstimateDataの中身", estimateData);
+
         setReservationData({
-            totalAmount: estimateData?.amount,
+            baseTotalAmount: estimateData?.amount,
+            packName: estimateData?.packName,
         });
     }, [estimateData]);
 

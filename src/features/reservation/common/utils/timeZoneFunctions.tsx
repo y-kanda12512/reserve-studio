@@ -41,9 +41,12 @@ export const postEstimate = async (estimateRequestBody: EstimateRequestBody, idT
             method: "POST",
             headers: {
                 authorization: `${idToken}`,
+                "Content-Type": "application/json",
             },
             body: JSON.stringify(estimateRequestBody),
         });
+
+        console.log("postEstimateレスポンス結果", res);
 
         if (!res.ok) {
             const errorBody = await res.json().catch(() => ({}));

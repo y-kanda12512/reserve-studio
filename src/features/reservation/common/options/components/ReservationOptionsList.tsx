@@ -18,7 +18,7 @@ export const ReservationOptionsList = () => {
     const [selectedInstruments, setSelectedInstruments] = useState<Record<string, InstrumentSelection>>({});
 
     const initialQueryParams = {
-        fields: ["id", "equipmentName", "equipmentCategory", "rentalFee", "stockQuantity", "inUseCount"],
+        fields: ["id", "equipmentName", "categoryName", "rentalFee", "stockQuantity", "inUseCount"],
     };
 
     const qs = buildQueryString(initialQueryParams);

@@ -1,7 +1,7 @@
 export type StoreInstrument = {
     id: string;
     equipmentName: string;
-    equipmentCategory: string;
+    categoryName: string;
     rentalFee: number;
     stockQuantity: number;
     inUseCount: number;

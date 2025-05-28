@@ -2,11 +2,14 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/elements/button/Button";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
 export const OptionsReservationSubmitArea = () => {
     const { reservationData } = useReservation();
     const router = useRouter();
     const { currentStore } = useStore();
+
+    useSubmitAreaObserver();
 
     const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
         if (!reservationData.options || reservationData.options.length === 0) {

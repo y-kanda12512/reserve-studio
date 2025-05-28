@@ -3,12 +3,15 @@ import { Button } from "@/components/elements/button/Button";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { useRoom } from "../../contexts/RoomContext";
+import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
 export const OptionsReservationSubmitArea = () => {
     const { reservationData } = useReservation();
     const router = useRouter();
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
+
+    useSubmitAreaObserver();
 
     const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
         if (!reservationData.options || reservationData.options.length === 0) {

@@ -1,6 +1,7 @@
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
 type Props = {
     privacyCheck: boolean;
@@ -9,6 +10,8 @@ type Props = {
 export const ResultReservationSubmitArea = ({ privacyCheck }: Props) => {
     const router = useRouter();
     const { currentStore } = useStore();
+
+    useSubmitAreaObserver();
 
     const handleSubmit = async () => {
         router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);

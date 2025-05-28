@@ -3,11 +3,14 @@ import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useRoom } from "../../contexts/RoomContext";
+import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
 export const PaymentReservationSubmitArea = ({ onSubmit }: { onSubmit: () => boolean }) => {
     const router = useRouter();
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
+
+    useSubmitAreaObserver();
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
         const valid = onSubmit();

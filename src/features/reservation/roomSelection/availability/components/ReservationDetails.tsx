@@ -343,6 +343,10 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
     useEffect(() => {
         console.log("EstimateDataの中身", estimateData);
 
+        if (!estimateData) {
+            return;
+        }
+
         setReservationData({
             baseTotalAmount: estimateData?.amount,
             packName: estimateData?.packName,

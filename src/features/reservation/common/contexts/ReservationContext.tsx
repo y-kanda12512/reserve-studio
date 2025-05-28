@@ -63,26 +63,38 @@ interface ReservationContextProps {
     reservationData: ReservationData;
     defaultData: ReservationData;
     setReservationData: (data: Partial<ReservationData>) => void;
+    ready: boolean;
 }
 
 const ReservationContext = createContext<ReservationContextProps>({
     reservationData: defaultData,
     defaultData: defaultData,
     setReservationData: () => {},
+    ready: false,
 });
 
 export const ReservationProvider = ({ children }: { children: ReactNode }) => {
-    const [reservationData, setReservationDataState] = useState<ReservationData>(() => {
-        if (typeof window !== "undefined") {
-            const stored = localStorage.getItem("reservationData");
-            return stored ? JSON.parse(stored) : defaultData;
-        }
-        return defaultData;
-    });
+    const [reservationData, setReservationDataState] = useState<ReservationData>(defaultData);
+    const [hydrated, setHydrated] = useState(false);
 
     useEffect(() => {
-        localStorage.setItem("reservationData", JSON.stringify(reservationData));
-    }, [reservationData]);
+        const stored = localStorage.getItem("reservationData");
+
+        if (stored) {
+            setReservationDataState(JSON.parse(stored));
+        }
+        setHydrated(true);
+    }, []);
+
+    useEffect(() => {
+        if (hydrated) {
+            localStorage.setItem("reservationData", JSON.stringify(reservationData));
+        }
+    }, [reservationData, hydrated]);
+
+    if (!hydrated) {
+        return null;
+    }
 
     const setReservationData = (data: Partial<ReservationData>) => {
         setReservationDataState((prev) => ({
@@ -91,7 +103,7 @@ export const ReservationProvider = ({ children }: { children: ReactNode }) => {
         }));
     };
 
-    return <ReservationContext.Provider value={{ reservationData, defaultData, setReservationData }}>{children}</ReservationContext.Provider>;
+    return <ReservationContext.Provider value={{ reservationData, defaultData, setReservationData, ready: hydrated }}>{children}</ReservationContext.Provider>;
 };
 
 export const useReservation = () => useContext(ReservationContext);

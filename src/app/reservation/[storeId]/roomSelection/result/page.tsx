@@ -23,7 +23,7 @@ export default function ReservationResultPage() {
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const { reservationData } = useReservation();
-    const selectedDateFormatted = formatSelectedDate(reservationData.selectedDate);
+    const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
     const auth = getAuth(app);
@@ -39,6 +39,12 @@ export default function ReservationResultPage() {
     const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPrivacyCheck(e.target.checked);
     };
+
+    useEffect(() => {
+        if (reservationData.selectedDate) {
+            setFormattedDate(formatSelectedDate(reservationData.selectedDate));
+        }
+    }, [reservationData.selectedDate]);
 
     useEffect(() => {
         if (auth.currentUser) {
@@ -104,7 +110,7 @@ export default function ReservationResultPage() {
                             {currentRoom?.name}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="予約日" isBold={true}>
-                            {selectedDateFormatted}
+                            {formattedDate}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="予約時間" isBold={true}>
                             {reservationData.startTime} 〜 {reservationData.endTime}
@@ -122,14 +128,18 @@ export default function ReservationResultPage() {
                             </div>
                         </ReservationResultRecord>
                         <ReservationResultRecord label="オプション" isBold={false}>
-                            <div className="flex flex-col gap-y-[14px]">
-                                {reservationData.options.map((option) => (
-                                    <div key={option.id} className="flex justify-between gap-[20px]">
-                                        <p>{option.name}</p>
-                                        <p className="font-semibold">¥{option.rentalFee.toLocaleString()}</p>
-                                    </div>
-                                ))}
-                            </div>
+                            {reservationData.options && reservationData.options.length > 0 ? (
+                                <div className="flex flex-col gap-y-[14px]">
+                                    {reservationData.options.map((option) => (
+                                        <div key={option.id} className="flex justify-between gap-[20px]">
+                                            <p>{option.name}</p>
+                                            <p className="font-semibold">¥{option.rentalFee.toLocaleString()}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p>オプション機材未選択</p>
+                            )}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="消費税" isBold={false}>
                             <div className="flex justify-end">

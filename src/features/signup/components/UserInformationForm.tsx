@@ -21,7 +21,7 @@ import { DuplicateUserError } from "@/errors";
 export const UserInformationForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
-    const [loading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [isInactive, setIsInactive] = useState<boolean>(true);
@@ -267,7 +267,7 @@ export const UserInformationForm = () => {
     };
 
     useEffect(() => {
-        if (loading) return;
+        if (isLoading) return;
 
         const user = auth.currentUser;
         if (!user) {
@@ -280,7 +280,7 @@ export const UserInformationForm = () => {
             id: user.uid,
             email: user.email ?? "",
         }));
-    }, [loading]);
+    }, [isLoading]);
 
     useEffect(() => {
         const completeSignIn = async () => {
@@ -339,13 +339,13 @@ export const UserInformationForm = () => {
                     return;
                 }
             }
-            setLoading(false);
+            setIsLoading(false);
         };
 
         completeSignIn();
     }, [auth, router]);
 
-    if (loading) return <p>認証中…</p>;
+    if (isLoading) return <p>認証中…</p>;
 
     return (
         <>

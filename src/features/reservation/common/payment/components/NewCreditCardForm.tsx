@@ -4,11 +4,11 @@ type NewCreditCardFormProps = {
     selectedYear: number;
     handleYearChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
     newCreditCardNumber: string;
-    setNewCreditCardNumber: (value: string) => void;
+    setNewCreditCardNumber: React.Dispatch<React.SetStateAction<string>>;
     newCreditCardExpiryMonth: number;
-    setNewCreditCardExpiryMonth: (value: number) => void;
+    setNewCreditCardExpiryMonth: React.Dispatch<React.SetStateAction<number>>;
     newCreditCardExpiryUserName: string;
-    setNewCreditCardExpiryUserName: (value: string) => void;
+    setNewCreditCardExpiryUserName: React.Dispatch<React.SetStateAction<string>>;
 };
 
 export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName }) => {

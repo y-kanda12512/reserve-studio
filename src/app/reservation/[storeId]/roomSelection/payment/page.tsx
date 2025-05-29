@@ -109,7 +109,6 @@ export default function ReservationPaymentPage() {
         };
 
         if (paymentMethod === "new") {
-            // bcryptjs を利用してカード番号をハッシュ化
             const saltRounds = 10;
             const encryptedCardNumber = bcrypt.hashSync(newCreditCardNumber, saltRounds);
             Object.assign(data, {

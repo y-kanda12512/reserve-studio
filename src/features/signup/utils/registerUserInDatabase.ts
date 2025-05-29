@@ -1,3 +1,4 @@
+import { ApiError, DuplicateUserError } from "@/errors";
 import { SignupUserData } from "../types/signupUserData";
 
 export const registerUserInDatabase = async (signupUserData: SignupUserData, idToken: string) => {
@@ -6,14 +7,21 @@ export const registerUserInDatabase = async (signupUserData: SignupUserData, idT
             method: "POST",
             headers: {
                 authorization: `${idToken}`,
+                "Content-Type": "application/json",
             },
             body: JSON.stringify(signupUserData),
         });
 
+        const errorBody = await res.json().catch(() => ({} as Error));
+
         if (!res.ok) {
-            const errorBody = await res.json().catch(() => ({}));
-            console.error("ユーザーデータ登録エラー:", res.status, errorBody);
-            throw new Error(`ユーザー登録に失敗しました (status: ${res.status})`);
+            if (res.status === 409) {
+                throw new DuplicateUserError(errorBody.error);
+            }
+            if (res.status === 500 && typeof errorBody.detail === "string" && errorBody.detail.includes("duplicate key")) {
+                throw new DuplicateUserError();
+            }
+            throw new ApiError(res.status, errorBody.error || `ユーザー登録に失敗しました (status: ${res.status})`);
         }
 
         return await res.json();

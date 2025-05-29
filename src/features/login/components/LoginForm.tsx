@@ -72,7 +72,25 @@ export const LoginForm = () => {
             const refreshToken = user.refreshToken;
             Cookies.set("refreshToken", refreshToken, cookieOptions);
 
-            router.push("/");
+            try {
+                const res = await fetch(`/api/users/${user.uid}`);
+
+                console.log("ユーザーフェッチ結果:", res);
+
+                if (res.status === 404) {
+                    router.push("/signup/information");
+                } else {
+                    router.push("/");
+                }
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    console.error("user error:", error.message);
+                    console.error(error.stack);
+                } else {
+                    console.error("user unknown error:", error);
+                }
+            }
+
             alert("ログインに成功しました。");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {

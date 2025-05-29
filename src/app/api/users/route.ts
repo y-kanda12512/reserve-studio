@@ -14,6 +14,20 @@ export async function POST(req: Request) {
             body: JSON.stringify(body),
         });
 
+        if (externalRes.status === 409) {
+            return NextResponse.json({ error: "このユーザーは既に登録されています" }, { status: 409 });
+        }
+
+        if (externalRes.status === 500) {
+            const text = await externalRes.text();
+
+            if (text.includes("duplicate key")) {
+                return NextResponse.json({ error: "このユーザーは既に登録されています" }, { status: 409 });
+            }
+            console.error("External API 500:", text);
+            return NextResponse.json({ error: "ユーザー登録に失敗しました", detail: text }, { status: 500 });
+        }
+
         if (!externalRes.ok) {
             const text = await externalRes.text();
             console.error("External API error:", externalRes.status, text);

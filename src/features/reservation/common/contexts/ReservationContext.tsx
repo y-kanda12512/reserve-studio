@@ -13,10 +13,14 @@ export type ReservationData = {
     participantCount: number;
     baseTotalAmount: number;
     packName?: string | null;
+    packId: string | null;
 
     // 予約の開始時刻と終了時刻（HH:MMの形式）
     startTimeOnly?: string;
     endTimeOnly?: string;
+
+    // post用で入れる
+    regularAmount: number;
 
     // STEP2
     options: ReservationOption[];
@@ -42,9 +46,12 @@ export const defaultData: ReservationData = {
     participantCount: 1,
     baseTotalAmount: 0,
     packName: null,
+    packId: "",
 
     startTimeOnly: "",
     endTimeOnly: "",
+
+    regularAmount: 0,
 
     options: [],
     optionTotalAmount: 0,

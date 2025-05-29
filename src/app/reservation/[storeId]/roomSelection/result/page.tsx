@@ -14,10 +14,11 @@ import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
-import { getAuth } from "@firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
 import { User } from "@/features/reservation/common/result/types/user";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { Prefecture } from "@/features/signup/types/prefectures";
+import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -26,31 +27,43 @@ export default function ReservationResultPage() {
     const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
-    const auth = getAuth(app);
+    const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
+    const [userPrefecture, setUserPrefecture] = useState<string>("");
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
-
-    const initialQueryParams = {
-        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
+    const { user, isLoading } = useAuthUser();
 
     const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPrivacyCheck(e.target.checked);
     };
 
+    const handleSubmit = async () => {
+        if (!user || !currentStore || !currentRoom) {
+            alert("ログインまたは店舗情報がありません");
+            return;
+        }
+
+        const postData = buildReservationPostData(reservationData, user.uid, currentStore.id, currentRoom.id);
+
+        // ここから fetch などで postData を送信
+    };
     useEffect(() => {
         if (reservationData.selectedDate) {
             setFormattedDate(formatSelectedDate(reservationData.selectedDate));
         }
     }, [reservationData.selectedDate]);
 
+    const usersQueryParams = {
+        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "building", "phoneNumber"],
+    };
+
+    const usersQueryString = buildQueryString(usersQueryParams);
+
     useEffect(() => {
-        if (auth.currentUser) {
+        if (user) {
             const fetchCurrentUser = async () => {
                 try {
-                    const response = await fetch(`/api/users/${auth.currentUser?.uid}/${qs}`, { credentials: "include" });
+                    const response = await fetch(`/api/users/${user?.uid}?${usersQueryString}`);
 
                     if (!response.ok) {
                         throw new Error(`Failed to fetch user: ${response.status}`);
@@ -66,7 +79,43 @@ export default function ReservationResultPage() {
 
             fetchCurrentUser();
         }
-    }, [auth.currentUser, qs]);
+    }, [user, usersQueryString]);
+
+    const prefecturesQueryParams = {
+        fields: ["code", "name"],
+    };
+
+    const prefecturesQueryString = buildQueryString(prefecturesQueryParams);
+
+    useEffect(() => {
+        const fetchPrefectures = async () => {
+            try {
+                const response = await fetch(`/api/prefectures?${prefecturesQueryString}`);
+
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch prefectures: ${response.status}`);
+                }
+
+                const data: Prefecture[] = await response.json();
+                setPrefectures(data);
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    console.error("fetchPrefectures error:", error.message);
+                    console.error(error.stack);
+                } else {
+                    console.error("fetchPrefectures unknown error:", error);
+                }
+            }
+        };
+
+        fetchPrefectures();
+    }, [prefecturesQueryString]);
+
+    useEffect(() => {
+        if (!prefectures) return;
+
+        setUserPrefecture(prefectures[0].name);
+    }, [prefectures]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -87,6 +136,10 @@ export default function ReservationResultPage() {
 
         updateReservationSession(currentTime, "result", 4);
     }, []);
+
+    if (isLoading) {
+        return <p>認証中...</p>;
+    }
 
     return (
         <>
@@ -113,7 +166,7 @@ export default function ReservationResultPage() {
                             {formattedDate}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="予約時間" isBold={true}>
-                            {reservationData.startTime} 〜 {reservationData.endTime}
+                            {reservationData.startTimeOnly} 〜 {reservationData.endTimeOnly}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="人数" isBold={false}>
                             {reservationData.participantCount}名
@@ -166,7 +219,10 @@ export default function ReservationResultPage() {
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="住所" isBold={false}>
+                            {userPrefecture}
+                            {currentUser?.city}
                             {currentUser?.streetAddress}
+                            {currentUser?.building}
                         </ReservationResultRecord>
                         <ReservationResultRecord label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}

@@ -346,7 +346,9 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
 
         setReservationData({
             baseTotalAmount: estimateData?.amount,
+            regularAmount: estimateData?.regularAmount,
             packName: estimateData?.packName,
+            packId: estimateData?.packId,
         });
     }, [estimateData]);
 

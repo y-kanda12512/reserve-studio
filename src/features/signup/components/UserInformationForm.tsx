@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
 import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
+import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
 import { Prefecture } from "@/features/signup/types/prefectures";

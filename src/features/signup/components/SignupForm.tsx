@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
+import { app } from "@/libs/firebaseConfig";
 import Link from "next/link";
 import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignupEmail";
 import { FirebaseError } from "firebase/app";

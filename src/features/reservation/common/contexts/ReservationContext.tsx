@@ -31,13 +31,7 @@ export type ReservationData = {
 
     // STEP3
     paymentMethod: PaymentMethod;
-
-    // STEP3で新しいクレカを登録する場合
-    newCreditCardNumber: string;
-    newCreditCardExpiryYear: number;
-    newCreditCardExpiryMonth: number;
-    newCreditCardExpiryUserName: string;
-    newCreditCardCvcCode: string;
+    paymentMethodId: string;
 };
 
 export const defaultData: ReservationData = {
@@ -61,11 +55,7 @@ export const defaultData: ReservationData = {
     totalAmount: 0,
 
     paymentMethod: PaymentMethod.LocalPayment,
-    newCreditCardNumber: "",
-    newCreditCardExpiryYear: 0,
-    newCreditCardExpiryMonth: 0,
-    newCreditCardExpiryUserName: "",
-    newCreditCardCvcCode: "",
+    paymentMethodId: "",
 };
 
 interface ReservationContextProps {

@@ -2,10 +2,8 @@
 
 import { ReservationProvider } from "@/features/reservation/common/contexts/ReservationContext";
 import { StoreProvider } from "@/features/reservation/common/contexts/StoreContext";
+import { stripePromise } from "@/libs/stripe";
 import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
-
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY!);
 
 export default function ReservationProviderLayout({ children }: { children: React.ReactNode }) {
     return (

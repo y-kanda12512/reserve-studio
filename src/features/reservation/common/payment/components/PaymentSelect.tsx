@@ -13,9 +13,11 @@ type Props = {
     setNewCreditCardExpiryMonth: Dispatch<SetStateAction<number>>;
     newCreditCardExpiryUserName: string;
     setNewCreditCardExpiryUserName: Dispatch<SetStateAction<string>>;
+    newCreditCardCvcCode: string;
+    setNewCreditCardCvcCode: Dispatch<SetStateAction<string>>;
 };
 
-export const PaymentSelect = ({ paymentMethod, setPaymentMethod, selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName }: Props) => {
+export const PaymentSelect = ({ paymentMethod, setPaymentMethod, selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName, newCreditCardCvcCode, setNewCreditCardCvcCode }: Props) => {
     return (
         <div className="py-6 border-b border-lightGray4">
             <h2 className="text-[18px] font-semibold">お支払い方法の選択</h2>
@@ -33,6 +35,8 @@ export const PaymentSelect = ({ paymentMethod, setPaymentMethod, selectedYear, h
                             setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
                             newCreditCardExpiryUserName={newCreditCardExpiryUserName}
                             setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
+                            newCreditCardCvcCode={newCreditCardCvcCode}
+                            setNewCreditCardCvcCode={setNewCreditCardCvcCode}
                         />
                     )}
                     <PaymentRadioOption id="onsite" value="onsite" label="現地決済" selectedValue={paymentMethod} onChange={setPaymentMethod} />

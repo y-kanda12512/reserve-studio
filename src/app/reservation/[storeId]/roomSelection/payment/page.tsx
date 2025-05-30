@@ -65,11 +65,13 @@ export default function ReservationPaymentPage() {
     const [newCreditCardNumber, setNewCreditCardNumber] = useState<string>("");
     const [newCreditCardExpiryMonth, setNewCreditCardExpiryMonth] = useState<number>(0);
     const [newCreditCardExpiryUserName, setNewCreditCardExpiryUserName] = useState<string>("");
+    const [newCreditCardCvcCode, setNewCreditCardCvcCode] = useState<string>("");
 
     // 送信前のバリデーションチェック（新しいクレジットカードの場合）
     const validateNewCreditCardInfo = (): boolean => {
         let errorMessages = "";
         const trimmedCardNumber = newCreditCardNumber.trim();
+
         if (!/^\d{16}$/.test(trimmedCardNumber)) {
             errorMessages += "カード番号は16桁の数字で入力してください。\n";
         }
@@ -79,11 +81,15 @@ export default function ReservationPaymentPage() {
         if (newCreditCardExpiryUserName.trim() === "") {
             errorMessages += "カード名義を入力してください。\n";
         }
+        if (!/^\d{3,4}$/.test(newCreditCardCvcCode.trim())) {
+            errorMessages += "CVCは3桁または4桁の数字で入力してください\n";
+        }
 
         if (errorMessages) {
             alert(errorMessages);
             return false;
         }
+
         return true;
     };
 
@@ -111,11 +117,13 @@ export default function ReservationPaymentPage() {
         if (paymentMethod === "new") {
             const saltRounds = 10;
             const encryptedCardNumber = bcrypt.hashSync(newCreditCardNumber, saltRounds);
+            const encryptedCardCvcCode = bcrypt.hashSync(newCreditCardNumber, saltRounds);
             Object.assign(data, {
                 newCreditCardNumber: encryptedCardNumber,
                 newCreditCardExpiryYear: selectedYear,
                 newCreditCardExpiryMonth,
                 newCreditCardExpiryUserName,
+                newCreditCardCvcCode: encryptedCardCvcCode,
             });
         }
 
@@ -136,6 +144,8 @@ export default function ReservationPaymentPage() {
                 setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
                 newCreditCardExpiryUserName={newCreditCardExpiryUserName}
                 setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
+                newCreditCardCvcCode={newCreditCardCvcCode}
+                setNewCreditCardCvcCode={setNewCreditCardCvcCode}
             />
 
             <PaymentDetail />

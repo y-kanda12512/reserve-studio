@@ -9,9 +9,11 @@ type NewCreditCardFormProps = {
     setNewCreditCardExpiryMonth: React.Dispatch<React.SetStateAction<number>>;
     newCreditCardExpiryUserName: string;
     setNewCreditCardExpiryUserName: React.Dispatch<React.SetStateAction<string>>;
+    newCreditCardCvcCode: string;
+    setNewCreditCardCvcCode: React.Dispatch<React.SetStateAction<string>>;
 };
 
-export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName }) => {
+export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYear, handleYearChange, newCreditCardNumber, setNewCreditCardNumber, newCreditCardExpiryMonth, setNewCreditCardExpiryMonth, newCreditCardExpiryUserName, setNewCreditCardExpiryUserName, newCreditCardCvcCode, setNewCreditCardCvcCode }) => {
     const today = new Date();
     const currentYear = today.getFullYear();
     const currentMonth = today.getMonth() + 1;
@@ -25,6 +27,7 @@ export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYe
     const [cardNumberError, setCardNumberError] = useState<string>("");
     const [expiryMonthError, setExpiryMonthError] = useState<string>("");
     const [cardholderError, setCardholderError] = useState<string>("");
+    const [cvcCodecError, setCvcCodecError] = useState<string>("");
 
     // カード番号のバリデーション：16桁であること
     const validateCardNumber = () => {
@@ -56,6 +59,15 @@ export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYe
         }
     };
 
+    // CVC番号が有効であること
+    const validateCvcCode = () => {
+        if (!/^\d{3,4}$/.test(newCreditCardCvcCode.trim())) {
+            setCvcCodecError("CVCは3桁または4桁の数字で入力してください");
+        } else {
+            setCvcCodecError("");
+        }
+    };
+
     return (
         <div className="flex flex-col gap-y-[14px] lg:gap-y-0">
             {/* カード番号 */}
@@ -63,8 +75,8 @@ export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYe
                 <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-t lg:border-t-lightGray4 lg:border-b lg:border-b-white">カード番号</div>
                 <div className="w-full text-[14px] leading-[1.5] mt-2 lg:mt-0 lg:px-3 lg:py-3 lg:border-t lg:border-b lg:border-lightGray4 lg:border-r lg:font-semibold">
                     <div className="credit-register-body">
-                        <input type="text" className="account-info__text-input w-full border border-lightGray3 p-2 rounded" placeholder="例） 1234567890123456" value={newCreditCardNumber} onChange={(e) => setNewCreditCardNumber(e.target.value)} onBlur={validateCardNumber} />
-                        {cardNumberError && <p className="error-message">{cardNumberError}</p>}
+                        <input type="number" className="account-info__text-input w-full border border-lightGray3 p-2 rounded" placeholder="例） 1234567890123456" value={newCreditCardNumber} onChange={(e) => setNewCreditCardNumber(e.target.value)} onBlur={validateCardNumber} />
+                        {cardNumberError && <p className="text-red-600">{cardNumberError}</p>}
                         <p className="credit-register-body__text mt-2 text-[13px] text-darkGray7">クレジットカードに記載されているカード番号を入力してください（ハイフン等は省く）</p>
                     </div>
                 </div>
@@ -104,7 +116,7 @@ export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYe
                                 <span>月</span>
                             </div>
                         </div>
-                        {expiryMonthError && <p className="error-message">{expiryMonthError}</p>}
+                        {expiryMonthError && <p className="text-red-600">{expiryMonthError}</p>}
                         <p className="credit-register-body__text">クレジットカードに記載されている有効期限を入力してください</p>
                     </div>
                 </div>
@@ -116,7 +128,18 @@ export const NewCreditCardForm: React.FC<NewCreditCardFormProps> = ({ selectedYe
                 <div className="w-full text-[14px] grid items-center justify-items-start leading-[1.5] mt-2 lg:mt-0 lg:px-3 lg:py-3 lg:border-t lg:border-b lg:border-lightGray4 lg:border-r lg:font-semibold">
                     <div className="w-full">
                         <input type="text" className="account-info__text-input w-full border border-lightGray3 p-2 rounded" placeholder="例） TRY OUT" value={newCreditCardExpiryUserName} onChange={(e) => setNewCreditCardExpiryUserName(e.target.value)} onBlur={validateCardholder} />
-                        {cardholderError && <p className="error-message">{cardholderError}</p>}
+                        {cardholderError && <p className="text-red-600">{cardholderError}</p>}
+                    </div>
+                </div>
+            </div>
+
+            {/* CVS */}
+            <div className="flex flex-col lg:flex-row">
+                <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-t lg:border-t-lightGray4 lg:border-b lg:border-b-white">CVC</div>
+                <div className="w-full text-[14px] grid items-center justify-items-start leading-[1.5] mt-2 lg:mt-0 lg:px-3 lg:py-3 lg:border-t lg:border-b lg:border-lightGray4 lg:border-r lg:font-semibold">
+                    <div className="w-full">
+                        <input type="number" className="account-info__text-input w-full max-w-[150px] border border-lightGray3 p-2 rounded" placeholder="例） 000" value={newCreditCardCvcCode} onChange={(e) => setNewCreditCardCvcCode(e.target.value)} onBlur={validateCvcCode} />
+                        {cvcCodecError && <p className="text-red-600">{cvcCodecError}</p>}
                     </div>
                 </div>
             </div>

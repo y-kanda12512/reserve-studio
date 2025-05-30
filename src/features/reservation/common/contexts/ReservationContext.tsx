@@ -37,6 +37,7 @@ export type ReservationData = {
     newCreditCardExpiryYear: number;
     newCreditCardExpiryMonth: number;
     newCreditCardExpiryUserName: string;
+    newCreditCardCvcCode: string;
 };
 
 export const defaultData: ReservationData = {
@@ -64,6 +65,7 @@ export const defaultData: ReservationData = {
     newCreditCardExpiryYear: 0,
     newCreditCardExpiryMonth: 0,
     newCreditCardExpiryUserName: "",
+    newCreditCardCvcCode: "",
 };
 
 interface ReservationContextProps {

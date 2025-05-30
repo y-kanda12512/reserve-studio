@@ -34,6 +34,9 @@ export default function ReservationPaymentPage() {
         const result = await stripe.createPaymentMethod({
             type: "card",
             card: elements.getElement(CardNumberElement)!,
+            billing_details: {
+                name: cardholderName,
+            },
         });
         if (result.error) {
             alert(result.error.message);

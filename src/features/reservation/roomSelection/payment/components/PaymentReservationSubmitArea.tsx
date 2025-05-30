@@ -1,22 +1,14 @@
 import { Button } from "@/components/elements/button/Button";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
-import { useRouter } from "next/navigation";
 import React from "react";
 
 type Props = {
     isButtonActive: boolean;
+    handleClick: () => Promise<void>;
 };
 
-export const PaymentReservationSubmitArea = ({ isButtonActive }: Props) => {
-    const router = useRouter();
-    const { currentStore } = useStore();
-
+export const PaymentReservationSubmitArea = ({ isButtonActive, handleClick }: Props) => {
     useSubmitAreaObserver();
-
-    const handleClick = () => {
-        router.push(`/reservation/${currentStore?.id}/roomSelection/result`);
-    };
 
     return (
         <div className="res-info-form__submit-area fixed bottom-0 left-0 w-full bg-white opacity-0 transition-all duration-300 ease-linear z-[100] js-show:opacity-100 js-show">
@@ -27,7 +19,15 @@ export const PaymentReservationSubmitArea = ({ isButtonActive }: Props) => {
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button className="reservation-submit-button" onClick={handleClick} onContextMenu={(e) => e.preventDefault()} isDisabled={isButtonActive}>
+                    <Button
+                        className="reservation-submit-button"
+                        onClick={() => {
+                            if (isButtonActive) return;
+                            handleClick();
+                        }}
+                        onContextMenu={(e) => e.preventDefault()}
+                        isDisabled={isButtonActive}
+                    >
                         最終確認画面へ
                     </Button>
                 </div>

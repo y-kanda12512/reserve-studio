@@ -1,6 +1,7 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
+import { useStripe, useElements, CardNumberElement } from "@stripe/react-stripe-js";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo } from "@/utils/cookieUtils";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,13 +21,36 @@ export default function ReservationPaymentPage() {
     const { reservationData, setReservationData } = useReservation();
     const pathname = usePathname();
     const router = useRouter();
+    const stripe = useStripe();
+    const elements = useElements();
     const [cardComplete, setCardComplete] = useState(false);
+    const [cardholderName, setCardholderName] = useState("");
     const [paymentMethod, setPaymentMethod] = useState<string>(PaymentMethod.LocalPayment);
     const [isButtonActive, setIsButtonActive] = useState<boolean>(false);
+    const [cardholderValid, setCardholderValid] = useState(false);
+
+    const handleClick = async (): Promise<void> => {
+        if (!stripe || !elements) return;
+        const result = await stripe.createPaymentMethod({
+            type: "card",
+            card: elements.getElement(CardNumberElement)!,
+        });
+        if (result.error) {
+            alert(result.error.message);
+            return;
+        }
+        setReservationData({
+            paymentMethodId: result.paymentMethod.id,
+            paymentMethod: PaymentMethod.NewCreditCard,
+        });
+
+        router.push(`/reservation/${currentStore?.id}/${currentStore?.id}/result`);
+        return;
+    };
 
     useEffect(() => {
-        setIsButtonActive(paymentMethod !== PaymentMethod.NewCreditCard || cardComplete);
-    }, [paymentMethod, cardComplete]);
+        setIsButtonActive(paymentMethod !== PaymentMethod.NewCreditCard ? true : cardComplete && cardholderValid);
+    }, [paymentMethod, cardComplete, cardholderValid]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -49,18 +73,19 @@ export default function ReservationPaymentPage() {
         if (didRedirectByOrder) return;
 
         setReservationData({ paymentMethod: PaymentMethod.LocalPayment, paymentMethodId: "" });
+
         updateReservationSession(currentTime, "payment", 3);
     }, []);
 
     return (
         <>
-            <PaymentSelect paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} setCardComplete={setCardComplete} />
+            <PaymentSelect paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} setCardComplete={setCardComplete} cardholderName={cardholderName} setCardholderName={setCardholderName} setCardholderValid={setCardholderValid} />
 
             <PaymentDetail />
 
             <ResultList />
 
-            <PaymentReservationSubmitArea isButtonActive={!isButtonActive} />
+            <PaymentReservationSubmitArea isButtonActive={!isButtonActive} handleClick={handleClick} />
         </>
     );
 }

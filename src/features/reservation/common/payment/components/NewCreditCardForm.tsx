@@ -5,10 +5,14 @@ import type { StripeCardNumberElementChangeEvent, StripeCardExpiryElementChangeE
 type Props = {
     paymentMethod: string;
     setCardComplete: Dispatch<SetStateAction<boolean>>;
+    cardholderName: string;
+    setCardholderName: Dispatch<SetStateAction<string>>;
+    setCardholderValid: Dispatch<SetStateAction<boolean>>;
 };
 
-export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMethod }) => {
+export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMethod, cardholderName, setCardholderName, setCardholderValid }) => {
     const [error, setError] = useState<string | null>(null);
+    const [holderError, setHolderError] = useState<string | null>(null);
     const completionRef = useRef({
         numberComplete: false,
         expiryComplete: false,
@@ -22,6 +26,7 @@ export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMet
             cvcComplete: false,
         };
         setCardComplete(false);
+        setCardholderName("");
     }, [paymentMethod]);
 
     const handleChange = (field: "numberComplete" | "expiryComplete" | "cvcComplete") => (e: StripeCardNumberElementChangeEvent | StripeCardExpiryElementChangeEvent | StripeCardCvcElementChangeEvent) => {
@@ -33,6 +38,19 @@ export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMet
         setError(e.error?.message ?? null);
     };
 
+    const validateHolder = (value: string) => {
+        if (!value.trim()) {
+            setHolderError("名義人を入力してください");
+            setCardholderValid(false);
+        } else if (!/^[A-Za-z ]+$/.test(value.trim())) {
+            setHolderError("半角英字とスペースのみで入力してください");
+            setCardholderValid(false);
+        } else {
+            setHolderError(null);
+            setCardholderValid(true);
+        }
+    };
+
     const elementOptions = {
         style: {
             base: {
@@ -40,9 +58,7 @@ export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMet
                 color: "black",
                 "::placeholder": { color: "lightGray2" },
             },
-            invalid: {
-                color: "text-red-600",
-            },
+            invalid: { color: "inherit" },
         },
     };
 
@@ -66,6 +82,24 @@ export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMet
                 </div>
             </label>
 
+            {/* 名義人 */}
+            <label className="block">
+                <span className="text-sm font-semibold">名義人（半角英字とスペースのみ）</span>
+                <div className={wrapperClass}>
+                    <input
+                        type="text"
+                        placeholder="例）TARO YAMADA"
+                        value={cardholderName}
+                        onChange={(e) => {
+                            setCardholderName(e.target.value);
+                            validateHolder(e.target.value);
+                        }}
+                        onBlur={(e) => validateHolder(e.target.value)}
+                        className="w-full bg-transparent focus:outline-none"
+                    />
+                </div>
+            </label>
+
             {/* CVC */}
             <label className="block">
                 <span className="text-sm font-semibold">CVC</span>
@@ -75,6 +109,7 @@ export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMet
             </label>
 
             {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
+            {holderError && <p className="text-red-600 text-sm mt-1">{holderError}</p>}
         </div>
     );
 };

@@ -7,16 +7,17 @@ import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence
 import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
-import { Prefecture } from "@/features/signup/types/prefectures";
+import { Prefecture } from "@/features/entries/prefecture/types/prefecture";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { fetchAddressByPostalcode } from "../utils/addressByPostalcode";
 import { SignupUserFormData } from "../types/signupUserFormData";
 import { getIdToken } from "@/utils/getIdToken";
-import { registerUserInDatabase } from "../utils/registerUserInDatabase";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "../types/address";
 import { DuplicateUserError } from "@/errors";
+import { postUser } from "@/features/entries/user/api/user";
+import { getPrefectures } from "@/features/entries/prefecture/api/prefecture";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
@@ -54,13 +55,13 @@ export const UserInformationForm = () => {
     useEffect(() => {
         const fetchPrefectures = async () => {
             try {
-                const response = await fetch(`/api/prefectures?${qs}`);
+                const res = await getPrefectures(qs);
 
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch prefectures: ${response.status}`);
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch prefectures: ${res.status}`);
                 }
 
-                const data: Prefecture[] = await response.json();
+                const data: Prefecture[] = await res.json();
                 setPrefectures(data);
             } catch (error: unknown) {
                 if (error instanceof Error) {
@@ -249,7 +250,7 @@ export const UserInformationForm = () => {
         }
 
         try {
-            await registerUserInDatabase(signupUserData, idToken);
+            await postUser(signupUserData, idToken);
         } catch (err: unknown) {
             if (err instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");

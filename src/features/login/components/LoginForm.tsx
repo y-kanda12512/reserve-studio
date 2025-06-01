@@ -14,7 +14,7 @@ import Link from "next/link";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
-import { getUser } from "@/features/entries/user/api/user";
+import { getUser } from "@/features/entries/user/api";
 
 export const LoginForm = () => {
     const auth = getAuth(app);

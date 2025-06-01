@@ -1,5 +1,5 @@
 import { ApiError, DuplicateUserError } from "@/errors";
-import { SignupUserData } from "../../../signup/types/signupUserData";
+import { SignupUserData } from "../../signup/types/signupUserData";
 
 export const getUser = async (userId: string, qs?: string) => {
     return await fetch(`/api/users/${userId}${qs ? `?${qs}` : ""}`);

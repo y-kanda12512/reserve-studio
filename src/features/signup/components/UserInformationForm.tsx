@@ -7,7 +7,7 @@ import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence
 import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
-import { Prefecture } from "@/features/entries/prefecture/types/prefecture";
+import { Prefecture } from "@/features/entries/prefecture/types";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { fetchAddressByPostalcode } from "../utils/addressByPostalcode";
 import { SignupUserFormData } from "../types/signupUserFormData";
@@ -16,8 +16,8 @@ import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "../types/address";
 import { DuplicateUserError } from "@/errors";
-import { postUser } from "@/features/entries/user/api/user";
-import { getPrefectures } from "@/features/entries/prefecture/api/prefecture";
+import { postUser } from "@/features/entries/user/api";
+import { getPrefectures } from "@/features/entries/prefecture/api";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);

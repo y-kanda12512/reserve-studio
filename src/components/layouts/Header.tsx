@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
-import { app } from "@/libs/FirebaseConfig";
+import { app } from "@/libs/firebaseConfig";
 
 export const Header = () => {
     const auth = getAuth(app);

@@ -1,7 +1,11 @@
 import { ApiError, DuplicateUserError } from "@/errors";
-import { SignupUserData } from "../types/signupUserData";
+import { SignupUserData } from "../../../signup/types/signupUserData";
 
-export const registerUserInDatabase = async (signupUserData: SignupUserData, idToken: string) => {
+export const getUser = async (userId: string, qs?: string) => {
+    return await fetch(`/api/users/${userId}${qs ? `?${qs}` : ""}`);
+};
+
+export const postUser = async (signupUserData: SignupUserData, idToken: string) => {
     try {
         const res = await fetch("/api/users", {
             method: "POST",
@@ -12,9 +16,9 @@ export const registerUserInDatabase = async (signupUserData: SignupUserData, idT
             body: JSON.stringify(signupUserData),
         });
 
-        const errorBody = await res.json().catch(() => ({} as Error));
-
         if (!res.ok) {
+            const errorBody = await res.json().catch(() => ({} as { error?: string; detail?: string }));
+
             if (res.status === 409) {
                 throw new DuplicateUserError(errorBody.error);
             }
@@ -23,8 +27,6 @@ export const registerUserInDatabase = async (signupUserData: SignupUserData, idT
             }
             throw new ApiError(res.status, errorBody.error || `ユーザー登録に失敗しました (status: ${res.status})`);
         }
-
-        return await res.json();
     } catch (error) {
         console.error("ユーザーデータの送信に失敗しました:", error);
         throw error;

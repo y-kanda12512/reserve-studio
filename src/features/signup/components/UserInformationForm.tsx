@@ -4,24 +4,25 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
 import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
+import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
-import { Prefecture } from "@/features/signup/types/prefectures";
+import { Prefecture } from "@/features/entries/prefecture/types/prefecture";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { fetchAddressByPostalcode } from "../utils/addressByPostalcode";
 import { SignupUserFormData } from "../types/signupUserFormData";
 import { getIdToken } from "@/utils/getIdToken";
-import { registerUserInDatabase } from "../utils/registerUserInDatabase";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "../types/address";
 import { DuplicateUserError } from "@/errors";
+import { postUser } from "@/features/entries/user/api/user";
+import { getPrefectures } from "@/features/entries/prefecture/api/prefecture";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
-    const [loading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [isInactive, setIsInactive] = useState<boolean>(true);
@@ -54,13 +55,13 @@ export const UserInformationForm = () => {
     useEffect(() => {
         const fetchPrefectures = async () => {
             try {
-                const response = await fetch(`/api/prefectures?${qs}`);
+                const res = await getPrefectures(qs);
 
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch prefectures: ${response.status}`);
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch prefectures: ${res.status}`);
                 }
 
-                const data: Prefecture[] = await response.json();
+                const data: Prefecture[] = await res.json();
                 setPrefectures(data);
             } catch (error: unknown) {
                 if (error instanceof Error) {
@@ -249,7 +250,7 @@ export const UserInformationForm = () => {
         }
 
         try {
-            await registerUserInDatabase(signupUserData, idToken);
+            await postUser(signupUserData, idToken);
         } catch (err: unknown) {
             if (err instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
@@ -267,7 +268,7 @@ export const UserInformationForm = () => {
     };
 
     useEffect(() => {
-        if (loading) return;
+        if (isLoading) return;
 
         const user = auth.currentUser;
         if (!user) {
@@ -280,7 +281,7 @@ export const UserInformationForm = () => {
             id: user.uid,
             email: user.email ?? "",
         }));
-    }, [loading]);
+    }, [isLoading]);
 
     useEffect(() => {
         const completeSignIn = async () => {
@@ -339,13 +340,13 @@ export const UserInformationForm = () => {
                     return;
                 }
             }
-            setLoading(false);
+            setIsLoading(false);
         };
 
         completeSignIn();
     }, [auth, router]);
 
-    if (loading) return <p>認証中…</p>;
+    if (isLoading) return <p>認証中…</p>;
 
     return (
         <>

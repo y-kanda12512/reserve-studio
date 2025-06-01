@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
+import { getUser } from "@/features/entries/user/api/user";
 
 type GoogleButtonProps = {
     auth: Auth;
@@ -31,15 +32,18 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
                 router.push("/signup/information");
             } else {
                 try {
-                    const res = await fetch(`/api/users/${user.uid}`);
-
-                    console.log("ユーザーフェッチ結果:", res);
+                    const res = await getUser(user.uid);
 
                     if (res.status === 404) {
                         router.push("/signup/information");
-                    } else {
-                        router.push("/");
+                        return;
                     }
+
+                    if (!res.ok) {
+                        throw new Error(`Failed to fetch user: ${res.status}`);
+                    }
+
+                    router.push("/");
                 } catch (error: unknown) {
                     if (error instanceof Error) {
                         console.error("user error:", error.message);

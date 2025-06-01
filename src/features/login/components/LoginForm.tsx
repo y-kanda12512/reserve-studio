@@ -9,11 +9,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
+import { app } from "@/libs/firebaseConfig";
 import Link from "next/link";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
+import { getUser } from "@/features/entries/user/api/user";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -73,15 +74,18 @@ export const LoginForm = () => {
             Cookies.set("refreshToken", refreshToken, cookieOptions);
 
             try {
-                const res = await fetch(`/api/users/${user.uid}`);
-
-                console.log("ユーザーフェッチ結果:", res);
+                const res = await getUser(user.uid);
 
                 if (res.status === 404) {
                     router.push("/signup/information");
-                } else {
-                    router.push("/");
+                    return;
                 }
+
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch user: ${res.status}`);
+                }
+
+                router.push("/");
             } catch (error: unknown) {
                 if (error instanceof Error) {
                     console.error("user error:", error.message);

@@ -2,18 +2,19 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Store } from "@/types/store";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { getStore } from "@/features/entries/store/api";
+import { ReservationStoreInfo } from "@/features/entries/store/types";
 
 type StoreContextType = {
-    currentStore: Store | null;
+    currentStore: ReservationStoreInfo | null;
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     const { storeId } = useParams();
-    const [currentStore, setCurrentStore] = useState<Store | null>(null);
+    const [currentStore, setCurrentStore] = useState<ReservationStoreInfo | null>(null);
 
     const initialQueryParams = {
         fields: ["id", "name", "hasParking"],
@@ -25,13 +26,13 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
         if (storeId && typeof storeId === "string") {
             const fetchStore = async () => {
                 try {
-                    const response = await fetch(`/api/stores/${storeId}?${qs}`);
+                    const res = await getStore(storeId, qs);
 
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch store: ${response.status}`);
+                    if (!res.ok) {
+                        throw new Error(`Failed to fetch store: ${res.status}`);
                     }
 
-                    const data: Store = await response.json();
+                    const data: ReservationStoreInfo = await res.json();
                     console.log("fetchした店舗データの中身", data);
 
                     setCurrentStore(data);

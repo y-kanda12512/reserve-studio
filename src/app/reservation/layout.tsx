@@ -2,7 +2,7 @@
 
 import { ReservationProvider } from "@/features/reservation/common/contexts/ReservationContext";
 import { StoreProvider } from "@/features/reservation/common/contexts/StoreContext";
-import { stripePromise } from "@/libs/stripe";
+import { stripePromise } from "@/libs/stripeClient";
 import { Elements } from "@stripe/react-stripe-js";
 
 export default function ReservationProviderLayout({ children }: { children: React.ReactNode }) {

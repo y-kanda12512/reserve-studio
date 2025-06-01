@@ -1,4 +1,4 @@
-export type EstimateData = {
+export type Estimate = {
     amount: number;
     regularAmount: number;
     rateType: string;

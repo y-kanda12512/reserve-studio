@@ -14,11 +14,13 @@ import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
-import { User } from "@/features/reservation/common/result/types/user";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { useAuthUser } from "@/hooks/useAuthUser";
-import { Prefecture } from "@/features/signup/types/prefectures";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
+import { ReservationUserInfo } from "@/features/reservation/common/result/types/user";
+import { Prefecture } from "@/features/entries/prefecture/types";
+import { getUser } from "@/features/entries/user/api";
+import { getPrefectures } from "@/features/entries/prefecture/api";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -29,7 +31,7 @@ export default function ReservationResultPage() {
     const router = useRouter();
     const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
     const [userPrefecture, setUserPrefecture] = useState<string>("");
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const { user, isLoading } = useAuthUser();
 
@@ -63,13 +65,13 @@ export default function ReservationResultPage() {
         if (user) {
             const fetchCurrentUser = async () => {
                 try {
-                    const response = await fetch(`/api/users/${user?.uid}?${usersQueryString}`);
+                    const res = await getUser(user?.uid, usersQueryString);
 
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch user: ${response.status}`);
+                    if (!res.ok) {
+                        throw new Error(`Failed to fetch user: ${res.status}`);
                     }
 
-                    const data: User = await response.json();
+                    const data: ReservationUserInfo = await res.json();
                     console.log("取得した予約者情報", data);
                     setCurrentUser(data);
                 } catch (error) {
@@ -90,13 +92,13 @@ export default function ReservationResultPage() {
     useEffect(() => {
         const fetchPrefectures = async () => {
             try {
-                const response = await fetch(`/api/prefectures?${prefecturesQueryString}`);
+                const res = await getPrefectures(prefecturesQueryString);
 
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch prefectures: ${response.status}`);
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch prefectures: ${res.status}`);
                 }
 
-                const data: Prefecture[] = await response.json();
+                const data: Prefecture[] = await res.json();
                 setPrefectures(data);
             } catch (error: unknown) {
                 if (error instanceof Error) {

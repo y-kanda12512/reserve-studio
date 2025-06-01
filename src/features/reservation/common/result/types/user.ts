@@ -1,4 +1,4 @@
-export type User = {
+export type ReservationUserInfo = {
     firstName: string;
     lastName: string;
     firstNameKana: string;

@@ -10,7 +10,7 @@ import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { getIdToken } from "@/utils/getIdToken";
-import { EstimateData } from "@/features/reservation/common/availability/types/estimateData";
+import { Estimate } from "@/features/entries/estimate/types";
 
 type Props = {
     selectedDate: string;
@@ -44,7 +44,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
     const [participantCount, setParticipantCount] = useState<number>(1);
 
     // 見積もりAPIを格納する変数
-    const [estimateData, setEstimateData] = useState<EstimateData | undefined>();
+    const [estimateData, setEstimateData] = useState<Estimate | undefined>();
 
     // 予約情報の表示可否
     const [reservationResultShow, setReservationResultShow] = useState<boolean>(false);
@@ -317,7 +317,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
             };
 
             try {
-                const data: EstimateData = await postEstimateApi(estimateRequestBody, idToken);
+                const data: Estimate = await postEstimateApi(estimateRequestBody, idToken);
 
                 console.log("見積もりAPI取得結果", data);
 

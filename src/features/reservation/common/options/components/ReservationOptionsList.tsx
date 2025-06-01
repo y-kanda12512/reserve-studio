@@ -6,10 +6,11 @@ import { useReservation } from "../../contexts/ReservationContext";
 import { consumptionTax } from "@/constants/taxRate";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
-import { StoreInstrument } from "../types/storeInstrument";
 import { InstrumentSelection } from "../types/instrumentSelection";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { ResultList } from "../../components/ResultList";
+import { getEquipments } from "@/features/entries/equipment/api";
+import { StoreInstrument } from "@/features/entries/equipment/types";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
@@ -27,13 +28,13 @@ export const ReservationOptionsList = () => {
         if (storeId && typeof storeId === "string") {
             const fetchStoreInstruments = async () => {
                 try {
-                    const response = await fetch(`/api/stores/${storeId}/equipments?${qs}`);
+                    const res = await getEquipments(storeId, qs);
 
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch Instruments: ${response.status}`);
+                    if (!res.ok) {
+                        throw new Error(`Failed to fetch Instruments: ${res.status}`);
                     }
 
-                    const data: StoreInstrument[] | null = await response.json();
+                    const data: StoreInstrument[] | null = await res.json();
 
                     if (data !== null && data !== undefined) {
                         setStoreInstruments(data);

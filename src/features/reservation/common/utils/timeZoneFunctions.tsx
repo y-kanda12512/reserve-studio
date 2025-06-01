@@ -3,14 +3,11 @@ import { ReservationUnavailableTimes } from "../availability/types/reservationUn
 import { TimeSlot } from "../availability/types/timeSlot";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { EstimateRequestBody } from "../availability/types/estimateRequestBody";
+import { getReservations } from "@/features/entries/reservation/api";
+import { postEstimate } from "@/features/entries/estimate/api";
 
 // 選択された日付の予約時間をバックエンドより取得する
 export const fetchReservationTime = async (roomId: string, selectedDate: string) => {
-    if (!selectedDate) {
-        console.warn("⚠️ selectedDate が未設定のため、リクエストをスキップします");
-        return null;
-    }
-
     console.log("fetchReservationTime処理スタート");
 
     const initialQueryParams = {
@@ -20,8 +17,10 @@ export const fetchReservationTime = async (roomId: string, selectedDate: string)
 
     const qs = buildQueryString(initialQueryParams);
 
+    console.log("queryStringの確認", qs);
+
     try {
-        const res = await fetch(`/api/rooms/${roomId}/reservations?${qs}`);
+        const res = await getReservations(roomId, qs);
 
         if (!res.ok) {
             console.error(`❌ API error: ${res.statusText}`);
@@ -37,14 +36,7 @@ export const fetchReservationTime = async (roomId: string, selectedDate: string)
 
 export const postEstimateApi = async (estimateRequestBody: EstimateRequestBody, idToken: string) => {
     try {
-        const res = await fetch("/api/reservations/estimate", {
-            method: "POST",
-            headers: {
-                authorization: `${idToken}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(estimateRequestBody),
-        });
+        const res = await postEstimate(estimateRequestBody, idToken);
 
         console.log("postEstimateレスポンス結果", res);
 

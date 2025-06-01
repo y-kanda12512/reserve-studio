@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { ReservationUnavailableTimes } from "@/features/reservation/common/availability/types/reservationUnavailableTimes";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
-import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours, postEstimate } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours, postEstimateApi } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useRoom } from "../../contexts/RoomContext";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
@@ -304,7 +304,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
     useEffect(() => {
         if (!reservationStartDateTime || !reservationEndDateTime) return;
 
-        (async () => {
+        const createEstimate = async () => {
             const idToken = await getIdToken();
             if (!idToken) return;
 
@@ -317,7 +317,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
             };
 
             try {
-                const data: EstimateData = await postEstimate(estimateRequestBody, idToken);
+                const data: EstimateData = await postEstimateApi(estimateRequestBody, idToken);
 
                 console.log("見積もりAPI取得結果", data);
 
@@ -327,7 +327,9 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
             } catch (error) {
                 console.error("予約情報の取得に失敗しました:", error);
             }
-        })();
+        };
+
+        createEstimate();
 
         setReservationData({
             startTime: reservationStartDateTime,

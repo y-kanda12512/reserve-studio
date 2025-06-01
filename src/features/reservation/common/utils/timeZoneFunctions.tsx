@@ -35,7 +35,7 @@ export const fetchReservationTime = async (roomId: string, selectedDate: string)
     }
 };
 
-export const postEstimate = async (estimateRequestBody: EstimateRequestBody, idToken: string) => {
+export const postEstimateApi = async (estimateRequestBody: EstimateRequestBody, idToken: string) => {
     try {
         const res = await fetch("/api/reservations/estimate", {
             method: "POST",

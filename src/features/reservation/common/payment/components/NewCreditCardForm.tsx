@@ -1,16 +1,17 @@
 import React, { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { CardNumberElement, CardExpiryElement, CardCvcElement } from "@stripe/react-stripe-js";
 import type { StripeCardNumberElementChangeEvent, StripeCardExpiryElementChangeEvent, StripeCardCvcElementChangeEvent } from "@stripe/stripe-js";
+import { PaymentMethod } from "@/constants/paymentMethod";
 
 type Props = {
-    paymentMethod: string;
+    paymentMethod: PaymentMethod;
     setCardComplete: Dispatch<SetStateAction<boolean>>;
     cardholderName: string;
     setCardholderName: Dispatch<SetStateAction<string>>;
     setCardholderValid: Dispatch<SetStateAction<boolean>>;
 };
 
-export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMethod, cardholderName, setCardholderName, setCardholderValid }) => {
+export const NewCreditCardForm = ({ setCardComplete, paymentMethod, cardholderName, setCardholderName, setCardholderValid }: Props) => {
     const [error, setError] = useState<string | null>(null);
     const [holderError, setHolderError] = useState<string | null>(null);
     const completionRef = useRef({
@@ -25,6 +26,7 @@ export const NewCreditCardForm: React.FC<Props> = ({ setCardComplete, paymentMet
             expiryComplete: false,
             cvcComplete: false,
         };
+
         setCardComplete(false);
         setCardholderName("");
     }, [paymentMethod]);

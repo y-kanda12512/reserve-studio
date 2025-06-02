@@ -1,37 +1,73 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { useReservation, ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStripe, useElements, CardNumberElement } from "@stripe/react-stripe-js";
+import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo } from "@/utils/cookieUtils";
-import bcrypt from "bcryptjs";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { PaymentReservationSubmitArea } from "@/features/reservation/selectedRoom/payment/components/PaymentReservationSubmitArea";
+import { PaymentReservationSubmitArea } from "@/features/reservation/roomSelection/payment/components/PaymentReservationSubmitArea";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
-import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 import { ResultList } from "@/features/reservation/common/components/ResultList";
 import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
 import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
+import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
+    const { reservationData, setReservationData } = useReservation();
     const pathname = usePathname();
     const router = useRouter();
-    const { reservationData, setReservationData } = useReservation();
+    const stripe = useStripe();
+    const elements = useElements();
+    const [cardComplete, setCardComplete] = useState(false);
+    const [cardholderName, setCardholderName] = useState("");
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.LocalPayment);
+    const [isButtonActive, setIsButtonActive] = useState<boolean>(false);
+    const [cardholderValid, setCardholderValid] = useState(false);
+
+    const handleClick = async (): Promise<void> => {
+        if (paymentMethod === PaymentMethod.NewCreditCard) {
+            if (!stripe || !elements) return;
+            const result = await stripe.createPaymentMethod({
+                type: "card",
+                card: elements.getElement(CardNumberElement)!,
+                billing_details: {
+                    name: cardholderName,
+                },
+            });
+            if (result.error) {
+                alert(result.error.message);
+                return;
+            }
+            setReservationData({
+                paymentMethodId: result.paymentMethod.id,
+                paymentMethod: PaymentMethod.NewCreditCard,
+            });
+        } else {
+            setReservationData({
+                paymentMethodId: "",
+                paymentMethod: paymentMethod,
+            });
+        }
+
+        router.push(`/reservation/${currentStore?.id}/${currentStore?.id}/result`);
+        return;
+    };
 
     useEffect(() => {
-        setReservationData({ paymentMethod: PaymentMethod.LocalPayment, newCreditCardNumber: "", newCreditCardExpiryYear: 0, newCreditCardExpiryMonth: 0, newCreditCardExpiryUserName: "" });
-    }, []);
+        setIsButtonActive(paymentMethod !== PaymentMethod.NewCreditCard ? true : cardComplete && cardholderValid);
+    }, [paymentMethod, cardComplete, cardholderValid]);
 
     useEffect(() => {
+        const sessionData = getSessionInfo();
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-        const sessionData = getSessionInfo();
 
         console.log("sessionDataの中身:payment時点", sessionData);
         console.log("reservationData:payment時点", reservationData);
@@ -48,103 +84,20 @@ export default function ReservationPaymentPage() {
         const didRedirectByOrder = checkReservationStepOrder(2, 3, pathname, router);
         if (didRedirectByOrder) return;
 
+        setReservationData({ paymentMethod: PaymentMethod.LocalPayment, paymentMethodId: "" });
+
         updateReservationSession(currentTime, "payment", 3);
     }, []);
 
-    const today = new Date();
-    const currentYear = today.getFullYear();
-
-    // 年の選択状態（初期値は現在の年）
-    const [selectedYear, setSelectedYear] = useState<number>(currentYear);
-    const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const year = Number(e.target.value);
-        setSelectedYear(year);
-    };
-
-    const [paymentMethod, setPaymentMethod] = useState<string>("registered");
-
-    // 新規クレジットカード入力用のローカル状態
-    const [newCreditCardNumber, setNewCreditCardNumber] = useState<string>("");
-    const [newCreditCardExpiryMonth, setNewCreditCardExpiryMonth] = useState<number>(0);
-    const [newCreditCardExpiryUserName, setNewCreditCardExpiryUserName] = useState<string>("");
-
-    // 送信前のバリデーションチェック（新しいクレジットカードの場合）
-    const validateNewCreditCardInfo = (): boolean => {
-        let errorMessages = "";
-        const trimmedCardNumber = newCreditCardNumber.trim();
-        if (!/^\d{16}$/.test(trimmedCardNumber)) {
-            errorMessages += "カード番号は16桁の数字で入力してください。\n";
-        }
-        if (!newCreditCardExpiryMonth) {
-            errorMessages += "有効月を選択してください。\n";
-        }
-        if (newCreditCardExpiryUserName.trim() === "") {
-            errorMessages += "カード名義を入力してください。\n";
-        }
-
-        if (errorMessages) {
-            alert(errorMessages);
-            return false;
-        }
-        return true;
-    };
-
-    // リンク押下時に Context へ保存する処理
-    // 送信成功時は true を返し、エラーがあれば false を返す
-    const handleSubmit = (): boolean => {
-        let mappedPaymentMethod: PaymentMethod;
-        if (paymentMethod === "registered") {
-            mappedPaymentMethod = PaymentMethod.RegisteredCreditDebitCard;
-        } else if (paymentMethod === "new") {
-            mappedPaymentMethod = PaymentMethod.NewCreditCard;
-        } else {
-            mappedPaymentMethod = PaymentMethod.LocalPayment;
-        }
-
-        if (paymentMethod === "new" && !validateNewCreditCardInfo()) {
-            return false; // バリデーションエラーの場合、送信中止
-        }
-
-        const data: Partial<ReservationData> = {
-            paymentMethod: mappedPaymentMethod,
-        };
-
-        if (paymentMethod === "new") {
-            // bcryptjs を利用してカード番号をハッシュ化
-            const saltRounds = 10;
-            const encryptedCardNumber = bcrypt.hashSync(newCreditCardNumber, saltRounds);
-            Object.assign(data, {
-                newCreditCardNumber: encryptedCardNumber,
-                newCreditCardExpiryYear: selectedYear,
-                newCreditCardExpiryMonth,
-                newCreditCardExpiryUserName,
-            });
-        }
-
-        setReservationData(data);
-        return true;
-    };
-
     return (
         <>
-            <PaymentSelect
-                paymentMethod={paymentMethod}
-                setPaymentMethod={setPaymentMethod}
-                selectedYear={selectedYear}
-                handleYearChange={handleYearChange}
-                newCreditCardNumber={newCreditCardNumber}
-                setNewCreditCardNumber={setNewCreditCardNumber}
-                newCreditCardExpiryMonth={newCreditCardExpiryMonth}
-                setNewCreditCardExpiryMonth={setNewCreditCardExpiryMonth}
-                newCreditCardExpiryUserName={newCreditCardExpiryUserName}
-                setNewCreditCardExpiryUserName={setNewCreditCardExpiryUserName}
-            />
+            <PaymentSelect paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} setCardComplete={setCardComplete} cardholderName={cardholderName} setCardholderName={setCardholderName} setCardholderValid={setCardholderValid} />
 
             <PaymentDetail />
 
             <ResultList />
 
-            <PaymentReservationSubmitArea onSubmit={handleSubmit} />
+            <PaymentReservationSubmitArea isButtonActive={!isButtonActive} handleClick={handleClick} />
         </>
     );
 }

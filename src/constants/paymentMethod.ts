@@ -3,4 +3,3 @@ export enum PaymentMethod {
     NewCreditCard = "NEW_CREDIT_CARD",
     LocalPayment = "LOCAL_PAYMENT",
 }
-

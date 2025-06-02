@@ -15,9 +15,9 @@ import { checkReservationStepOrder } from "@/features/reservation/common/utils/r
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 import { getAuth } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
 import { buildQueryString } from "@/utils/buildQueryString";
-import { User } from "@/features/reservation/common/result/types/user";
+import { app } from "@/libs/firebaseConfig";
+import { ReservationUserInfo } from "@/features/reservation/common/result/types/user";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -27,7 +27,7 @@ export default function ReservationResultPage() {
     const pathname = usePathname();
     const router = useRouter();
     const auth = getAuth(app);
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
 
     const initialQueryParams = {
@@ -56,7 +56,7 @@ export default function ReservationResultPage() {
                         throw new Error(`Failed to fetch user: ${response.status}`);
                     }
 
-                    const data: User = await response.json();
+                    const data: ReservationUserInfo = await response.json();
                     console.log("取得した予約者情報", data);
                     setCurrentUser(data);
                 } catch (error) {

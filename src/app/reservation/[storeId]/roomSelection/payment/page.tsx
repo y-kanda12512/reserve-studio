@@ -25,29 +25,36 @@ export default function ReservationPaymentPage() {
     const elements = useElements();
     const [cardComplete, setCardComplete] = useState(false);
     const [cardholderName, setCardholderName] = useState("");
-    const [paymentMethod, setPaymentMethod] = useState<string>(PaymentMethod.LocalPayment);
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.LocalPayment);
     const [isButtonActive, setIsButtonActive] = useState<boolean>(false);
     const [cardholderValid, setCardholderValid] = useState(false);
 
     const handleClick = async (): Promise<void> => {
-        if (!stripe || !elements) return;
-        const result = await stripe.createPaymentMethod({
-            type: "card",
-            card: elements.getElement(CardNumberElement)!,
-            billing_details: {
-                name: cardholderName,
-            },
-        });
-        if (result.error) {
-            alert(result.error.message);
-            return;
+        if (paymentMethod === PaymentMethod.NewCreditCard) {
+            if (!stripe || !elements) return;
+            const result = await stripe.createPaymentMethod({
+                type: "card",
+                card: elements.getElement(CardNumberElement)!,
+                billing_details: {
+                    name: cardholderName,
+                },
+            });
+            if (result.error) {
+                alert(result.error.message);
+                return;
+            }
+            setReservationData({
+                paymentMethodId: result.paymentMethod.id,
+                paymentMethod: PaymentMethod.NewCreditCard,
+            });
+        } else {
+            setReservationData({
+                paymentMethodId: "",
+                paymentMethod: paymentMethod,
+            });
         }
-        setReservationData({
-            paymentMethodId: result.paymentMethod.id,
-            paymentMethod: PaymentMethod.NewCreditCard,
-        });
 
-        router.push(`/reservation/${currentStore?.id}/${currentStore?.id}/result`);
+        router.push(`/reservation/${currentStore?.id}/roomSelection/result`);
         return;
     };
 

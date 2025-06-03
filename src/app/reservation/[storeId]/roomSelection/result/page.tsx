@@ -17,11 +17,12 @@ import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomConte
 import { buildQueryString } from "@/utils/buildQueryString";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { Prefecture } from "@/features/entries/prefecture/types";
-import { getUser } from "@/features/entries/user/api";
+import { getUser, patchUser } from "@/features/entries/user/api";
 import { getPrefectures } from "@/features/entries/prefecture/api";
 import { attachCardToCustomer, createCustomer, findCustomerById } from "@/utils/stripeUtils";
 import { ReservationUserInfo } from "@/features/entries/user/types";
 import Stripe from "stripe";
+import { getIdToken } from "@/utils/getIdToken";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -49,9 +50,12 @@ export default function ReservationResultPage() {
         if (reservationData.paymentMethodId) {
             try {
                 const stripeCustomerId = currentUser.stripeCustomerId;
+                const idToken = await getIdToken();
+                console.log("stripeCustomerIdの確認", stripeCustomerId);
+
                 let stripeCustomer: Stripe.Customer | null = null;
 
-                if (typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
+                if (stripeCustomerId && typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
                     stripeCustomer = await findCustomerById(stripeCustomerId);
                 }
 
@@ -75,7 +79,10 @@ export default function ReservationResultPage() {
                         },
                     });
 
-                    // UserのStripeIdをpatch処理
+                    // 新規作成したCustomerIdをユーザーテーブルのStripeCustomerIdに更新する
+                    if (idToken) {
+                        await patchUser(currentUser.id, idToken, { stripeCustomerId: newCustomer.id });
+                    }
 
                     if (!reservationData.paymentMethodId) {
                         alert("カード情報が取得できていません");
@@ -98,9 +105,9 @@ export default function ReservationResultPage() {
                 // 例: await fetch("/api/reservations", { ... })
 
                 router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
-            } catch (err: unknown) {
-                console.error("Stripe 処理中にエラー:", err);
-                alert("カードの登録に失敗しました。時間を置いて再度お試しください。");
+            } catch (error: unknown) {
+                console.error("予約処理中にエラー:", error);
+                alert("エラーが発生しました。時間を置いて再度お試しください。");
             }
         }
     };
@@ -112,7 +119,7 @@ export default function ReservationResultPage() {
     }, [reservationData.selectedDate]);
 
     const usersQueryParams = {
-        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "stripeCustomerId"],
+        fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "stripeCustomerId"],
     };
 
     const usersQueryString = buildQueryString(usersQueryParams);

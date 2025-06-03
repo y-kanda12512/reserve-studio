@@ -1,4 +1,5 @@
 export type ReservationUserInfo = {
+    id: string;
     firstName: string;
     lastName: string;
     firstNameKana: string;

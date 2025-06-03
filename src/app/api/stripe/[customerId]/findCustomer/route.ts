@@ -1,9 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { stripeSecret } from "@/libs/stripeServer";
 import Stripe from "stripe";
 
-export async function GET(context: { params: Promise<{ customerId: string }> }) {
+export async function GET(req: NextRequest, context: { params: Promise<{ customerId: string }> }) {
     const { customerId } = await context.params;
+
+    if (!customerId) {
+        console.error("[Stripe GET] customerId が指定されていません");
+        return NextResponse.json({ error: "customerId が指定されていません" }, { status: 400 });
+    }
+
     try {
         const customer = await stripeSecret.customers.retrieve(customerId);
 

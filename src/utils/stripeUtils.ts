@@ -2,6 +2,7 @@ import Stripe from "stripe";
 
 export const findCustomerById = async (customerId: string): Promise<Stripe.Customer | null> => {
     const res = await fetch(`/api/stripe/${customerId}/findCustomer`);
+
     if (!res.ok) {
         if (res.status === 404) {
             return null;

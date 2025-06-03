@@ -1,57 +1,6 @@
 import { getWeekday } from "@/utils/dateUtils";
-import { ReservationUnavailableTimes } from "../availability/types/reservationUnavailableTimes";
 import { TimeSlot } from "../availability/types/timeSlot";
-import { buildQueryString } from "@/utils/buildQueryString";
-import { EstimateRequestBody } from "../availability/types/estimateRequestBody";
-import { getReservations } from "@/features/entries/reservation/api";
-import { postEstimate } from "@/features/entries/estimate/api";
-
-// 選択された日付の予約時間をバックエンドより取得する
-export const fetchReservationTime = async (roomId: string, selectedDate: string) => {
-    console.log("fetchReservationTime処理スタート");
-
-    const initialQueryParams = {
-        date: selectedDate,
-        fields: ["startTime", "endTime"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
-
-    console.log("queryStringの確認", qs);
-
-    try {
-        const res = await getReservations(roomId, qs);
-
-        if (!res.ok) {
-            console.error(`❌ API error: ${res.statusText}`);
-            return null;
-        }
-
-        return await res.json();
-    } catch (error) {
-        console.error("❌ Failed to fetch reservation data:", error);
-        return null;
-    }
-};
-
-export const postEstimateApi = async (estimateRequestBody: EstimateRequestBody, idToken: string) => {
-    try {
-        const res = await postEstimate(estimateRequestBody, idToken);
-
-        console.log("postEstimateレスポンス結果", res);
-
-        if (!res.ok) {
-            const errorBody = await res.json().catch(() => ({}));
-            console.error("予約情報送信エラー:", res.status, errorBody);
-            throw new Error(`予約情報送信に失敗しました (status: ${res.status})`);
-        }
-
-        return await res.json();
-    } catch (error) {
-        console.error("予約情報送信に失敗しました:", error);
-        throw error;
-    }
-};
+import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 
 // 部屋ごとの予約可能な時間を出力する
 export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: string) => {

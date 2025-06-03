@@ -128,13 +128,7 @@ export default function ReservationResultPage() {
         if (user) {
             const fetchCurrentUser = async () => {
                 try {
-                    const res = await getUser(user?.uid, usersQueryString);
-
-                    if (!res.ok) {
-                        throw new Error(`Failed to fetch user: ${res.status}`);
-                    }
-
-                    const data: ReservationUserInfo = await res.json();
+                    const data: ReservationUserInfo = await getUser(user?.uid, usersQueryString);
                     console.log("取得した予約者情報", data);
                     setCurrentUser(data);
                 } catch (error) {
@@ -155,13 +149,7 @@ export default function ReservationResultPage() {
     useEffect(() => {
         const fetchPrefectures = async () => {
             try {
-                const res = await getPrefectures(prefecturesQueryString);
-
-                if (!res.ok) {
-                    throw new Error(`Failed to fetch prefectures: ${res.status}`);
-                }
-
-                const data: Prefecture[] = await res.json();
+                const data: Prefecture[] = await getPrefectures(prefecturesQueryString);
                 setPrefectures(data);
             } catch (error: unknown) {
                 if (error instanceof Error) {

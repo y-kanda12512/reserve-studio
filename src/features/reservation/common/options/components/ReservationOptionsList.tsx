@@ -28,13 +28,7 @@ export const ReservationOptionsList = () => {
         if (storeId && typeof storeId === "string") {
             const fetchStoreInstruments = async () => {
                 try {
-                    const res = await getEquipments(storeId, qs);
-
-                    if (!res.ok) {
-                        throw new Error(`Failed to fetch Instruments: ${res.status}`);
-                    }
-
-                    const data: StoreInstrument[] | null = await res.json();
+                    const data: StoreInstrument[] | null = await getEquipments(storeId, qs);
 
                     if (data !== null && data !== undefined) {
                         setStoreInstruments(data);

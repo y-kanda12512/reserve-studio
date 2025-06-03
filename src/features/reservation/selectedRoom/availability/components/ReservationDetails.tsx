@@ -1,9 +1,8 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import { ReservationUnavailableTimes } from "@/features/reservation/common/availability/types/reservationUnavailableTimes";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
-import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours, postEstimateApi } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useRoom } from "../../contexts/RoomContext";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
@@ -11,6 +10,10 @@ import { useReservation } from "@/features/reservation/common/contexts/Reservati
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { getIdToken } from "@/utils/getIdToken";
 import { Estimate } from "@/features/entries/estimate/types";
+import { postEstimate } from "@/features/entries/estimate/api";
+import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
+import { buildQueryString } from "@/utils/buildQueryString";
+import { getReservations } from "@/features/entries/reservation/api";
 
 type Props = {
     selectedDate: string;
@@ -192,9 +195,14 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
         const fetchReservations = async () => {
             if (currentRoom?.id && typeof currentRoom?.id === "string") {
                 try {
-                    const data: ReservationUnavailableTimes[] = await fetchReservationTime(currentRoom?.id, selectedDate);
+                    const initialQueryParams = {
+                        date: selectedDate,
+                        fields: ["startTime", "endTime"],
+                    };
 
-                    console.log("fetchReservationTime取得結果", data);
+                    const qs = buildQueryString(initialQueryParams);
+
+                    const data: ReservationUnavailableTimes[] = await getReservations(currentRoom.id, qs);
 
                     if (data) {
                         setReservations(data);
@@ -317,7 +325,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
             };
 
             try {
-                const data: Estimate = await postEstimateApi(estimateRequestBody, idToken);
+                const data: Estimate = await postEstimate(estimateRequestBody, idToken);
 
                 console.log("見積もりAPI取得結果", data);
 
@@ -325,7 +333,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
                     setEstimateData(data);
                 }
             } catch (error) {
-                console.error("予約情報の取得に失敗しました:", error);
+                console.error("見積もり情報の取得に失敗しました:", error);
             }
         };
 

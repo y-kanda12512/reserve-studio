@@ -26,15 +26,9 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
         if (storeId && typeof storeId === "string") {
             const fetchStore = async () => {
                 try {
-                    const res = await getStore(storeId, qs);
+                    const data: ReservationStoreInfo = await getStore(storeId, qs);
 
-                    if (!res.ok) {
-                        throw new Error(`Failed to fetch store: ${res.status}`);
-                    }
-
-                    const data: ReservationStoreInfo = await res.json();
                     console.log("fetchした店舗データの中身", data);
-
                     setCurrentStore(data);
                 } catch (error) {
                     console.log(error instanceof Error ? error.message : "Unknown error");

@@ -29,13 +29,8 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
         if (storeId && typeof storeId === "string") {
             const fetchRooms = async () => {
                 try {
-                    const res = await getRooms(storeId, qs);
+                    const data: RoomReservationInfo[] = await getRooms(storeId, qs);
 
-                    if (!res.ok) {
-                        throw new Error(`Failed to fetch room: ${res.status}`);
-                    }
-
-                    const data: RoomReservationInfo[] = await res.json();
                     console.log("fetchしたスタジオデータ（複数）の中身", data);
                     setRooms(data);
                 } catch (error) {

@@ -76,7 +76,7 @@ export default function ReservationResultPage() {
                         name: `${currentUser.firstName} ${currentUser.lastName}`,
                         metadata: {
                             phone: currentUser.phoneNumber,
-                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
+                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
                         },
                     });
 
@@ -94,7 +94,7 @@ export default function ReservationResultPage() {
                         paymentMethodId: reservationData.paymentMethodId,
                         metadata: {
                             phone: currentUser.phoneNumber,
-                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
+                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
                         },
                     });
                 }

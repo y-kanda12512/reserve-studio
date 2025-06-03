@@ -24,7 +24,7 @@ export type ReservationData = {
 
     // STEP2
     options: ReservationOption[];
-    optionTotalAmount: number;
+    equipmentRentalAmount: number;
     amountExcludingTax: number;
     taxAmount: number;
     totalAmount: number;
@@ -49,7 +49,7 @@ export const defaultData: ReservationData = {
     regularAmount: 0,
 
     options: [],
-    optionTotalAmount: 0,
+    equipmentRentalAmount: 0,
     amountExcludingTax: 0,
     taxAmount: 0,
     totalAmount: 0,

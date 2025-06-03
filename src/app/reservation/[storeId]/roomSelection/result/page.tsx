@@ -23,6 +23,9 @@ import { attachCardToCustomer, createCustomer, findCustomerById } from "@/utils/
 import { ReservationUserInfo } from "@/features/entries/user/types";
 import Stripe from "stripe";
 import { getIdToken } from "@/utils/getIdToken";
+import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
+import { ReservationPostData } from "@/features/entries/reservation/types";
+import { postReservation } from "@/features/entries/reservation/api";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -46,13 +49,11 @@ export default function ReservationResultPage() {
             alert("ログインまたは店舗情報がありません");
             return;
         }
+        const idToken = await getIdToken();
 
         if (reservationData.paymentMethodId) {
             try {
                 const stripeCustomerId = currentUser.stripeCustomerId;
-                const idToken = await getIdToken();
-                console.log("stripeCustomerIdの確認", stripeCustomerId);
-
                 let stripeCustomer: Stripe.Customer | null = null;
 
                 if (stripeCustomerId && typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
@@ -98,18 +99,33 @@ export default function ReservationResultPage() {
                     });
                 }
 
-                alert("Stripe 処理が完了しました");
                 console.log("Stripe 処理結果:", result);
-
-                // その後、必要なら予約情報を自サーバーに送信して確定する
-                // 例: await fetch("/api/reservations", { ... })
-
-                router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
             } catch (error: unknown) {
                 console.error("予約処理中にエラー:", error);
                 alert("エラーが発生しました。時間を置いて再度お試しください。");
+
+                return;
             }
         }
+
+        // try {
+        //     const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id, currentRoom.id);
+
+        //     if (idToken) {
+        //         await postReservation(reservationPostData, idToken);
+        //         alert("予約が完了しました");
+        //     }
+
+        //     router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
+        // } catch (error: unknown) {
+        //     if (error instanceof Error) {
+        //         console.error("user error:", error.message);
+        //         console.error(error.stack);
+        //     } else {
+        //         console.error("user unknown error:", error);
+        //     }
+        //     return;
+        // }
     };
 
     useEffect(() => {

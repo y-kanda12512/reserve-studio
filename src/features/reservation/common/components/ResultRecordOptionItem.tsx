@@ -7,7 +7,7 @@ export const ResultRecordOptionItem = () => {
         <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">
             <div className="flex justify-between items-center">
                 <p className="text-xs font-semibold font-light text-darkGray2">オプション料金</p>
-                <p className="mt-1 text-[16px] font-semibold">¥{reservationData.optionTotalAmount}</p>
+                <p className="mt-1 text-[16px] font-semibold">¥{reservationData.equipmentRentalAmount}</p>
             </div>
             <div>
                 {reservationData.options.map((option) => (

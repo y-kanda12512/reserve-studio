@@ -136,7 +136,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 合計金額を計算
-    const optionTotalAmount = useMemo(() => {
+    const equipmentRentalAmount = useMemo(() => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
@@ -147,8 +147,8 @@ export const ReservationOptionsList = () => {
 
     // スタジオ料金 + オプション料金の税別合計
     const amountExcludingTax = useMemo(() => {
-        return reservationData.baseTotalAmount + optionTotalAmount;
-    }, [optionTotalAmount, reservationData.baseTotalAmount]);
+        return reservationData.baseTotalAmount + equipmentRentalAmount;
+    }, [equipmentRentalAmount, reservationData.baseTotalAmount]);
 
     // 消費税額を計算
     const taxAmount = useMemo(() => {
@@ -181,16 +181,16 @@ export const ReservationOptionsList = () => {
         setReservationData({
             options: updatedOptions,
         });
-    }, [selectedInstruments, optionTotalAmount, amountExcludingTax, taxAmount, totalAmount]);
+    }, [selectedInstruments, equipmentRentalAmount, amountExcludingTax, taxAmount, totalAmount]);
 
     useEffect(() => {
         setReservationData({
-            optionTotalAmount: optionTotalAmount,
+            equipmentRentalAmount: equipmentRentalAmount,
             amountExcludingTax: amountExcludingTax,
             taxAmount: taxAmount,
             totalAmount: totalAmount,
         });
-    }, [optionTotalAmount, amountExcludingTax, taxAmount, totalAmount]);
+    }, [equipmentRentalAmount, amountExcludingTax, taxAmount, totalAmount]);
 
     return (
         <>

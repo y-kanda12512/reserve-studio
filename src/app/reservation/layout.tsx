@@ -10,7 +10,7 @@ export default function ReservationProviderLayout({ children }: { children: Reac
         <>
             <StoreProvider>
                 <ReservationProvider>
-                    <Elements stripe={stripePromise}>
+                    <Elements stripe={stripePromise} options={{ locale: "ja" }}>
                         <div className="pb-[60px] lg:pb-[100px]">
                             <div className="flex flex-col justify-between items-start max-w-[800px] mx-auto mt-6 gap-y-6 lg:mt-10">
                                 <div className="w-full">{children}</div>

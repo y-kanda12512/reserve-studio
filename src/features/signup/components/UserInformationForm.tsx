@@ -55,13 +55,7 @@ export const UserInformationForm = () => {
     useEffect(() => {
         const fetchPrefectures = async () => {
             try {
-                const res = await getPrefectures(qs);
-
-                if (!res.ok) {
-                    throw new Error(`Failed to fetch prefectures: ${res.status}`);
-                }
-
-                const data: Prefecture[] = await res.json();
+                const data: Prefecture[] = await getPrefectures(qs);
                 setPrefectures(data);
             } catch (error: unknown) {
                 if (error instanceof Error) {
@@ -245,7 +239,6 @@ export const UserInformationForm = () => {
 
         if (!idToken) {
             console.log("存在していない場合はhandleSubmit処理中断");
-
             return;
         }
 

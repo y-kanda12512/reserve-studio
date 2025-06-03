@@ -32,15 +32,11 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
                 router.push("/signup/information");
             } else {
                 try {
-                    const res = await getUser(user.uid);
+                    const data = await getUser(user.uid);
 
-                    if (res.status === 404) {
+                    if (data === null) {
                         router.push("/signup/information");
                         return;
-                    }
-
-                    if (!res.ok) {
-                        throw new Error(`Failed to fetch user: ${res.status}`);
                     }
 
                     router.push("/");

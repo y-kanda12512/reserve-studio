@@ -2,7 +2,24 @@ import { ApiError, DuplicateUserError } from "@/errors";
 import { SignupUserData } from "../../signup/types/signupUserData";
 
 export const getUser = async (userId: string, qs?: string) => {
-    return await fetch(`/api/users/${userId}${qs ? `?${qs}` : ""}`);
+    try {
+        const res = await fetch(`/api/users/${userId}${qs ? `?${qs}` : ""}`);
+
+        if (res.status === 404) {
+            console.warn(`[getUser] ユーザーが見つかりません (404): userId=${userId}`);
+            return null;
+        }
+
+        if (!res.ok) {
+            throw new Error(`Failed to fetch user: ${res.status}`);
+        }
+
+        const data = await res.json();
+        return data;
+    } catch (error: unknown) {
+        console.error("ユーザーデータの取得に失敗しました:", error);
+        throw error;
+    }
 };
 
 export const postUser = async (signupUserData: SignupUserData, idToken: string) => {
@@ -29,6 +46,26 @@ export const postUser = async (signupUserData: SignupUserData, idToken: string) 
         }
     } catch (error) {
         console.error("ユーザーデータの送信に失敗しました:", error);
+        throw error;
+    }
+};
+
+export const patchUser = async (userId: string, idToken: string, updates: Record<string, unknown>) => {
+    try {
+        const res = await fetch(`/api/users/${userId}`, {
+            method: "PATCH",
+            headers: {
+                authorization: `${idToken}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(updates),
+        });
+
+        if (!res.ok) {
+            throw new Error(`Failed to patch user: ${res.status}`);
+        }
+    } catch (error: unknown) {
+        console.error(error);
         throw error;
     }
 };

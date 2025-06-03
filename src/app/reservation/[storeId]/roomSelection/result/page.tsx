@@ -16,11 +16,12 @@ import { updateReservationSession } from "@/features/reservation/common/utils/re
 import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { useAuthUser } from "@/hooks/useAuthUser";
-import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
-import { ReservationUserInfo } from "@/features/reservation/common/result/types/user";
 import { Prefecture } from "@/features/entries/prefecture/types";
 import { getUser } from "@/features/entries/user/api";
 import { getPrefectures } from "@/features/entries/prefecture/api";
+import { attachCardToCustomer, createCustomer, findCustomerById } from "@/utils/stripeUtils";
+import { ReservationUserInfo } from "@/features/entries/user/types";
+import Stripe from "stripe";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -40,15 +41,70 @@ export default function ReservationResultPage() {
     };
 
     const handleSubmit = async () => {
-        if (!user || !currentStore || !currentRoom) {
+        if (!user || !currentUser || !currentStore || !currentRoom) {
             alert("ログインまたは店舗情報がありません");
             return;
         }
 
-        const postData = buildReservationPostData(reservationData, user.uid, currentStore.id, currentRoom.id);
+        if (reservationData.paymentMethodId) {
+            try {
+                const stripeCustomerId = currentUser.stripeCustomerId;
+                let stripeCustomer: Stripe.Customer | null = null;
 
-        // ここから fetch などで postData を送信
+                if (typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
+                    stripeCustomer = await findCustomerById(stripeCustomerId);
+                }
+
+                let result: Stripe.Customer | Stripe.PaymentMethod;
+                if (stripeCustomer) {
+                    result = await attachCardToCustomer({
+                        customerId: stripeCustomer.id,
+                        paymentMethodId: reservationData.paymentMethodId,
+                        metadata: {
+                            phone: currentUser.phoneNumber,
+                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
+                        },
+                    });
+                } else {
+                    const newCustomer = await createCustomer({
+                        email: currentUser.email,
+                        name: `${currentUser.firstName} ${currentUser.lastName}`,
+                        metadata: {
+                            phone: currentUser.phoneNumber,
+                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
+                        },
+                    });
+
+                    // UserのStripeIdをpatch処理
+
+                    if (!reservationData.paymentMethodId) {
+                        alert("カード情報が取得できていません");
+                        return;
+                    }
+                    result = await attachCardToCustomer({
+                        customerId: newCustomer.id,
+                        paymentMethodId: reservationData.paymentMethodId,
+                        metadata: {
+                            phone: currentUser.phoneNumber,
+                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
+                        },
+                    });
+                }
+
+                alert("Stripe 処理が完了しました");
+                console.log("Stripe 処理結果:", result);
+
+                // その後、必要なら予約情報を自サーバーに送信して確定する
+                // 例: await fetch("/api/reservations", { ... })
+
+                router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
+            } catch (err: unknown) {
+                console.error("Stripe 処理中にエラー:", err);
+                alert("カードの登録に失敗しました。時間を置いて再度お試しください。");
+            }
+        }
     };
+
     useEffect(() => {
         if (reservationData.selectedDate) {
             setFormattedDate(formatSelectedDate(reservationData.selectedDate));
@@ -56,7 +112,7 @@ export default function ReservationResultPage() {
     }, [reservationData.selectedDate]);
 
     const usersQueryParams = {
-        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "building", "phoneNumber"],
+        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "stripeCustomerId"],
     };
 
     const usersQueryString = buildQueryString(usersQueryParams);
@@ -114,10 +170,10 @@ export default function ReservationResultPage() {
     }, [prefecturesQueryString]);
 
     useEffect(() => {
-        if (!prefectures) return;
+        if (!prefectures || !currentUser) return;
 
-        setUserPrefecture(prefectures[0].name);
-    }, [prefectures]);
+        setUserPrefecture(prefectures[parseInt(currentUser?.prefectureCode, 10) - 1].name);
+    }, [prefectures, currentUser]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -280,7 +336,7 @@ export default function ReservationResultPage() {
                 </label>
             </div>
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
         </>
     );
 }

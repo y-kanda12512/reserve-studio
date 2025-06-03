@@ -1,4 +1,4 @@
-import { StoreInstrument } from "../types/storeInstrument";
+import { StoreInstrument } from "@/features/entries/equipment/types";
 
 export const groupInstrumentsByCategory = (instruments: StoreInstrument[]): Record<string, StoreInstrument[]> => {
     return instruments.reduce((acc: Record<string, StoreInstrument[]>, instrument: StoreInstrument) => {

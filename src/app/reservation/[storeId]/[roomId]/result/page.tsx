@@ -17,7 +17,7 @@ import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContex
 import { getAuth } from "firebase/auth";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { app } from "@/libs/firebaseConfig";
-import { ReservationUserInfo } from "@/features/reservation/common/result/types/user";
+import { ReservationUserInfo } from "@/features/entries/user/types";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();

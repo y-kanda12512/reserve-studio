@@ -26,6 +26,7 @@ import { getIdToken } from "@/utils/getIdToken";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { ReservationPostData } from "@/features/entries/reservation/types";
 import { postReservation } from "@/features/entries/reservation/api";
+import { PaymentMethod } from "@/constants/paymentMethod";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -49,63 +50,73 @@ export default function ReservationResultPage() {
             alert("ログインまたは店舗情報がありません");
             return;
         }
+
         const idToken = await getIdToken();
+        const stripeCustomerId = currentUser.stripeCustomerId;
+        let stripeCustomer: Stripe.Customer | null = null;
 
-        if (reservationData.paymentMethodId) {
-            try {
-                const stripeCustomerId = currentUser.stripeCustomerId;
-                let stripeCustomer: Stripe.Customer | null = null;
-
-                if (stripeCustomerId && typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
-                    stripeCustomer = await findCustomerById(stripeCustomerId);
-                }
-
-                let result: Stripe.Customer | Stripe.PaymentMethod;
-                if (stripeCustomer) {
-                    result = await attachCardToCustomer({
-                        customerId: stripeCustomer.id,
-                        paymentMethodId: reservationData.paymentMethodId,
-                        metadata: {
-                            phone: currentUser.phoneNumber,
-                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
-                        },
-                    });
-                } else {
-                    const newCustomer = await createCustomer({
-                        email: currentUser.email,
-                        name: `${currentUser.firstName} ${currentUser.lastName}`,
-                        metadata: {
-                            phone: currentUser.phoneNumber,
-                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
-                        },
-                    });
-
-                    // 新規作成したCustomerIdをユーザーテーブルのStripeCustomerIdに更新する
-                    if (idToken) {
-                        await patchUser(currentUser.id, idToken, { stripeCustomerId: newCustomer.id });
-                    }
-
-                    if (!reservationData.paymentMethodId) {
-                        alert("カード情報が取得できていません");
-                        return;
-                    }
-                    result = await attachCardToCustomer({
-                        customerId: newCustomer.id,
-                        paymentMethodId: reservationData.paymentMethodId,
-                        metadata: {
-                            phone: currentUser.phoneNumber,
-                            address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
-                        },
-                    });
-                }
-
-                console.log("Stripe 処理結果:", result);
-            } catch (error: unknown) {
-                console.error("予約処理中にエラー:", error);
-                alert("エラーが発生しました。時間を置いて再度お試しください。");
-
-                return;
+        try {
+            if (stripeCustomerId && typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
+                stripeCustomer = await findCustomerById(stripeCustomerId);
             }
+        } catch (error: unknown) {
+            console.error("❌ findCustomerById で例外が発生しました:", error);
+        }
+
+        switch (reservationData.paymentMethod) {
+            case PaymentMethod.NewCreditCard:
+                try {
+                    let result: Stripe.Customer | Stripe.PaymentMethod;
+                    if (stripeCustomer) {
+                        result = await attachCardToCustomer({
+                            customerId: stripeCustomer.id,
+                            paymentMethodId: reservationData.paymentMethodId,
+                            metadata: {
+                                phone: currentUser.phoneNumber,
+                                address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
+                            },
+                        });
+                    } else {
+                        const newCustomer = await createCustomer({
+                            email: currentUser.email,
+                            name: `${currentUser.firstName} ${currentUser.lastName}`,
+                            metadata: {
+                                phone: currentUser.phoneNumber,
+                                address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
+                            },
+                        });
+
+                        // 新規作成したCustomerIdをユーザーテーブルのStripeCustomerIdに更新する
+                        if (idToken) {
+                            await patchUser(currentUser.id, idToken, { stripeCustomerId: newCustomer.id });
+                        }
+
+                        if (!reservationData.paymentMethodId) {
+                            alert("カード情報が取得できていません");
+                            return;
+                        }
+                        result = await attachCardToCustomer({
+                            customerId: newCustomer.id,
+                            paymentMethodId: reservationData.paymentMethodId,
+                            metadata: {
+                                phone: currentUser.phoneNumber,
+                                address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
+                            },
+                        });
+                    }
+
+                    console.log("Stripe 処理結果:", result);
+                } catch (error: unknown) {
+                    console.error("予約処理中にエラー:", error);
+                    alert("エラーが発生しました。時間を置いて再度お試しください。");
+
+                    return;
+                }
+
+                break;
+            case PaymentMethod.RegisteredCreditDebitCard:
+                // 既存顧客の基本で設定しているクレジットカードでAPIを叩く
+                break;
         }
 
         // try {

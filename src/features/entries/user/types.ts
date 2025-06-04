@@ -12,3 +12,23 @@ export type ReservationUserInfo = {
     phoneNumber: string;
     stripeCustomerId: string | null;
 };
+
+export type UserBasicInfo = {
+    id: string;
+    email: string;
+    password: string;
+    phoneNumber: string;
+    firstName: string;
+    lastName: string;
+    firstNameKana: string;
+    lastNameKana: string;
+    gender: string;
+    dateOfBirth: string;
+    postalCode: string;
+    prefectureCode: string;
+    city: string;
+    streetAddress: string;
+    building: string;
+    newsletterFlug: boolean;
+    isTwoFactorEnabled: boolean;
+};

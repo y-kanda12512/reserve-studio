@@ -5,7 +5,7 @@ export async function POST(req: Request) {
     const body = await req.json();
 
     try {
-        const externalRes = await fetch(`${process.env.API_URL}/users`, {
+        const res = await fetch(`${process.env.API_URL}/users`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -14,12 +14,12 @@ export async function POST(req: Request) {
             body: JSON.stringify(body),
         });
 
-        if (externalRes.status === 409) {
+        if (res.status === 409) {
             return NextResponse.json({ error: "このユーザーは既に登録されています" }, { status: 409 });
         }
 
-        if (externalRes.status === 500) {
-            const text = await externalRes.text();
+        if (res.status === 500) {
+            const text = await res.text();
 
             if (text.includes("duplicate key")) {
                 return NextResponse.json({ error: "このユーザーは既に登録されています" }, { status: 409 });
@@ -28,10 +28,10 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "ユーザー登録に失敗しました", detail: text }, { status: 500 });
         }
 
-        if (!externalRes.ok) {
-            const text = await externalRes.text();
-            console.error("External API error:", externalRes.status, text);
-            return NextResponse.json({ error: "ユーザー登録に失敗しました", detail: text }, { status: externalRes.status });
+        if (!res.ok) {
+            const text = await res.text();
+            console.error("External API error:", res.status, text);
+            return NextResponse.json({ error: "ユーザー登録に失敗しました", detail: text }, { status: res.status });
         }
 
         return NextResponse.json({ success: true }, { status: 201 });

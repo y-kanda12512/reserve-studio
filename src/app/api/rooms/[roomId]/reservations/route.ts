@@ -21,7 +21,7 @@ export async function POST(req: Request, context: { params: Promise<{ roomId: st
     const body = await req.json();
 
     try {
-        const externalRes = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations`, {
+        const res = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -30,10 +30,10 @@ export async function POST(req: Request, context: { params: Promise<{ roomId: st
             body: JSON.stringify(body),
         });
 
-        if (!externalRes.ok) {
-            const text = await externalRes.text();
-            console.error("External API error:", externalRes.status, text);
-            return NextResponse.json({ error: "ユーザー登録に失敗しました", detail: text }, { status: externalRes.status });
+        if (!res.ok) {
+            const text = await res.text();
+            console.error("External API error:", res.status, text);
+            return NextResponse.json({ error: "予約登録に失敗しました", detail: text }, { status: res.status });
         }
 
         return NextResponse.json({ success: true }, { status: 201 });

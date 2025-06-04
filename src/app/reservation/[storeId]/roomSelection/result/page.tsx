@@ -119,24 +119,27 @@ export default function ReservationResultPage() {
                 break;
         }
 
-        // try {
-        //     const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id, currentRoom.id);
+        try {
+            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
 
-        //     if (idToken) {
-        //         await postReservation(reservationPostData, idToken);
-        //         alert("予約が完了しました");
-        //     }
+            if (idToken) {
+                console.log("reservationPostDataの中身:", reservationPostData);
 
-        //     router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
-        // } catch (error: unknown) {
-        //     if (error instanceof Error) {
-        //         console.error("user error:", error.message);
-        //         console.error(error.stack);
-        //     } else {
-        //         console.error("user unknown error:", error);
-        //     }
-        //     return;
-        // }
+                await postReservation(reservationPostData, currentRoom.id, idToken);
+                alert("予約が完了しました");
+            }
+
+            router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
+        } catch (error: unknown) {
+            alert("予約失敗");
+            if (error instanceof Error) {
+                console.error("user error:", error.message);
+                console.error(error.stack);
+            } else {
+                console.error("user unknown error:", error);
+            }
+            return;
+        }
     };
 
     useEffect(() => {

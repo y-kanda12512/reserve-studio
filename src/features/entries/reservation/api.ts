@@ -16,9 +16,9 @@ export const getReservations = async (roomId: string, qs?: string) => {
     }
 };
 
-export const postReservation = async (reservationPostData: ReservationPostData, idToken: string) => {
+export const postReservation = async (reservationPostData: ReservationPostData, roomId: string, idToken: string) => {
     try {
-        const res = await fetch(`/api/rooms/${reservationPostData.roomId}/reservations`, {
+        const res = await fetch(`/api/rooms/${roomId}/reservations`, {
             method: "POST",
             headers: {
                 authorization: `${idToken}`,

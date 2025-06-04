@@ -10,8 +10,8 @@ export type ReservationPostData = {
     participantCount: number;
     totalAmount: number;
     equipmentRentalAmount: number;
+    rentalAmount: number;
     reservationPackId: string | null;
     regularAmount: number;
     storeId: string;
-    roomId: string;
 };

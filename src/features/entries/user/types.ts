@@ -29,6 +29,6 @@ export type UserBasicInfo = {
     city: string;
     streetAddress: string;
     building: string;
-    newsletterFlug: boolean;
+    newsletterFlag: boolean;
     isTwoFactorEnabled: boolean;
 };

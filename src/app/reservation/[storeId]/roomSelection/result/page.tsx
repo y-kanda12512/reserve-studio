@@ -27,6 +27,7 @@ import { buildReservationPostData } from "@/features/reservation/common/result/u
 import { ReservationPostData } from "@/features/entries/reservation/types";
 import { postReservation } from "@/features/entries/reservation/api";
 import { PaymentMethod } from "@/constants/paymentMethod";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -40,6 +41,8 @@ export default function ReservationResultPage() {
     const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const { user, isLoading } = useAuthUser();
+
+    useAuthStatus();
 
     const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPrivacyCheck(e.target.checked);

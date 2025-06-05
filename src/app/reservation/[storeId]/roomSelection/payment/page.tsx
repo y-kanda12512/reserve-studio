@@ -15,6 +15,7 @@ import { updateReservationSession } from "@/features/reservation/common/utils/re
 import { ResultList } from "@/features/reservation/common/components/ResultList";
 import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
 import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
@@ -28,6 +29,8 @@ export default function ReservationPaymentPage() {
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.LocalPayment);
     const [isButtonActive, setIsButtonActive] = useState<boolean>(false);
     const [cardholderValid, setCardholderValid] = useState(false);
+
+    useAuthStatus();
 
     const handleClick = async (): Promise<void> => {
         if (paymentMethod === PaymentMethod.NewCreditCard) {

@@ -13,6 +13,7 @@ import { reservationStepBrowserBack } from "@/features/reservation/common/utils/
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationOptionPage() {
     const { currentStore } = useStore();
@@ -20,6 +21,8 @@ export default function ReservationOptionPage() {
     const { reservationData } = useReservation();
     const pathname = usePathname();
     const router = useRouter();
+
+    useAuthStatus();
 
     useEffect(() => {
         const sessionData = getSessionInfo();

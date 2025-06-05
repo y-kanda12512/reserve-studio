@@ -12,12 +12,15 @@ import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@
 import { checkReservationSelectedDate } from "@/features/reservation/common/utils/reservationDateValidUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationOptionPage() {
     const { currentStore } = useStore();
     const { reservationData } = useReservation();
     const pathname = usePathname();
     const router = useRouter();
+
+    useAuthStatus();
 
     useEffect(() => {
         const sessionData = getSessionInfo();

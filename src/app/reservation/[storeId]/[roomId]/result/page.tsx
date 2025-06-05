@@ -18,6 +18,7 @@ import { getAuth } from "firebase/auth";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { app } from "@/libs/firebaseConfig";
 import { ReservationUserInfo } from "@/features/entries/user/types";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -29,6 +30,8 @@ export default function ReservationResultPage() {
     const auth = getAuth(app);
     const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
+
+    useAuthStatus();
 
     const initialQueryParams = {
         fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],

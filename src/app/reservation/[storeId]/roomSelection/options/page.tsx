@@ -2,7 +2,7 @@
 
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { ReservationOptionsList } from "@/features/reservation/common/options/components/ReservationOptionsList";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";

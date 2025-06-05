@@ -5,7 +5,7 @@ import { useReservation } from "@/features/reservation/common/contexts/Reservati
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationResultRecord } from "@/features/reservation/common/result/components/ReservationResultRecord";
 import { ResultReservationSubmitArea } from "@/features/reservation/roomSelection/result/components/ResultReservationSubmitArea";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";

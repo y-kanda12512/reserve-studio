@@ -3,7 +3,7 @@
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { useStripe, useElements, CardNumberElement } from "@stripe/react-stripe-js";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";

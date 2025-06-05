@@ -20,6 +20,8 @@ export const OptionsReservationSubmitArea = () => {
             if (!answer) return;
         }
 
+        localStorage.removeItem("currentReservationUrl");
+
         router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/payment`);
     };
 

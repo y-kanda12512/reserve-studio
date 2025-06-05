@@ -16,6 +16,8 @@ export default function ReservationsAvailabilityPage() {
     const { defaultData, reservationData, setReservationData } = useReservation();
     const router = useRouter();
 
+    localStorage.removeItem("currentReservationUrl");
+
     useEffect(() => {
         const didRedirectByDate = reservationFirstBrowserBack(2, `/reservation/${currentStore?.id}/roomSelection/options`, defaultData, setReservationData, router);
         if (didRedirectByDate) return;

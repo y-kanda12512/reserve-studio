@@ -22,12 +22,12 @@ export default function ReservationOptionPage() {
     const pathname = usePathname();
     const router = useRouter();
 
-    useAuthStatus();
-
     useEffect(() => {
         const sessionData = getSessionInfo();
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
+
+        localStorage.setItem("currentReservationUrl", pathname);
 
         console.log("sessionDataの:options時点", reservationData);
         console.log("reservationData:options時点", sessionData);
@@ -49,6 +49,8 @@ export default function ReservationOptionPage() {
 
         updateReservationSession(currentTime, "option", 2);
     }, []);
+
+    useAuthStatus();
 
     return (
         <>

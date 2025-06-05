@@ -9,14 +9,14 @@ import { useEffect, useState } from "react";
 export default function MypageReservations() {
     const { currentUserInfo } = useCurrentUserInfo();
     const [reservations, setReservations] = useState<ReservedInfo[] | null>(null);
-
-    const reservationsQueryParams = {
-        fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
-    };
-
-    const qs = buildQueryString(reservationsQueryParams);
+    const [currentTab, setCurrentTab] = useState<string>("confirmed");
 
     useEffect(() => {
+        const initialQueryParams = {
+            fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
+        };
+        const qs = buildQueryString(initialQueryParams);
+
         if (currentUserInfo?.id && typeof currentUserInfo?.id === "string") {
             const fetchReservations = async () => {
                 try {
@@ -31,7 +31,15 @@ export default function MypageReservations() {
 
             fetchReservations();
         }
-    }, [currentUserInfo, qs]);
+    }, [currentUserInfo]);
+
+    const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
+        setCurrentTab(e.currentTarget.value);
+    };
+
+    useEffect(() => {
+        console.log("currentTab is:", currentTab);
+    }, [currentTab]);
 
     return (
         <>
@@ -54,13 +62,13 @@ export default function MypageReservations() {
                 </div>
                 <div className="mt-4">
                     <div className="flex">
-                        <button type="button" className="w-1/3 p-2 text-sm border border-accent text-accent bg-white transition-colors duration-300 ease rounded-l-[4px] hover:bg-accent hover:text-whitet lg:p-[13px] lg:text-base">
+                        <button type="button" value={"confirmed"} onClick={handleChangeTab} className={`w-1/3 p-2 text-sm border border-accent text-accent transition-colors duration-300 ease rounded-l-[4px] hover:bg-accent hover:text-white lg:p-[13px] lg:text-base ${currentTab === "confirmed" ? "bg-accent text-white pointer-events-none" : ""}`}>
                             予約中
                         </button>
-                        <button type="button" className="w-1/3 p-2 text-sm border border-accent text-accent bg-white transition-colors duration-300 ease rounded-l-[4px] hover:bg-accent hover:text-whitet lg:p-[13px] lg:text-base">
+                        <button type="button" value={"completed"} onClick={handleChangeTab} className={`w-1/3 p-2 text-sm border border-accent text-accent transition-colors duration-300 ease hover:bg-accent hover:text-white lg:p-[13px] lg:text-base ${currentTab === "completed" ? "bg-accent text-white pointer-events-none" : ""}`}>
                             利用済み
                         </button>
-                        <button type="button" className="w-1/3 p-2 text-sm border border-accent rounded-r-[4px] bg-accent text-white pointer-events-none lg:p-[13px] lg:text-base">
+                        <button type="button" value={"cancelled"} onClick={handleChangeTab} className={`w-1/3 p-2 text-sm border border-accent text-accent transition-colors duration-300 ease rounded-r-[4px] hover:bg-accent hover:text-white lg:p-[13px] lg:text-base ${currentTab === "cancelled" ? "bg-accent text-white pointer-events-none" : ""}`}>
                             キャンセル済み
                         </button>
                     </div>

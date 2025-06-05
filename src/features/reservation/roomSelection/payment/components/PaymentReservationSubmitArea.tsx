@@ -20,7 +20,6 @@ export const PaymentReservationSubmitArea = ({ isButtonActive, handleClick }: Pr
                 </div>
                 <div className="w-full lg:max-w-[320px]">
                     <Button
-                        className="reservation-submit-button"
                         onClick={() => {
                             if (isButtonActive) return;
                             handleClick();

@@ -32,7 +32,7 @@ export const OptionsReservationSubmitArea = () => {
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button className="reservation-submit-button" onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
+                    <Button onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
                         選択の日付で予約する
                     </Button>
                 </div>

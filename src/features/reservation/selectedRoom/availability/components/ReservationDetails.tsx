@@ -8,7 +8,6 @@ import { ReservationTimeSlotButton } from "@/features/reservation/common/availab
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { getIdToken } from "@/utils/getIdToken";
 import { Estimate } from "@/features/entries/estimate/types";
 import { postEstimate } from "@/features/entries/estimate/api";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
@@ -313,9 +312,6 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
         if (!reservationStartDateTime || !reservationEndDateTime) return;
 
         const createEstimate = async () => {
-            const idToken = await getIdToken();
-            if (!idToken) return;
-
             const estimateRequestBody = {
                 storeId: currentStore!.id,
                 roomId: currentRoom!.id,
@@ -325,7 +321,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
             };
 
             try {
-                const data: Estimate = await postEstimate(estimateRequestBody, idToken);
+                const data: Estimate = await postEstimate(estimateRequestBody);
 
                 console.log("見積もりAPI取得結果", data);
 

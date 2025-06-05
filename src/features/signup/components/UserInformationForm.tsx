@@ -18,7 +18,6 @@ import { Address } from "../types/address";
 import { DuplicateUserError } from "@/errors";
 import { postUser } from "@/features/entries/user/api";
 import { getPrefectures } from "@/features/entries/prefecture/api";
-import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
@@ -272,6 +271,11 @@ export const UserInformationForm = () => {
 
         const user = auth.currentUser;
 
+        if (!user) {
+            router.push("/signup");
+            return;
+        }
+
         if (user) {
             setFormData((prev) => ({
                 ...prev,
@@ -280,8 +284,6 @@ export const UserInformationForm = () => {
             }));
         }
     }, [isLoading]);
-
-    useAuthStatus();
 
     useEffect(() => {
         const completeSignIn = async () => {
@@ -334,6 +336,11 @@ export const UserInformationForm = () => {
                 }
             } else {
                 setSocialLoginFlag(true);
+
+                if (!auth.currentUser) {
+                    router.push("/signup");
+                    return;
+                }
             }
             setIsLoading(false);
         };

@@ -10,6 +10,7 @@ export const useAuthStatus = () => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             if (!user) {
+                alert("ログインしてください");
                 router.push("/login");
             }
         });

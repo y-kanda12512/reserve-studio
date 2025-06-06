@@ -2,7 +2,7 @@
 
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { ReservationOptionsList } from "@/features/reservation/common/options/components/ReservationOptionsList";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
@@ -12,6 +12,7 @@ import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@
 import { checkReservationSelectedDate } from "@/features/reservation/common/utils/reservationDateValidUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationOptionPage() {
     const { currentStore } = useStore();
@@ -23,6 +24,8 @@ export default function ReservationOptionPage() {
         const sessionData = getSessionInfo();
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
+
+        localStorage.setItem("currentReservationUrl", pathname);
 
         console.log("sessionDataの:options時点", reservationData);
         console.log("reservationData:options時点", sessionData);
@@ -44,6 +47,8 @@ export default function ReservationOptionPage() {
 
         updateReservationSession(currentTime, "option", 2);
     }, []);
+
+    useAuthStatus();
 
     return (
         <>

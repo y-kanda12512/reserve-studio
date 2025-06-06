@@ -5,7 +5,7 @@ import { useReservation } from "@/features/reservation/common/contexts/Reservati
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationResultRecord } from "@/features/reservation/common/result/components/ReservationResultRecord";
 import { ResultReservationSubmitArea } from "@/features/reservation/roomSelection/result/components/ResultReservationSubmitArea";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -27,6 +27,7 @@ import { buildReservationPostData } from "@/features/reservation/common/result/u
 import { ReservationPostData } from "@/features/entries/reservation/types";
 import { postReservation } from "@/features/entries/reservation/api";
 import { PaymentMethod } from "@/constants/paymentMethod";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -40,6 +41,8 @@ export default function ReservationResultPage() {
     const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const { user, isLoading } = useAuthUser();
+
+    useAuthStatus();
 
     const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPrivacyCheck(e.target.checked);
@@ -119,24 +122,27 @@ export default function ReservationResultPage() {
                 break;
         }
 
-        // try {
-        //     const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id, currentRoom.id);
+        try {
+            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
 
-        //     if (idToken) {
-        //         await postReservation(reservationPostData, idToken);
-        //         alert("予約が完了しました");
-        //     }
+            if (idToken) {
+                console.log("reservationPostDataの中身:", reservationPostData);
 
-        //     router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
-        // } catch (error: unknown) {
-        //     if (error instanceof Error) {
-        //         console.error("user error:", error.message);
-        //         console.error(error.stack);
-        //     } else {
-        //         console.error("user unknown error:", error);
-        //     }
-        //     return;
-        // }
+                await postReservation(reservationPostData, currentRoom.id, idToken);
+                alert("予約が完了しました");
+            }
+
+            router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
+        } catch (error: unknown) {
+            alert("予約失敗");
+            if (error instanceof Error) {
+                console.error("user error:", error.message);
+                console.error(error.stack);
+            } else {
+                console.error("user unknown error:", error);
+            }
+            return;
+        }
     };
 
     useEffect(() => {

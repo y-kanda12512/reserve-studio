@@ -5,7 +5,7 @@ import { useReservation } from "@/features/reservation/common/contexts/Reservati
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationResultRecord } from "@/features/reservation/common/result/components/ReservationResultRecord";
 import { ResultReservationSubmitArea } from "@/features/reservation/selectedRoom/result/components/ResultReservationSubmitArea";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,6 +18,7 @@ import { getAuth } from "firebase/auth";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { app } from "@/libs/firebaseConfig";
 import { ReservationUserInfo } from "@/features/entries/user/types";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -29,6 +30,8 @@ export default function ReservationResultPage() {
     const auth = getAuth(app);
     const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
+
+    useAuthStatus();
 
     const initialQueryParams = {
         fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],

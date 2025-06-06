@@ -3,7 +3,7 @@
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { useStripe, useElements, CardNumberElement } from "@stripe/react-stripe-js";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
@@ -16,6 +16,7 @@ import { ResultList } from "@/features/reservation/common/components/ResultList"
 import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
 import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
@@ -30,6 +31,8 @@ export default function ReservationPaymentPage() {
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.LocalPayment);
     const [isButtonActive, setIsButtonActive] = useState<boolean>(false);
     const [cardholderValid, setCardholderValid] = useState(false);
+
+    useAuthStatus();
 
     const handleClick = async (): Promise<void> => {
         if (paymentMethod === PaymentMethod.NewCreditCard) {

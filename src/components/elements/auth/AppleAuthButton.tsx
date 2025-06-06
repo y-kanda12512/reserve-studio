@@ -39,7 +39,13 @@ export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
                         return;
                     }
 
-                    router.push("/");
+                    const currentReservationUrl = localStorage.getItem("currentReservationUrl");
+
+                    if (currentReservationUrl) {
+                        router.push(currentReservationUrl);
+                    } else {
+                        router.push("/");
+                    }
                 } catch (error: unknown) {
                     if (error instanceof Error) {
                         console.error("user error:", error.message);

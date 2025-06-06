@@ -53,29 +53,12 @@ export const patchReservation = async (reservationId: string, idToken: string, u
             body: JSON.stringify(updates),
         });
 
-        // if (!res.ok) {
-        //     throw new Error(`Failed to patch user: ${res.status}`);
-        // }
-
         if (!res.ok) {
-            const text = await res.text(); // ← ここで一度だけ body を読む
-            let errorDetail: string;
-
-            try {
-                // 外部 API が JSON を返しているならパースしてオブジェクトとして扱う
-                const json = JSON.parse(text);
-                errorDetail = JSON.stringify(json);
-            } catch {
-                // JSON としてパースできなかったら、生のテキストをそのままエラー内容とする
-                errorDetail = text;
-            }
-
-            throw new Error(`PATCH failed (${res.status}): ${errorDetail}`);
+            throw new Error(`Failed to patch user: ${res.status}`);
         }
     } catch (error: unknown) {
-        // ここで error.message に "PATCH failed (400): {...外部 API のエラー内容...}" のように入る
-        console.error("予約のキャンセルに失敗しました:", error);
-        alert(error instanceof Error ? `キャンセルできませんでした。\n${error.message}` : "キャンセルに失敗しました。");
+        console.error(error);
+        throw error;
     }
 };
 

@@ -16,14 +16,21 @@ export type ReservationPostData = {
     storeId: string;
 };
 
-export type ReservedInfo = {
+export type userReservation = {
     id: string;
     storeId: string;
     roomId: string;
+    status: string;
     startTime: string;
     endTime: string;
     participantCount: number;
     totalAmount: number;
     paymentMethodCode: string;
+    storeName: string;
+    storePhone: string;
+    roomName: string;
+    roomImageUrl: string;
+    prefectureName: string;
+    areaName: string;
     createdAt: string;
 };

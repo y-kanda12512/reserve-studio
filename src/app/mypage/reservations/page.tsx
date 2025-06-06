@@ -1,31 +1,35 @@
 "use client";
 
 import { useCurrentUserInfo } from "@/contexts/CurrentUserInfoContext";
-import { ReservedInfo } from "@/features/entries/reservation/types";
+import { getUserReservations } from "@/features/entries/reservation/api";
+import { userReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/components/ReservationCard";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { useEffect, useState } from "react";
 
-export default function MypageReservations() {
+export default function MypageReservationsPage() {
     const { currentUserInfo } = useCurrentUserInfo();
-    const [reservations, setReservations] = useState<ReservedInfo[] | null>(null);
+    const [reservations, setReservations] = useState<userReservation[] | null>(null);
     const [currentTab, setCurrentTab] = useState<string>("confirmed");
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
     useEffect(() => {
         const initialQueryParams = {
-            fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
+            fields: ["id", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName", "createdAt"],
         };
         const qs = buildQueryString(initialQueryParams);
 
         if (currentUserInfo?.id && typeof currentUserInfo?.id === "string") {
             const fetchReservations = async () => {
                 try {
-                    // ユーザーに紐付く予約情報取得に変更
-                    // const data: ReservedInfo[] = await getReservations(roomId, qs);
-                    // console.log("fetchした予約済データの中身", data);
-                    // setReservations(data);
+                    const data: userReservation[] = await getUserReservations(currentUserInfo.id, qs);
+                    console.log("fetchした予約済データの中身", data);
+
+                    setReservations(data);
                 } catch (error) {
                     console.log(error instanceof Error ? error.message : "Unknown error");
+                } finally {
+                    setIsLoading(false);
                 }
             };
 
@@ -37,9 +41,9 @@ export default function MypageReservations() {
         setCurrentTab(e.currentTarget.value);
     };
 
-    useEffect(() => {
-        console.log("currentTab is:", currentTab);
-    }, [currentTab]);
+    if (isLoading) {
+        return <p>予約データ取得中...</p>;
+    }
 
     return (
         <>
@@ -55,8 +59,9 @@ export default function MypageReservations() {
                     <div className="relative w-fit h-fit text-darkGray2 text-sm font-light before:content-[''] before:absolute before:top-1/2 before:right-[2px] before:-translate-y-1/2 before:z-10 before:w-0 before:h-0 before:border-solid before:border-t-[7px] before:border-r-[5.5px] before:border-b-0 before:border-l-[5.5px] before:border-t-black before:border-r-transparent before:border-b-transparent before:border-l-transparent">
                         <select name="" id="" className="pt-1 pr-[19px] pb-1 pl-1 border-none appearance-none bg-transparent">
                             <option value="all">全ての期間</option>
-                            <option value="asc">日付が新しい順</option>
-                            <option value="desc">日付が古い順</option>
+                            <option value="asc">3ヶ月間</option>
+                            <option value="desc">6ヶ月間</option>
+                            <option value="desc">1年間</option>
                         </select>
                     </div>
                 </div>
@@ -73,14 +78,33 @@ export default function MypageReservations() {
                         </button>
                     </div>
 
-                    <ul className="flex flex-col mt-4">
-                        {reservations?.map((reservation) => (
-                            <>
-                                <li>
-                                    <ReservationCard reservationId={""} imageUrl={""} area={""} reservationDate={""} storeName={""} storePhoneNumber={""} roomName={""} participantCount={0} totalAmount={0} paymentMethod={""} />
-                                </li>
-                            </>
-                        ))}
+                    <ul className="flex flex-col gap-y-4 mt-4 lg:gap-y-6">
+                        {reservations && reservations.length > 0 ? (
+                            reservations?.map((reservation) => (
+                                <>
+                                    <li>
+                                        <ReservationCard
+                                            key={reservation.id}
+                                            reservationId={reservation.id}
+                                            roomImageUrl={reservation.roomImageUrl}
+                                            storeId={reservation.storeId}
+                                            startTime={reservation.startTime}
+                                            endTime={reservation.endTime}
+                                            participantCount={reservation.participantCount}
+                                            totalAmount={reservation.totalAmount}
+                                            paymentMethodCode={reservation.paymentMethodCode}
+                                            storeName={reservation.storeName}
+                                            storePhone={reservation.storePhone}
+                                            roomName={reservation.roomName}
+                                            prefectureName={reservation.prefectureName}
+                                            areaName={reservation.areaName}
+                                        />
+                                    </li>
+                                </>
+                            ))
+                        ) : (
+                            <p className="font-base font-bold text-center lg:font-xl">表示可能な予約がありません</p>
+                        )}
                     </ul>
                     <div className="mt-6">
                         <div className="text-black text-[13px] font-light leading-normal">3件中 3件を表示</div>

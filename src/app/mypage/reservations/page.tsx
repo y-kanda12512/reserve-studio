@@ -5,7 +5,7 @@ import { getUserReservations } from "@/features/entries/reservation/api";
 import { userReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/components/ReservationCard";
 import { buildQueryString } from "@/utils/buildQueryString";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function MypageReservationsPage() {
     const { currentUserInfo } = useCurrentUserInfo();
@@ -36,6 +36,11 @@ export default function MypageReservationsPage() {
             fetchReservations();
         }
     }, [currentUserInfo]);
+
+    const filterdRervations = useMemo(() => {
+        if (!reservations) return;
+        return reservations.filter((reservation) => reservation.status === currentTab);
+    }, [currentTab, reservations]);
 
     const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
         setCurrentTab(e.currentTarget.value);
@@ -78,9 +83,9 @@ export default function MypageReservationsPage() {
                         </button>
                     </div>
 
-                    {reservations && reservations.length > 0 ? (
+                    {filterdRervations && filterdRervations.length > 0 ? (
                         <ul className="flex flex-col gap-y-4 mt-4 lg:gap-y-6">
-                            {reservations?.map((reservation) => (
+                            {filterdRervations?.map((reservation) => (
                                 <li key={reservation.id}>
                                     <ReservationCard
                                         reservationId={reservation.id}
@@ -104,7 +109,7 @@ export default function MypageReservationsPage() {
                         <p className="mt-6 font-base font-bold text-center lg:mt-8 lg:font-xl">表示可能な予約がありません</p>
                     )}
                     <div className="mt-6">
-                        <div className="text-black text-[13px] font-light leading-normal">3件中 3件を表示</div>
+                        <div className="text-black text-[13px] font-light leading-normal">{reservations?.length}件中 3件を表示</div>
                     </div>
                 </div>
             </div>

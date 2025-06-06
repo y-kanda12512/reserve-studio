@@ -4,13 +4,14 @@ import { useCurrentUserInfo } from "@/contexts/CurrentUserInfoContext";
 import { getUserReservations } from "@/features/entries/reservation/api";
 import { userReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/components/ReservationCard";
+import { TabKey } from "@/features/mypage/types/tabKey";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { useEffect, useMemo, useState } from "react";
 
 export default function MypageReservationsPage() {
     const { currentUserInfo } = useCurrentUserInfo();
     const [reservations, setReservations] = useState<userReservation[] | null>(null);
-    const [currentTab, setCurrentTab] = useState<"confirmed" | "completed" | "cancelled">("confirmed");
+    const [currentTab, setCurrentTab] = useState<TabKey>("confirmed");
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     useEffect(() => {
@@ -43,7 +44,7 @@ export default function MypageReservationsPage() {
     }, [currentTab, reservations]);
 
     const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
-        setCurrentTab(e.currentTarget.value);
+        setCurrentTab(e.currentTarget.value as TabKey);
     };
 
     if (isLoading) {

@@ -78,34 +78,31 @@ export default function MypageReservationsPage() {
                         </button>
                     </div>
 
-                    <ul className="flex flex-col gap-y-4 mt-4 lg:gap-y-6">
-                        {reservations && reservations.length > 0 ? (
-                            reservations?.map((reservation) => (
-                                <>
-                                    <li>
-                                        <ReservationCard
-                                            key={reservation.id}
-                                            reservationId={reservation.id}
-                                            roomImageUrl={reservation.roomImageUrl}
-                                            storeId={reservation.storeId}
-                                            startTime={reservation.startTime}
-                                            endTime={reservation.endTime}
-                                            participantCount={reservation.participantCount}
-                                            totalAmount={reservation.totalAmount}
-                                            paymentMethodCode={reservation.paymentMethodCode}
-                                            storeName={reservation.storeName}
-                                            storePhone={reservation.storePhone}
-                                            roomName={reservation.roomName}
-                                            prefectureName={reservation.prefectureName}
-                                            areaName={reservation.areaName}
-                                        />
-                                    </li>
-                                </>
-                            ))
-                        ) : (
-                            <p className="font-base font-bold text-center lg:font-xl">表示可能な予約がありません</p>
-                        )}
-                    </ul>
+                    {reservations && reservations.length > 0 ? (
+                        <ul className="flex flex-col gap-y-4 mt-4 lg:gap-y-6">
+                            {reservations?.map((reservation) => (
+                                <li key={reservation.id}>
+                                    <ReservationCard
+                                        reservationId={reservation.id}
+                                        roomImageUrl={reservation.roomImageUrl}
+                                        storeId={reservation.storeId}
+                                        startTime={reservation.startTime}
+                                        endTime={reservation.endTime}
+                                        participantCount={reservation.participantCount}
+                                        totalAmount={reservation.totalAmount}
+                                        paymentMethodCode={reservation.paymentMethodCode}
+                                        storeName={reservation.storeName}
+                                        storePhone={reservation.storePhone}
+                                        roomName={reservation.roomName}
+                                        prefectureName={reservation.prefectureName}
+                                        areaName={reservation.areaName}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="mt-6 font-base font-bold text-center lg:mt-8 lg:font-xl">表示可能な予約がありません</p>
+                    )}
                     <div className="mt-6">
                         <div className="text-black text-[13px] font-light leading-normal">3件中 3件を表示</div>
                     </div>

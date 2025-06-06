@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 export default function MypageReservationsPage() {
     const { currentUserInfo } = useCurrentUserInfo();
     const [reservations, setReservations] = useState<userReservation[] | null>(null);
-    const [currentTab, setCurrentTab] = useState<string>("confirmed");
+    const [currentTab, setCurrentTab] = useState<"confirmed" | "completed" | "cancelled">("confirmed");
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     useEffect(() => {

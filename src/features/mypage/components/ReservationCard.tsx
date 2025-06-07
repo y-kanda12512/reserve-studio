@@ -113,7 +113,7 @@ export const ReservationCard = ({ reservationId, storeId, startTime, endTime, pa
                         <div className="w-full flex justify-between items-center text-sm">{paymentMethodCode === "web_card" ? "オンラインカード決済" : "現地決済"}</div>
                     </div>
                 </div>
-                <div className="flex justify-between flex-col border-t border-lightGray4 mt-4 lg:flex-row lg:mt-6">
+                <div className="flex justify-between flex-col mt-2 lg:flex-row lg:mt-4">
                     <div className="w-full lg:w-[48.627%]">
                         <Button onClick={handleDetailButton}>詳細を見る</Button>
                     </div>

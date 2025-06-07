@@ -1,5 +1,6 @@
 "use client";
 
+import { Pagination } from "@/components/elements/pagination/Pagination";
 import { useCurrentUserInfo } from "@/contexts/CurrentUserInfoContext";
 import { getUserReservations } from "@/features/entries/reservation/api";
 import { userReservation } from "@/features/entries/reservation/types";
@@ -12,6 +13,8 @@ export default function MypageReservationsPage() {
     const { currentUserInfo } = useCurrentUserInfo();
     const [reservations, setReservations] = useState<userReservation[] | null>(null);
     const [currentTab, setCurrentTab] = useState<TabKey>("confirmed");
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     useEffect(() => {
@@ -38,14 +41,21 @@ export default function MypageReservationsPage() {
         }
     }, [currentUserInfo]);
 
+    const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
+        setCurrentTab(e.currentTarget.value as TabKey);
+    };
+
     const filterdRervations = useMemo(() => {
         if (!reservations) return;
         return reservations.filter((reservation) => reservation.status === currentTab);
     }, [currentTab, reservations]);
 
-    const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
-        setCurrentTab(e.currentTarget.value as TabKey);
-    };
+    const paginated = useMemo(() => {
+        const start = (currentPage - 1) * itemsPerPage;
+        if (!filterdRervations) return;
+
+        return filterdRervations.slice(start, start + itemsPerPage);
+    }, [filterdRervations, currentPage]);
 
     if (isLoading) {
         return <p>予約データ取得中...</p>;
@@ -84,9 +94,9 @@ export default function MypageReservationsPage() {
                         </button>
                     </div>
 
-                    {filterdRervations && filterdRervations.length > 0 ? (
-                        <ul className="flex flex-col gap-y-4 mt-4 lg:gap-y-6">
-                            {filterdRervations?.map((reservation) => (
+                    {paginated && paginated.length > 0 ? (
+                        <ul className="flex flex-col gap-y-6 mt-4 lg:gap-y-8">
+                            {paginated?.map((reservation) => (
                                 <li key={reservation.id}>
                                     <ReservationCard
                                         reservationId={reservation.id}
@@ -109,9 +119,8 @@ export default function MypageReservationsPage() {
                     ) : (
                         <p className="mt-6 font-base font-bold text-center lg:mt-8 lg:font-xl">表示可能な予約がありません</p>
                     )}
-                    <div className="mt-6">
-                        <div className="text-black text-[13px] font-light leading-normal">{reservations?.length}件中 3件を表示</div>
-                    </div>
+
+                    {filterdRervations ? <Pagination totalItems={filterdRervations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" /> : <></>}
                 </div>
             </div>
         </>

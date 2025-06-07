@@ -28,7 +28,7 @@ export const ResultReservationSubmitArea = ({ privacyCheck }: Props) => {
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button className={`${privacyCheck ? "" : "inactive"} `} onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
+                    <Button isDisabled={!privacyCheck} onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
                         予約確定
                     </Button>
                 </div>

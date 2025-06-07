@@ -34,7 +34,7 @@ export default function ReservationPaymentPage() {
 
     useAuthStatus();
 
-    const handleClick = async (): Promise<void> => {
+    const handleClick = async () => {
         if (paymentMethod === PaymentMethod.NewCreditCard) {
             if (!stripe || !elements) return;
             const result = await stripe.createPaymentMethod({

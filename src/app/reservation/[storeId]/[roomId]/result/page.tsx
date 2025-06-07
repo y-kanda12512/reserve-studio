@@ -3,7 +3,7 @@
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { ReservationResultRecord } from "@/components/elements/reservation/ReservationResultRecord";
+import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
 import { ResultReservationSubmitArea } from "@/features/reservation/selectedRoom/result/components/ResultReservationSubmitArea";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
@@ -106,31 +106,31 @@ export default function ReservationResultPage() {
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <ReservationResultRecord label="店舗名" isBold={true}>
+                        <DetailInfoRecord label="店舗名" isBold={true}>
                             {currentStore?.name}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="スタジオ名" isBold={true}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="スタジオ名" isBold={true}>
                             {currentRoom?.name}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="予約日" isBold={true}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="予約日" isBold={true}>
                             {formattedDate}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="予約時間" isBold={true}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="予約時間" isBold={true}>
                             {reservationData.startTime} 〜 {reservationData.endTime}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="人数" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="人数" isBold={false}>
                             {reservationData.participantCount}名
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="駐車場" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="駐車場" isBold={false}>
                             {currentStore?.hasParking ? "あり" : "なし"}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="プラン" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservationData.packName ?? "通常料金"}</span>
                                 <span className="font-semibold">{reservationData.baseTotalAmount.toLocaleString()}</span>
                             </div>
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="オプション" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="オプション" isBold={false}>
                             {reservationData.options && reservationData.options.length > 0 ? (
                                 <div className="flex flex-col gap-y-[14px]">
                                     {reservationData.options.map((option) => (
@@ -143,46 +143,46 @@ export default function ReservationResultPage() {
                             ) : (
                                 <p>オプション機材未選択</p>
                             )}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="消費税" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="消費税" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="font-semibold">¥{reservationData.taxAmount.toLocaleString()}</div>
                             </div>
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="合計" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="合計" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="flex justify-end">
                                     <div className="font-semibold">¥{reservationData.totalAmount.toLocaleString()}</div>
                                 </div>
                             </div>
-                        </ReservationResultRecord>
+                        </DetailInfoRecord>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <ReservationResultRecord label="名前" isBold={false}>
+                        <DetailInfoRecord label="名前" isBold={false}>
                             {currentUser?.firstName} {currentUser?.lastName}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="名前(カナ)" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="名前(カナ)" isBold={false}>
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="住所" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="住所" isBold={false}>
                             {currentUser?.streetAddress}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="電話番号" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}
-                        </ReservationResultRecord>
+                        </DetailInfoRecord>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <ReservationResultRecord label="支払い方法" isBold={false}>
+                        <DetailInfoRecord label="支払い方法" isBold={false}>
                             {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : reservationData.paymentMethod === "NEW_CREDIT_CARD" ? "新しいクレジットカード" : reservationData.paymentMethod === "REGISTERED_CREDIT_DEBIT_CARD" ? "登録済みのクレジットカード / デビットカード" : <></>}
-                        </ReservationResultRecord>
+                        </DetailInfoRecord>
                     </div>
                 </div>
 

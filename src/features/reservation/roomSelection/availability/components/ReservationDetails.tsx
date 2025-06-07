@@ -47,6 +47,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
 
     // 見積もりAPIを格納する変数
     const [estimateData, setEstimateData] = useState<Estimate | undefined>();
+    const [estimateIsLoading, setEstimateIsLoading] = useState<boolean>(true);
 
     // 予約情報の表示可否
     const [reservationResultShow, setReservationResultShow] = useState<boolean>(false);
@@ -97,6 +98,12 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
 
         setReservationData({
             startTimeOnly: `${hour}:${minute}`,
+            baseTotalAmount: 0,
+            endTime: "",
+            endTimeOnly: "",
+            packId: "",
+            packName: "",
+            regularAmount: 0,
         });
     };
 
@@ -112,6 +119,12 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
 
         setReservationData({
             startTimeOnly: "",
+            baseTotalAmount: 0,
+            endTime: "",
+            endTimeOnly: "",
+            packId: "",
+            packName: "",
+            regularAmount: 0,
         });
     };
 
@@ -127,13 +140,16 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
         setEstimateData(estimateDefaultData);
 
         if (value === "--") {
-            console.log("分は--だったのでtrue");
-
             setReservationData({
                 startTimeOnly: "",
+                baseTotalAmount: 0,
+                endTime: "",
+                endTimeOnly: "",
+                packId: "",
+                packName: "",
+                regularAmount: 0,
             });
         } else {
-            console.log("分は--ではないのでfalse");
             setReservationData({
                 startTimeOnly: reservationStartTimeString,
             });
@@ -145,7 +161,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
         setReservationEndHour(value);
         setReservationEndMinutes("--");
 
-        setReservationData({ endTimeOnly: "" });
+        setReservationData({ baseTotalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
         setEstimateData(estimateDefaultData);
     };
 
@@ -154,7 +170,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
         setReservationEndMinutes(value);
 
         if (value === "--") {
-            setReservationData({ endTimeOnly: "" });
+            setReservationData({ baseTotalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
         } else {
             setReservationData({ endTimeOnly: `${reservationEndHour}:${value}` });
         }
@@ -182,6 +198,7 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
     useEffect(() => {
         if (reservationEndMinutes === "--") {
             setReservationResultShow(false);
+            setEstimateIsLoading(true);
         } else {
             setReservationResultShow(true);
         }
@@ -330,6 +347,8 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
                 }
             } catch (error) {
                 console.error("見積もり情報の取得に失敗しました:", error);
+            } finally {
+                setEstimateIsLoading(false);
             }
         };
 
@@ -554,25 +573,31 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
                     <div className="pt-[24px]">
                         <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
                         <div className={`flex mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
-                            <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
-                            <div className="flex justify-between gap-x-[20px] w-full reservation-result">
-                                <div>
-                                    ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
-                                </div>
-                                <div className="flex gap-4 items-center">
-                                    {reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots) ? (
-                                        <>
-                                            <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
-                                            <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
-                                        </>
-                                    ) : (
-                                        <>
-                                            <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約可能</span>
-                                            <Image src={reservationIconPaths[2]} width={18} height={18} alt="available" />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
+                            {!estimateIsLoading ? (
+                                <>
+                                    <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
+                                    <div className="flex justify-between gap-x-[20px] w-full reservation-result">
+                                        <div>
+                                            ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
+                                        </div>
+                                        <div className="flex gap-4 items-center">
+                                            {reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots) ? (
+                                                <>
+                                                    <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
+                                                    <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約可能</span>
+                                                    <Image src={reservationIconPaths[2]} width={18} height={18} alt="available" />
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <p>見積もり取得中...</p>
+                            )}
                         </div>
                     </div>
                 </div>

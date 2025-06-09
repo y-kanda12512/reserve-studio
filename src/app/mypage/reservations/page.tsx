@@ -66,6 +66,9 @@ export default function MypageReservationsPage() {
         const lookbackPeriod = new Date(now);
 
         switch (currentPeriod) {
+            case "1m":
+                lookbackPeriod.setMonth(lookbackPeriod.getMonth() - 1);
+                break;
             case "3m":
                 lookbackPeriod.setMonth(lookbackPeriod.getMonth() - 3);
                 break;
@@ -114,6 +117,7 @@ export default function MypageReservationsPage() {
                     <div className="relative w-fit h-fit text-darkGray2 text-sm font-light before:content-[''] before:absolute before:top-1/2 before:right-[2px] before:-translate-y-1/2 before:z-10 before:w-0 before:h-0 before:border-solid before:border-t-[7px] before:border-r-[5.5px] before:border-b-0 before:border-l-[5.5px] before:border-t-black before:border-r-transparent before:border-b-transparent before:border-l-transparent">
                         <select name="" id="" onChange={handleChangePeriod} className="pt-1 pr-[19px] pb-1 pl-1 border-none appearance-none bg-transparent">
                             <option value="all">全ての期間</option>
+                            <option value="1m">1ヶ月間</option>
                             <option value="3m">3ヶ月間</option>
                             <option value="6m">6ヶ月間</option>
                             <option value="1y">1年間</option>

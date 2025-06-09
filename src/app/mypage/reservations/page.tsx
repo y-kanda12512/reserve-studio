@@ -22,7 +22,7 @@ export default function MypageReservationsPage() {
 
     useEffect(() => {
         const initialQueryParams = {
-            fields: ["id", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName", "createdAt"],
+            fields: ["id", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"],
         };
         const qs = buildQueryString(initialQueryParams);
 

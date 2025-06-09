@@ -32,5 +32,4 @@ export type UserReservation = {
     roomImageUrl: string;
     prefectureName: string;
     areaName: string;
-    createdAt: string;
 };

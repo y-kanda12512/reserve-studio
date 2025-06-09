@@ -1,15 +1,38 @@
+"use client";
+
 import { Button } from "@/components/elements/button/Button";
 import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
-
-type Props = {
-    storeName: string;
-    roomName: string;
-    reservationDate: string;
-    reservationTime: string;
-    participantCount: number;
-};
+import { UserReservation } from "@/features/entries/reservation/types";
+import { buildQueryString } from "@/utils/buildQueryString";
+import { useEffect, useState } from "react";
 
 export default function ReservationDetailPage() {
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [reservation, setReservation] = useState<UserReservation>();
+
+    useEffect(() => {
+        const initialQueryParams = {
+            fields: ["id", "storeName", "roomName", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "baseRoomAmount", "taxAmount", "totalAmount"],
+        };
+        const qs = buildQueryString(initialQueryParams);
+
+        if (currentUserInfo?.id && typeof currentUserInfo?.id === "string") {
+            const fetchReservations = async () => {
+                try {
+                    const data: userReservation[] = await getUserReservations(currentUserInfo.id, qs, idToken);
+
+                    setReservations(data);
+                } catch (error) {
+                    console.log(error instanceof Error ? error.message : "Unknown error");
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            fetchReservations();
+        }
+    }, []);
+
     return (
         <>
             <div className="flex flex-col gap-y-6 mt-6">

@@ -8,6 +8,7 @@ import { ReservationCard } from "@/features/mypage/components/ReservationCard";
 import { PeriodOption } from "@/features/mypage/types/periodOption";
 import { TabKey } from "@/features/mypage/types/tabKey";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { getIdToken } from "@/utils/getIdToken";
 import { useEffect, useMemo, useState } from "react";
 
 export default function MypageReservationsPage() {
@@ -28,7 +29,9 @@ export default function MypageReservationsPage() {
         if (currentUserInfo?.id && typeof currentUserInfo?.id === "string") {
             const fetchReservations = async () => {
                 try {
-                    const data: UserReservation[] = await getUserReservations(currentUserInfo.id, qs);
+                    const idToken = await getIdToken();
+                    if (!idToken) return;
+                    const data: UserReservation[] = await getUserReservations(currentUserInfo.id, qs, idToken);
 
                     setReservations(data);
                 } catch (error) {
@@ -76,8 +79,6 @@ export default function MypageReservationsPage() {
 
         return reservations.filter((reservation) => {
             const created = new Date(reservation.startTime);
-            console.log("lookbackPeriod:", lookbackPeriod);
-            console.log("created:", created);
             return created >= lookbackPeriod;
         });
     }, [currentPeriod, reservations]);
@@ -102,7 +103,8 @@ export default function MypageReservationsPage() {
         <>
             <h1 className="text-lg font-semibold text-center lg:text-2xl">
                 <span>
-                    {currentUserInfo?.firstName} {currentUserInfo?.firstName}
+                    {currentUserInfo?.lastName}
+                    {currentUserInfo?.firstName}
                 </span>
                 <span>さんの予約情報</span>
             </h1>

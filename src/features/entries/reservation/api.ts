@@ -62,9 +62,15 @@ export const patchReservation = async (reservationId: string, idToken: string, u
     }
 };
 
-export const getUserReservations = async (userId: string, qs: string) => {
+export const getUserReservations = async (userId: string, qs: string, idToken: string) => {
     try {
-        const res = await fetch(`/api/users/${userId}/reservations${qs ? `?${qs}` : ""}`);
+        const res = await fetch(`/api/users/${userId}/reservations${qs ? `?${qs}` : ""}`, {
+            method: "GET",
+            headers: {
+                authorization: `${idToken}`,
+                "Content-Type": "application/json",
+            },
+        });
 
         if (!res.ok) {
             throw new Error(`Failed to fetch reserved reservations: ${res.status}`);

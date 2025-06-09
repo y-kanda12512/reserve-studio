@@ -3,7 +3,7 @@
 import { Pagination } from "@/components/elements/pagination/Pagination";
 import { useCurrentUserInfo } from "@/contexts/CurrentUserInfoContext";
 import { getUserReservations } from "@/features/entries/reservation/api";
-import { userReservation } from "@/features/entries/reservation/types";
+import { UserReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/components/ReservationCard";
 import { PeriodOption } from "@/features/mypage/types/periodOption";
 import { TabKey } from "@/features/mypage/types/tabKey";
@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 
 export default function MypageReservationsPage() {
     const { currentUserInfo } = useCurrentUserInfo();
-    const [reservations, setReservations] = useState<userReservation[] | null>(null);
+    const [reservations, setReservations] = useState<UserReservation[] | null>(null);
     const [currentTab, setCurrentTab] = useState<TabKey>("confirmed");
     const [currentPeriod, setCurrentPeriod] = useState<PeriodOption>("all");
     const [currentPage, setCurrentPage] = useState(1);
@@ -28,7 +28,7 @@ export default function MypageReservationsPage() {
         if (currentUserInfo?.id && typeof currentUserInfo?.id === "string") {
             const fetchReservations = async () => {
                 try {
-                    const data: userReservation[] = await getUserReservations(currentUserInfo.id, qs);
+                    const data: UserReservation[] = await getUserReservations(currentUserInfo.id, qs);
 
                     setReservations(data);
                 } catch (error) {

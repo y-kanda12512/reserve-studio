@@ -4,17 +4,18 @@ import { useReservation } from "@/features/reservation/common/contexts/Reservati
 import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
 type Props = {
+    isReservable: boolean;
     handleSubmit: () => void;
 };
 
-export const AvailabilityReservationSubmitArea = ({ handleSubmit }: Props) => {
+export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }: Props) => {
     const { reservationData } = useReservation();
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useSubmitAreaObserver();
 
     useEffect(() => {
-        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.participantCount !== 0 && reservationData.baseTotalAmount !== 0) {
+        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.participantCount !== 0 && reservationData.baseTotalAmount !== 0 && isReservable) {
             setIsDisabled(false);
         } else {
             setIsDisabled(true);

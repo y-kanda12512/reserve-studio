@@ -91,10 +91,19 @@ export const parseTimeToMinutes = (timeStr: string): number => {
 
 // 選択された時間範囲が予約可能かどうかを判定する
 export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: TimeSlot[]): boolean => {
-    const reservationStartTime = `${reservationStartHour}:${reservationStartMinutes}`;
-    const reservationEndTime = `${reservationEndHour}:${reservationEndMinutes}`;
+    const toMinutes = (h: string, m: string) => Number(h) * 60 + Number(m);
+    const start = toMinutes(reservationStartHour, reservationStartMinutes);
+    const end = toMinutes(reservationEndHour, reservationEndMinutes);
 
-    return timeSlots.filter((slot) => slot.status === "unavailable").some((slot) => reservationStartTime <= slot.time && reservationEndTime > slot.time);
+    const overlaps = timeSlots
+        .filter((slot) => slot.status === "unavailable")
+        .some((slot) => {
+            const [hh, mm] = slot.time.split(":");
+            const t = toMinutes(hh, mm);
+            return start <= t && t < end;
+        });
+
+    return !overlaps;
 };
 
 // 10.0や36.0形式の営業時間をDate型に変換する

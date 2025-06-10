@@ -18,6 +18,9 @@ export default function ReservationsAvailabilityPage() {
     const { defaultData, setReservationData } = useReservation();
     const router = useRouter();
 
+    // 予約の可否判定
+    const [isReservable, setIsReservable] = useState<boolean>(false);
+
     localStorage.removeItem("currentReservationUrl");
 
     const handleSubmit = () => {
@@ -35,8 +38,8 @@ export default function ReservationsAvailabilityPage() {
     return (
         <>
             <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservationCalendar>
-            <ReservationDetails selectedDate={selectedDate}></ReservationDetails>
-            <AvailabilityReservationSubmitArea handleSubmit={handleSubmit} />
+            <ReservationDetails selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable}></ReservationDetails>
+            <AvailabilityReservationSubmitArea isReservable={isReservable} handleSubmit={handleSubmit} />
         </>
     );
 }

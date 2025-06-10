@@ -3,11 +3,10 @@ import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSu
 import React from "react";
 
 type Props = {
-    isButtonActive: boolean;
-    handleClick: () => Promise<void>;
+    handleClick: () => void;
 };
 
-export const PaymentReservationSubmitArea = ({ isButtonActive, handleClick }: Props) => {
+export const PaymentReservationSubmitArea = ({ handleClick }: Props) => {
     useSubmitAreaObserver();
 
     return (
@@ -19,14 +18,7 @@ export const PaymentReservationSubmitArea = ({ isButtonActive, handleClick }: Pr
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button
-                        onClick={() => {
-                            if (isButtonActive) return;
-                            handleClick();
-                        }}
-                        onContextMenu={(e) => e.preventDefault()}
-                        isDisabled={isButtonActive}
-                    >
+                    <Button onClick={handleClick} onContextMenu={(e) => e.preventDefault()}>
                         最終確認画面へ
                     </Button>
                 </div>

@@ -1,16 +1,14 @@
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/elements/button/Button";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { useRoom } from "../../contexts/RoomContext";
 import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
-export const AvailabilityReservationSubmitArea = () => {
+type Props = {
+    handleSubmit: () => void;
+};
+
+export const AvailabilityReservationSubmitArea = ({ handleSubmit }: Props) => {
     const { reservationData } = useReservation();
-    const { currentStore } = useStore();
-    const { currentRoom } = useRoom();
-    const router = useRouter();
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useSubmitAreaObserver();
@@ -22,10 +20,6 @@ export const AvailabilityReservationSubmitArea = () => {
             setIsDisabled(true);
         }
     }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.participantCount, reservationData.baseTotalAmount]);
-
-    const handleSubmit = () => {
-        router.push(`/reservation/${currentStore?.id}/${currentRoom?.id}/options`);
-    };
 
     return (
         <div className="res-info-form__submit-area fixed bottom-0 left-0 w-full bg-white opacity-0 transition-all duration-300 ease-linear z-[100] js-show:opacity-100 js-show">

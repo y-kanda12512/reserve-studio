@@ -4,7 +4,6 @@ import { formatSelectedDate } from "@/features/reservation/common/utils/timeZone
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
-import { ResultReservationSubmitArea } from "@/features/reservation/roomSelection/result/components/ResultReservationSubmitArea";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,17 +16,20 @@ import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomConte
 import { buildQueryString } from "@/utils/buildQueryString";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { Prefecture } from "@/features/entries/prefecture/types";
-import { getUser, patchUser } from "@/features/entries/user/api";
+import { getUser } from "@/features/entries/user/api";
 import { getPrefectures } from "@/features/entries/prefecture/api";
-import { attachCardToCustomer, createCustomer, findCustomerById } from "@/utils/stripeUtils";
 import { ReservationUserInfo } from "@/features/entries/user/types";
-import Stripe from "stripe";
 import { getIdToken } from "@/utils/getIdToken";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
-import { ReservationPostData } from "@/features/entries/reservation/types";
+import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
 import { postReservation } from "@/features/entries/reservation/api";
-import { PaymentMethod } from "@/constants/paymentMethod";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { Elements } from "@stripe/react-stripe-js";
+import { stripePromise } from "@/libs/stripeClient";
+import CheckoutForm from "@/features/stripe/components/CheckOutForm";
+import { PaymentMethod } from "@/constants/paymentMethod";
+import { BlockingModalDialog } from "@/components/elements/modal/BlockingModalDialog";
+import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -41,109 +43,9 @@ export default function ReservationResultPage() {
     const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const { user, isLoading } = useAuthUser();
+    const [clientSecret, setClientSecret] = useState<string | null>(null);
 
     useAuthStatus();
-
-    const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPrivacyCheck(e.target.checked);
-    };
-
-    const handleSubmit = async () => {
-        if (!user || !currentUser || !currentStore || !currentRoom) {
-            alert("ログインまたは店舗情報がありません");
-            return;
-        }
-
-        const idToken = await getIdToken();
-        const stripeCustomerId = currentUser.stripeCustomerId;
-        let stripeCustomer: Stripe.Customer | null = null;
-
-        try {
-            if (stripeCustomerId && typeof stripeCustomerId === "string" && stripeCustomerId.trim() !== "") {
-                stripeCustomer = await findCustomerById(stripeCustomerId);
-            }
-        } catch (error: unknown) {
-            console.error("❌ findCustomerById で例外が発生しました:", error);
-        }
-
-        switch (reservationData.paymentMethod) {
-            case PaymentMethod.NewCreditCard:
-                try {
-                    let result: Stripe.Customer | Stripe.PaymentMethod;
-                    if (stripeCustomer) {
-                        result = await attachCardToCustomer({
-                            customerId: stripeCustomer.id,
-                            paymentMethodId: reservationData.paymentMethodId,
-                            metadata: {
-                                phone: currentUser.phoneNumber,
-                                address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress}`,
-                            },
-                        });
-                    } else {
-                        const newCustomer = await createCustomer({
-                            email: currentUser.email,
-                            name: `${currentUser.firstName} ${currentUser.lastName}`,
-                            metadata: {
-                                phone: currentUser.phoneNumber,
-                                address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
-                            },
-                        });
-
-                        // 新規作成したCustomerIdをユーザーテーブルのStripeCustomerIdに更新する
-                        if (idToken) {
-                            await patchUser(currentUser.id, idToken, { stripeCustomerId: newCustomer.id });
-                        }
-
-                        if (!reservationData.paymentMethodId) {
-                            alert("カード情報が取得できていません");
-                            return;
-                        }
-                        result = await attachCardToCustomer({
-                            customerId: newCustomer.id,
-                            paymentMethodId: reservationData.paymentMethodId,
-                            metadata: {
-                                phone: currentUser.phoneNumber,
-                                address: `${userPrefecture}${currentUser.city}${currentUser.streetAddress} ${currentUser.building}`,
-                            },
-                        });
-                    }
-
-                    console.log("Stripe 処理結果:", result);
-                } catch (error: unknown) {
-                    console.error("予約処理中にエラー:", error);
-                    alert("エラーが発生しました。時間を置いて再度お試しください。");
-
-                    return;
-                }
-
-                break;
-            case PaymentMethod.RegisteredCreditDebitCard:
-                // 既存顧客の基本で設定しているクレジットカードでAPIを叩く
-                break;
-        }
-
-        try {
-            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
-
-            if (idToken) {
-                console.log("reservationPostDataの中身:", reservationPostData);
-
-                await postReservation(reservationPostData, currentRoom.id, idToken);
-                alert("予約が完了しました");
-            }
-
-            router.push(`/reservation/${currentStore.id}/roomSelection/thanks`);
-        } catch (error: unknown) {
-            alert("予約失敗");
-            if (error instanceof Error) {
-                console.error("user error:", error.message);
-                console.error(error.stack);
-            } else {
-                console.error("user unknown error:", error);
-            }
-            return;
-        }
-    };
 
     useEffect(() => {
         if (reservationData.selectedDate) {
@@ -222,6 +124,46 @@ export default function ReservationResultPage() {
 
         updateReservationSession(currentTime, "result", 4);
     }, []);
+
+    const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setPrivacyCheck(e.target.checked);
+    };
+
+    const handleSubmit = async () => {
+        if (!user || !currentUser || !currentStore || !currentRoom) {
+            alert("ログインまたは店舗情報がありません");
+            return;
+        }
+        const idToken = await getIdToken();
+
+        // 予約情報送信処理
+        try {
+            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
+
+            if (!idToken) return;
+            console.log("reservationPostDataの中身:", reservationPostData);
+
+            const postReservationRes: PostReservationRes = await postReservation(reservationPostData, currentRoom.id, idToken);
+            console.log("予約POSTレスポンス", postReservationRes);
+            console.log("clientSecret", postReservationRes.clientSecret);
+
+            // Webカードを選択していた場合はクライアントシークレットを保存してモーダルを出す
+            if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
+                setClientSecret(postReservationRes.clientSecret);
+            } else {
+                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+            }
+        } catch (error: unknown) {
+            alert("エラーが発生しました、しばらく経ってからお試しください。");
+            if (error instanceof Error) {
+                console.error("user error:", error.message);
+                console.error(error.stack);
+            } else {
+                console.error("user unknown error:", error);
+            }
+            return;
+        }
+    };
 
     if (isLoading) {
         return <p>認証中...</p>;
@@ -320,7 +262,7 @@ export default function ReservationResultPage() {
                     <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
                     <div className="flex flex-col border border-lightGray4">
                         <DetailInfoRecord label="支払い方法" isBold={false}>
-                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : reservationData.paymentMethod === "NEW_CREDIT_CARD" ? "新しいクレジットカード" : reservationData.paymentMethod === "REGISTERED_CREDIT_DEBIT_CARD" ? "登録済みのクレジットカード / デビットカード" : <></>}
+                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : "Web決済"}
                         </DetailInfoRecord>
                     </div>
                 </div>
@@ -363,6 +305,19 @@ export default function ReservationResultPage() {
                     </span>
                 </label>
             </div>
+
+            {clientSecret && (
+                <Elements stripe={stripePromise} options={{ clientSecret }}>
+                    <BlockingModalDialog>
+                        <CheckoutForm
+                            onComplete={() => {
+                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+                            }}
+                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
+                        />
+                    </BlockingModalDialog>
+                </Elements>
+            )}
 
             <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
         </>

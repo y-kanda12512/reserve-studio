@@ -29,13 +29,16 @@ export const postReservation = async (reservationPostData: ReservationPostData, 
 
         console.log("reservationsPostレスポンス結果", res);
 
+        console.log("レスポンスのBODY", res.body);
+
         if (!res.ok) {
             const errorBody = await res.json().catch(() => ({}));
             console.error("予約情報送信エラー:", res.status, errorBody);
             throw new Error(`予約情報送信に失敗しました (status: ${res.status})`);
         }
 
-        return await res.json();
+        const data = await res.json();
+        return data;
     } catch (error) {
         console.error("予約情報送信に失敗しました:", error);
         throw error;

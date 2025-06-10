@@ -36,7 +36,8 @@ export async function POST(req: Request, context: { params: Promise<{ roomId: st
             return NextResponse.json({ error: "予約登録に失敗しました", detail: text }, { status: res.status });
         }
 
-        return NextResponse.json({ success: true }, { status: 201 });
+        const data = await res.json();
+        return NextResponse.json(data, { status: 201 });
     } catch (err) {
         console.error("Network or unexpected error:", err);
         return NextResponse.json({ error: "サーバー側で予期せぬエラーが発生しました" }, { status: 500 });

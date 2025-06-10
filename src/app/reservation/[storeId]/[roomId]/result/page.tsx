@@ -4,7 +4,6 @@ import { formatSelectedDate } from "@/features/reservation/common/utils/timeZone
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
 import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
-import { ResultReservationSubmitArea } from "@/features/reservation/selectedRoom/result/components/ResultReservationSubmitArea";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
@@ -225,7 +224,7 @@ export default function ReservationResultPage() {
                 </label>
             </div>
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
         </>
     );
 }

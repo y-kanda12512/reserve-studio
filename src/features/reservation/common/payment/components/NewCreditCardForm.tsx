@@ -1,5 +1,5 @@
 import React, { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
-import { CardNumberElement, CardExpiryElement, CardCvcElement } from "@stripe/react-stripe-js";
+import { CardNumberElement, CardExpiryElement, CardCvcElement, PaymentElement } from "@stripe/react-stripe-js";
 import type { StripeCardNumberElementChangeEvent, StripeCardExpiryElementChangeEvent, StripeCardCvcElementChangeEvent } from "@stripe/stripe-js";
 import { PaymentMethod } from "@/constants/paymentMethod";
 
@@ -68,7 +68,6 @@ export const NewCreditCardForm = ({ setCardComplete, paymentMethod, cardholderNa
 
     return (
         <div className="flex flex-col gap-4">
-            {/* カード番号 */}
             <label className="block">
                 <span className="text-sm font-semibold">カード番号</span>
                 <div className={wrapperClass}>
@@ -76,7 +75,6 @@ export const NewCreditCardForm = ({ setCardComplete, paymentMethod, cardholderNa
                 </div>
             </label>
 
-            {/* 有効期限 */}
             <label className="block">
                 <span className="text-sm font-semibold">有効期限</span>
                 <div className={wrapperClass}>
@@ -84,7 +82,6 @@ export const NewCreditCardForm = ({ setCardComplete, paymentMethod, cardholderNa
                 </div>
             </label>
 
-            {/* 名義人 */}
             <label className="block">
                 <span className="text-sm font-semibold">名義人（半角英字とスペースのみ）</span>
                 <div className={wrapperClass}>
@@ -102,13 +99,14 @@ export const NewCreditCardForm = ({ setCardComplete, paymentMethod, cardholderNa
                 </div>
             </label>
 
-            {/* CVC */}
             <label className="block">
                 <span className="text-sm font-semibold">CVC</span>
                 <div className={wrapperClass}>
                     <CardCvcElement options={{ placeholder: "CVC", ...elementOptions }} onChange={handleChange("cvcComplete")} />
                 </div>
             </label>
+
+            <PaymentElement />
 
             {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
             {holderError && <p className="text-red-600 text-sm mt-1">{holderError}</p>}

@@ -15,3 +15,10 @@ export type ReservationPostData = {
     regularAmount: number;
     storeId: string;
 };
+
+export type PostReservationRes = {
+    id: string;
+    message: string;
+    paymentIntentId: string;
+    clientSecret: string;
+};

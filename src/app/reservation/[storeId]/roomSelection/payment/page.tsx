@@ -1,13 +1,11 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { useStripe, useElements, CardNumberElement } from "@stripe/react-stripe-js";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { PaymentReservationSubmitArea } from "@/features/reservation/roomSelection/payment/components/PaymentReservationSubmitArea";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
@@ -16,54 +14,26 @@ import { ResultList } from "@/features/reservation/common/components/ResultList"
 import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
 import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { PaymentReservationSubmitArea } from "@/features/reservation/common/payment/components/PaymentReservationSubmitArea";
 
 export default function ReservationPaymentPage() {
     const { currentStore } = useStore();
     const { reservationData, setReservationData } = useReservation();
     const pathname = usePathname();
     const router = useRouter();
-    const stripe = useStripe();
-    const elements = useElements();
-    const [cardComplete, setCardComplete] = useState(false);
-    const [cardholderName, setCardholderName] = useState("");
-    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.LocalPayment);
-    const [isButtonActive, setIsButtonActive] = useState<boolean>(false);
-    const [cardholderValid, setCardholderValid] = useState(false);
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.WebPayment);
 
     useAuthStatus();
 
     const handleClick = async () => {
-        if (paymentMethod === PaymentMethod.NewCreditCard) {
-            if (!stripe || !elements) return;
-            const result = await stripe.createPaymentMethod({
-                type: "card",
-                card: elements.getElement(CardNumberElement)!,
-                billing_details: {
-                    name: cardholderName,
-                },
-            });
-            if (result.error) {
-                alert(result.error.message);
-                return;
-            }
-            setReservationData({
-                paymentMethodId: result.paymentMethod.id,
-                paymentMethod: PaymentMethod.NewCreditCard,
-            });
-        } else {
-            setReservationData({
-                paymentMethodId: "",
-                paymentMethod: paymentMethod,
-            });
-        }
+        setReservationData({
+            paymentMethodId: "",
+            paymentMethod: paymentMethod,
+        });
 
         router.push(`/reservation/${currentStore?.id}/roomSelection/result`);
         return;
     };
-
-    useEffect(() => {
-        setIsButtonActive(paymentMethod !== PaymentMethod.NewCreditCard ? true : cardComplete && cardholderValid);
-    }, [paymentMethod, cardComplete, cardholderValid]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -92,13 +62,13 @@ export default function ReservationPaymentPage() {
 
     return (
         <>
-            <PaymentSelect paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} setCardComplete={setCardComplete} cardholderName={cardholderName} setCardholderName={setCardholderName} setCardholderValid={setCardholderValid} />
+            <PaymentSelect paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} />
 
             <PaymentDetail />
 
             <ResultList />
 
-            <PaymentReservationSubmitArea isButtonActive={!isButtonActive} handleClick={handleClick} />
+            <PaymentReservationSubmitArea handleClick={handleClick} />
         </>
     );
 }

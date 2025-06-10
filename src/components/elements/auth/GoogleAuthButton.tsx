@@ -2,6 +2,9 @@ import Image from "next/image";
 import { Auth, getAdditionalUserInfo, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
+import Cookies from "js-cookie";
+import { cookieOptions } from "@/utils/cookieOptions";
+import { getUser } from "@/features/entries/user/api";
 
 type GoogleButtonProps = {
     auth: Auth;
@@ -20,17 +23,38 @@ export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
         try {
             const userCredential = await signInWithPopup(auth, provider);
             const isNewUser = getAdditionalUserInfo(userCredential)?.isNewUser;
+            const user = userCredential.user;
+
+            const refreshToken = userCredential.user.refreshToken!;
+            Cookies.set("refreshToken", refreshToken, cookieOptions);
 
             if (isNewUser) {
                 router.push("/signup/information");
             } else {
-                router.push("/");
+                try {
+                    const data = await getUser(user.uid);
+
+                    if (data === null) {
+                        router.push("/signup/information");
+                        return;
+                    }
+
+                    router.push("/");
+                } catch (error: unknown) {
+                    if (error instanceof Error) {
+                        console.error("user error:", error.message);
+                        console.error(error.stack);
+                    } else {
+                        console.error("user unknown error:", error);
+                    }
+                }
+
                 alert("ログインしました。");
             }
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
                 auth.currentUser?.delete();
-                alert("Appleログインに失敗しました、\nしばらく経ってからお試しください。");
+                alert("Googleログインに失敗しました、\nしばらく経ってからお試しください。");
 
                 if (pathname.startsWith("/login")) {
                     router.push("/login");

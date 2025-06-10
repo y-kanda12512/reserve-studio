@@ -2,6 +2,9 @@ import Image from "next/image";
 import { Auth, getAdditionalUserInfo, OAuthProvider, signInWithPopup } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
+import Cookies from "js-cookie";
+import { cookieOptions } from "@/utils/cookieOptions";
+import { getUser } from "@/features/entries/user/api";
 
 type AppleAuthButtonProps = {
     auth: Auth;
@@ -20,11 +23,32 @@ export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
         try {
             const userCredential = await signInWithPopup(auth, provider);
             const isNewUser = getAdditionalUserInfo(userCredential)?.isNewUser;
+            const user = userCredential.user;
+
+            const refreshToken = userCredential.user.refreshToken!;
+            Cookies.set("refreshToken", refreshToken, cookieOptions);
 
             if (isNewUser) {
                 router.push("/signup/information");
             } else {
-                router.push("/");
+                try {
+                    const data = await getUser(user.uid);
+
+                    if (data === null) {
+                        router.push("/signup/information");
+                        return;
+                    }
+
+                    router.push("/");
+                } catch (error: unknown) {
+                    if (error instanceof Error) {
+                        console.error("user error:", error.message);
+                        console.error(error.stack);
+                    } else {
+                        console.error("user unknown error:", error);
+                    }
+                }
+
                 alert("ログインしました。");
             }
         } catch (error: unknown) {

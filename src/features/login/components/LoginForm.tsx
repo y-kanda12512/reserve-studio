@@ -9,9 +9,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
+import { app } from "@/libs/firebaseConfig";
 import Link from "next/link";
 import { FirebaseError } from "firebase/app";
+import Cookies from "js-cookie";
+import { cookieOptions } from "@/utils/cookieOptions";
+import { getUser } from "@/features/entries/user/api";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -65,7 +68,29 @@ export const LoginForm = () => {
                 return;
             }
 
-            router.push("/");
+            // ログイン後、Cookieのリフレッシュトークンを登録する
+            const user = userCredential.user;
+            const refreshToken = user.refreshToken;
+            Cookies.set("refreshToken", refreshToken, cookieOptions);
+
+            try {
+                const data = await getUser(user.uid);
+
+                if (data === null) {
+                    router.push("/signup/information");
+                    return;
+                }
+
+                router.push("/");
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    console.error("user error:", error.message);
+                    console.error(error.stack);
+                } else {
+                    console.error("user unknown error:", error);
+                }
+            }
+
             alert("ログインに成功しました。");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {

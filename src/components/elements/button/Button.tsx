@@ -14,7 +14,7 @@ export const Button = ({ type = "button", intent = "default", isDisabled = false
     const paddingClass = isAuthPage ? "p-[14px]" : "p-[17px]";
 
     return (
-        <button type={type} className={clsx(baseClass, paddingClass, intentClass, isDisabled && "inactive")} onClick={onClick} disabled={isDisabled || isLoading} {...props}>
+        <button type={type} className={clsx(baseClass, paddingClass, intentClass, isDisabled && "inactive", className)} onClick={onClick} disabled={isDisabled || isLoading} {...props}>
             {children}
         </button>
     );

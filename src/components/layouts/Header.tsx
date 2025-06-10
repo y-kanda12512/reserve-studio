@@ -38,7 +38,7 @@ export const Header = () => {
 
     return (
         <>
-            <Script src="/js/drawerAnimation.js" strategy="afterInteractive"></Script>
+            <Script src="/js/drawerAnimation.js" strategy="afterInteractive" />
             <header className="w-full fixed left-0 top-0 bg-[rgba(0,0,0,0.85)] z-[100]">
                 <div className="flex justify-between items-center py-[9px] px-[24px] lg:px-[14px]">
                     <Link href="/" className="text-white transition-opacity duration-300 ease hover:opacity-70">

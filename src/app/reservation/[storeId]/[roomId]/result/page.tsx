@@ -16,9 +16,9 @@ import { checkReservationStepOrder } from "@/features/reservation/common/utils/r
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
 import { getAuth } from "firebase/auth";
-import { app } from "@/libs/FirebaseConfig";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { User } from "@/features/reservation/common/result/types/user";
+import { app } from "@/libs/firebaseConfig";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();

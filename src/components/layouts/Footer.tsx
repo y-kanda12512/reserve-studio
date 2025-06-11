@@ -6,6 +6,14 @@ import { usePathname } from "next/navigation";
 
 export const Footer = () => {
     const pathname = usePathname();
+    const guideLinks = [
+        { text: "BlastOutについて", href: "/" },
+        { text: "BlastOutからのお知らせ", href: "/" },
+        { text: "お問い合わせ", href: "/" },
+        { text: "使い方ガイド", href: "/" },
+        { text: "利用規約", href: "/terms" },
+        { text: "プライバシーポリシー", href: "/" },
+    ];
 
     if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {
         return null;
@@ -19,9 +27,9 @@ export const Footer = () => {
                         <div>
                             <p className="font-semibold">ご利用ガイド</p>
                             <ul className="flex flex-col gap-1.5 mt-[14px] lg:flex-row lg:gap-3">
-                                {["BlastOutについて", "BlastOutからのお知らせ", "お問い合わせ", "使い方ガイド", "利用規約", "プライバシーポリシー"].map((text) => (
+                                {guideLinks.map(({ text, href }) => (
                                     <li key={text} className="pr-3 lg:border-r lg:border-white last:pr-0 last:border-0">
-                                        <Link href="" className="text-[14px] font-light transition-opacity duration-300 hover:opacity-70">
+                                        <Link href={href} className="text-[14px] font-light transition-opacity duration-300 hover:opacity-70">
                                             {text}
                                         </Link>
                                     </li>

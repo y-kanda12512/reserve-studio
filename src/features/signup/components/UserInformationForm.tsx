@@ -18,6 +18,11 @@ import { Address } from "../types/address";
 import { DuplicateUserError } from "@/errors";
 import { postUser } from "@/features/entries/user/api";
 import { getPrefectures } from "@/features/entries/prefecture/api";
+import { SignupProfileRecord } from "./SignupProfileRecord";
+import { InputField } from "@/components/elements/form/InputField";
+import { SelectField } from "@/components/elements/form/SelectField";
+import { RadioField } from "@/components/elements/form/RadioField";
+import { Button } from "@/components/elements/button/Button";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
@@ -122,7 +127,7 @@ export const UserInformationForm = () => {
             errorMap: () => ({ message: "性別を選択してください" }),
         }),
         postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
-        prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "有効な都道府県コードを入力してください"),
+        prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
         city: z.string().nonempty("市区町村を入力してください"),
         streetAddress: z.string().nonempty("番地を入力してください"),
         building: z.string().optional(),
@@ -162,7 +167,7 @@ export const UserInformationForm = () => {
             errorMap: () => ({ message: "性別を選択してください" }),
         }),
         postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
-        prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "有効な都道府県コードを入力してください"),
+        prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
         city: z.string().nonempty("市区町村を入力してください"),
         streetAddress: z.string().nonempty("番地を入力してください"),
         building: z.string().optional(),
@@ -350,187 +355,134 @@ export const UserInformationForm = () => {
             <p className="mt-[14px] text-center text-[14px] lg:mt-[8px]">必要事項を入力してください</p>
             <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>
             <form onSubmit={handleSubmit} className="mt-[38px]">
-                <div className="flex flex-col gap-y-[14px] lg:gap-y-0">
+                <div className="flex flex-col gap-y-[14px] lg:gap-y-0 lg:border lg:border-lightGray4">
                     {/* お名前 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-t lg:border-t-lightGray4 lg:border-b lg:border-b-white">お名前</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-t lg:border-t-lightGray4 lg:border-r lg:border-b lg:border-lightGray4">
-                            <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
-                                <div className="w-[calc((170/354)*100%)] lg:w-auto">
-                                    <div className="hidden lg:block w-[40px]">姓</div> <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} className="w-full p-[7px_13px_6px] border border-darkGray5 rounded" placeholder="田中" />
-                                    {errors.lastName && <p className="text-red-600 text-xs mt-1">{errors.lastName}</p>}
-                                </div>
-                                <div className="w-[calc((170/354)*100%)] lg:w-auto">
-                                    <div className="hidden lg:block w-[40px]">名</div>
-                                    <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} className="w-full p-[7px_13px_6px] border border-darkGray5 rounded" placeholder="太郎" />
-                                    {errors.firstName && <p className="text-red-600 text-xs mt-1">{errors.firstName}</p>}
-                                </div>
+                    <SignupProfileRecord label="お名前">
+                        <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
+                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                                <div className="hidden lg:block w-[40px]">姓</div>
+                                <InputField type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="田中" error={errors.lastName} />
+                            </div>
+                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                                <div className="hidden lg:block w-[40px]">名</div>
+                                <InputField type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="太郎" error={errors.firstName} />
                             </div>
                         </div>
-                    </div>
+                    </SignupProfileRecord>
+
                     {/* フリガナ */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">フリガナ</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <div className="flex justify-between gap-4 lg:flex-row lg:gap-4 lg:justify-start">
-                                <div className="w-[calc((170/354)*100%)] lg:w-auto">
-                                    <div className="hidden lg:block w-[40px]">セイ</div>
-                                    <input type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} className="w-full p-[7px_13px_6px] border border-darkGray5 rounded" placeholder="タナカ" />
-                                    {errors.lastNameKana && <p className="text-red-600 text-xs mt-1">{errors.lastNameKana}</p>}
-                                </div>
-                                <div className="w-[calc((170/354)*100%)] lg:w-auto">
-                                    <div className="hidden lg:block w-[40px]">メイ</div>
-                                    <input type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} className="w-full p-[7px_13px_6px] border border-darkGray5 rounded" placeholder="タロウ" />
-                                    {errors.firstNameKana && <p className="text-red-600 text-xs mt-1">{errors.firstNameKana}</p>}
-                                </div>
+                    <SignupProfileRecord label="フリガナ">
+                        <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
+                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                                <div className="hidden lg:block w-[40px]">姓</div>
+                                <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" error={errors.lastNameKana} />
+                            </div>
+                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                                <div className="hidden lg:block w-[40px]">名</div>
+                                <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" error={errors.firstNameKana} />
                             </div>
                         </div>
-                    </div>
+                    </SignupProfileRecord>
+
                     {/* 生年月日 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">生年月日</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <div className="flex gap-x-2 lg:gap-x-4">
-                                <div className="flex items-center gap-x-2">
-                                    <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                        <select name="birth-year" value={formData.dateOfBirth.split("-")[0]} onChange={(e) => handleDobChange("year", e.target.value)} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[60px] mini:p-[8px] mini:text-[12px] lg:px-[12.5px] lg:w-[85px] lg:text-[16px]">
-                                            <option value="">--</option>
-                                            {Array.from({ length: 100 }, (_, i) => 2025 - i).map((year) => (
-                                                <option key={year} value={String(year)}>
-                                                    {year}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    年
-                                </div>
-                                <div className="flex items-center gap-x-2">
-                                    <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                        <select name="birth-month" value={formData.dateOfBirth.split("-")[1]} onChange={(e) => handleDobChange("month", e.target.value)} className="w-[56px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[60px] mini:p-[8px] mini:text-[12px] lg:px-[12.5px] lg:w-[67px] lg:text-[16px]">
-                                            <option value="">--</option>
-                                            {[...Array(12)].map((_, i) => {
-                                                const month = String(i + 1).padStart(2, "0");
-                                                return (
-                                                    <option key={month} value={month}>
-                                                        {month}
-                                                    </option>
-                                                );
-                                            })}
-                                        </select>
-                                    </div>
-                                    月
-                                </div>
-                                <div className="flex items-center gap-x-2">
-                                    <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                        <select name="birth-month" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)} className="w-[56px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[60px] mini:p-[8px] mini:text-[12px] lg:px-[12.5px] lg:w-[67px] lg:text-[16px]">
-                                            <option value="">--</option>
-                                            {[...Array(31)].map((_, i) => {
-                                                const day = String(i + 1).padStart(2, "0");
-                                                return (
-                                                    <option key={day} value={day}>
-                                                        {day}
-                                                    </option>
-                                                );
-                                            })}
-                                        </select>
-                                    </div>
-                                    日
-                                </div>
+                    <SignupProfileRecord label="生年月日">
+                        <div className="flex gap-x-2 lg:gap-x-4">
+                            <div className="flex items-center gap-x-2">
+                                <SelectField name="birth-year" value={formData.dateOfBirth.split("-")[0]} onChange={(e) => handleDobChange("year", e.target.value)}>
+                                    <option value="">--</option>
+                                    {Array.from({ length: 100 }, (_, i) => 2025 - i).map((year) => (
+                                        <option key={year} value={String(year)}>
+                                            {year}
+                                        </option>
+                                    ))}
+                                </SelectField>
+                                年
                             </div>
-                            {errors.dateOfBirth && <p className="text-red-600 text-xs mt-1">{errors.dateOfBirth}</p>}
-                        </div>
-                    </div>
-                    {/* 性別 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">性別</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <div className="flex items-center gap-x-4">
-                                <label className="flex items-center gap-x-3">
-                                    <input className="w-[20px] h-[20px] m-0" type="radio" name="gender" value="1" onChange={handleChange} />
-                                    <span>男性</span>
-                                </label>
-                                <label className="flex items-center gap-x-3">
-                                    <input className="w-[20px] h-[20px] m-0" type="radio" name="gender" value="2" onChange={handleChange} />
-                                    <span>女性</span>
-                                </label>
-                                <label className="flex items-center gap-x-3">
-                                    <input className="w-[20px] h-[20px] m-0" type="radio" name="gender" value="3" onChange={handleChange} />
-                                    <span>選択なし</span>
-                                </label>
-                            </div>
-                            {errors.gender && <p className="text-red-600 text-xs mt-1">{errors.gender}</p>}
-                        </div>
-                    </div>
-                    {/* 郵便番号 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">郵便番号</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <input type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded lg:max-w-[200px] " placeholder="1234567" />
-                            {errors.postalCode && <p className="text-red-600 text-xs mt-1">{errors.postalCode}</p>}
-                        </div>
-                    </div>
-                    {/* 都道府県 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">都道府県</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <div className="flex flex-col gap-y-2">
-                                <div className="w-fit relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                    <select name="prefectureCode" value={formData.prefectureCode} onChange={(e) => setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }))} className="w-[100px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:p-[8px] mini:text-[12px] lg:px-[12.5px] lg:w-[120px] lg:text-[16px]">
-                                        <option value="">--</option>
-                                        {prefectures?.map((prefecture) => (
-                                            <option key={prefecture.code} value={String(prefecture.code)}>
-                                                {prefecture.name}
+                            <div className="flex items-center gap-x-2">
+                                <SelectField name="birth-month" value={formData.dateOfBirth.split("-")[1]} onChange={(e) => handleDobChange("month", e.target.value)}>
+                                    <option value="">--</option>
+                                    {[...Array(12)].map((_, i) => {
+                                        const month = String(i + 1).padStart(2, "0");
+                                        return (
+                                            <option key={month} value={month}>
+                                                {month}
                                             </option>
-                                        ))}
-                                    </select>
-                                </div>
+                                        );
+                                    })}
+                                </SelectField>
+                                月
+                            </div>
+                            <div className="flex items-center gap-x-2">
+                                <SelectField name="birth-month" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
+                                    <option value="">--</option>
+                                    {[...Array(31)].map((_, i) => {
+                                        const day = String(i + 1).padStart(2, "0");
+                                        return (
+                                            <option key={day} value={day}>
+                                                {day}
+                                            </option>
+                                        );
+                                    })}
+                                </SelectField>
+                                日
                             </div>
                         </div>
-                    </div>
+                        {errors.dateOfBirth && <p className="text-textAttention text-xs mt-1">{errors.dateOfBirth}</p>}
+                    </SignupProfileRecord>
+
+                    {/* 性別 */}
+                    <SignupProfileRecord label="性別">
+                        <div className="flex items-center gap-x-4 h-full">
+                            <RadioField label="男性" name="gender" value="1" onChange={handleChange} />
+                            <RadioField label="女性" name="gender" value="2" onChange={handleChange} />
+                            <RadioField label="選択なし" name="gender" value="3" onChange={handleChange} />
+                        </div>
+                        {errors.gender && <p className="text-textAttention text-xs mt-1">{errors.gender}</p>}
+                    </SignupProfileRecord>
+
+                    {/* 郵便番号 */}
+                    <SignupProfileRecord label="郵便番号">
+                        <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="1234567" className="max-w-[180px]" error={errors.postalCode} />
+                    </SignupProfileRecord>
+
+                    {/* 都道府県 */}
+                    <SignupProfileRecord label="都道府県">
+                        <SelectField name="prefectureCode" value={formData.prefectureCode} onChange={(e) => setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }))} error={errors.prefectureCode} className="max-w-[180px]">
+                            <option value="">--</option>
+                            {prefectures?.map((prefecture) => (
+                                <option key={prefecture.code} value={String(prefecture.code)}>
+                                    {prefecture.name}
+                                </option>
+                            ))}
+                        </SelectField>
+                    </SignupProfileRecord>
+
                     {/* 市区町村郡 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">市区町村郡</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <input name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} className="w-full border border-gray-300 p-2 rounded" />
-                        </div>
-                    </div>
+                    <SignupProfileRecord label="市区町村郡">
+                        <InputField name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} error={errors.city} />
+                    </SignupProfileRecord>
+
                     {/* 町域・番地 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">町域・番地</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <input name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} className="w-full border border-gray-300 p-2 rounded" />
-                        </div>
-                    </div>
+                    <SignupProfileRecord label="町域・番地">
+                        <InputField name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} error={errors.streetAddress} />
+                    </SignupProfileRecord>
+
                     {/* 建物名 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">建物名</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <input name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} className="w-full border border-gray-300 p-2 rounded" />
-                        </div>
-                    </div>
-                    {/* 電話番号 */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">電話番号</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                            <input type="text" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="例） 0123456789" />
-                            {errors.phoneNumber && <p className="text-red-600 text-xs mt-1">{errors.phoneNumber}</p>}
-                        </div>
-                    </div>
-                    {/* メールアドレス */}
-                    <div className="flex flex-col w-full lg:flex-row">
-                        <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">メールアドレス</div>
-                        <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">{auth.currentUser?.email}</div>
-                    </div>
+                    <SignupProfileRecord label="建物名">
+                        <InputField name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} error={errors.building} />
+                    </SignupProfileRecord>
+
                     {!socialLoginFlag && (
-                        <div className="flex flex-col w-full lg:flex-row">
-                            <div className="text-[12px] font-semibold text-darkGray2 lg:grid lg:items-center lg:justify-items-start lg:w-[180px] lg:flex-shrink-0 lg:py-[24px] lg:px-[12px] lg:bg-darkGray6 lg:min-h-[84px] lg:border-b lg:border-b-white">パスワード</div>
-                            <div className="w-full text-[14px] leading-[1.5] mt-[8px] lg:grid lg:items-center lg:justify-items-start lg:mt-0 lg:py-[14px] lg:px-[14px] lg:pl-[24px] lg:border-r lg:border-b lg:border-lightGray4">
-                                <input type="password" name="password" value={formData.password} onChange={handleChange} className="w-full border border-gray-300 p-2 rounded" placeholder="新しいパスワード" />
-                                {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
-                                <p className="mt-2 text-darkGray7 text-[11px] lg:text-[16px]">半角の英字と数字を含む8文字以上の文字列</p>
-                            </div>
-                        </div>
+                        <SignupProfileRecord label="パスワード">
+                            <InputField type="password" name="password" value={formData.password} onChange={handleChange} placeholder="新しいパスワード" error={errors.password} />
+                            <p className="mt-2 text-darkGray7 text-[11px] lg:text-[16px]">半角の英字と数字を含む8文字以上の文字列</p>
+                        </SignupProfileRecord>
                     )}
+
+                    {/* 電話番号 */}
+                    <SignupProfileRecord label="電話番号">
+                        <InputField type="text" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} placeholder="例） 0123456789" error={errors.phoneNumber} />
+                    </SignupProfileRecord>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
                     <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
@@ -543,7 +495,9 @@ export const UserInformationForm = () => {
                     をご確認の上、登録手続きを進めてください。
                 </p>
                 <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
-                    <input type="submit" disabled={isInactive} className={`submit-btn ${isInactive ? "inactive" : ""} pt-[18.5px] pr-[14px] pb-[18.5px] pl-[13px] bg-accent w-full h-full text-white text-[14px] font-semibold tracking-[1.2px] rounded-[6px] transition-all duration-300 ease border border-accent cursor-pointer ${isInactive ? "" : "hover:bg-white hover:text-accent"}`} />
+                    <Button type="submit" isDisabled={isInactive}>
+                        登録する
+                    </Button>
                 </div>
             </form>
         </>

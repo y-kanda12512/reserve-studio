@@ -12,7 +12,7 @@ export const Footer = () => {
         { text: "お問い合わせ", href: "/" },
         { text: "使い方ガイド", href: "/" },
         { text: "利用規約", href: "/terms" },
-        { text: "プライバシーポリシー", href: "/" },
+        { text: "プライバシーポリシー", href: "/privacy" },
     ];
 
     if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {

@@ -14,6 +14,12 @@ export const Footer = () => {
         { text: "利用規約", href: "/terms" },
         { text: "プライバシーポリシー", href: "/privacy" },
     ];
+    const businessLinks = [
+        { text: "運営会社", href: "/" },
+        { text: "約款", href: "/" },
+        { text: "特定商取引法に基づく表示", href: "/tokushoho" },
+        { text: "ヘルプ", href: "/" },
+    ];
 
     if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {
         return null;
@@ -52,9 +58,9 @@ export const Footer = () => {
                                 </div>
                             </div>
                             <ul className="flex flex-wrap gap-x-3 mt-[14px]">
-                                {["運営会社", "約款", "特定商取引法に基づく表示", "ヘルプ"].map((text) => (
+                                {businessLinks.map(({ text, href }) => (
                                     <li key={text}>
-                                        <Link href="" className="text-[14px] font-light transition-opacity duration-300 hover:opacity-70">
+                                        <Link href={href} className="text-[14px] font-light transition-opacity duration-300 hover:opacity-70">
                                             {text}
                                         </Link>
                                     </li>

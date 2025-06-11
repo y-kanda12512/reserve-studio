@@ -577,11 +577,11 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
                     <div className="pt-[24px]">
                         <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
-                        <div className={`flex mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
+                        <div className={`flex items-center gap-2 mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
                             {!estimateIsLoading ? (
                                 <>
-                                    <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
-                                    <div className="flex justify-between gap-x-[20px] w-full reservation-result">
+                                    <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
+                                    <div className="flex justify-between gap-x-[20px] w-full">
                                         <div>
                                             ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
                                         </div>

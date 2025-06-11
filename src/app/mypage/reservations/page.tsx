@@ -1,6 +1,8 @@
 "use client";
 
 import { Pagination } from "@/components/elements/pagination/Pagination";
+import { TabButton } from "@/components/elements/tabs/TabButton";
+import { Tabs } from "@/components/elements/tabs/Tabs";
 import { useCurrentUserInfo } from "@/contexts/CurrentUserInfoContext";
 import { getUserReservations } from "@/features/entries/reservation/api";
 import { UserReservation } from "@/features/entries/reservation/types";
@@ -22,7 +24,8 @@ export default function MypageReservationsPage() {
 
     useEffect(() => {
         const initialQueryParams = {
-            fields: ["id", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"],
+            status: "confirmed,completed,cancelled",
+            fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"],
         };
         const qs = buildQueryString(initialQueryParams);
 
@@ -125,17 +128,17 @@ export default function MypageReservationsPage() {
                     </div>
                 </div>
                 <div className="mt-4">
-                    <div className="flex">
-                        <button type="button" value="confirmed" onClick={handleChangeTab} className={`w-1/3 p-2 text-sm border border-accent text-accent transition-colors duration-300 ease rounded-l-[4px] hover:bg-accent hover:text-white lg:p-[13px] lg:text-base ${currentTab === "confirmed" ? "bg-accent text-white pointer-events-none" : ""}`}>
+                    <Tabs>
+                        <TabButton value="confirmed" onClick={handleChangeTab} isActive={currentTab === "confirmed"} position="first">
                             予約中
-                        </button>
-                        <button type="button" value="completed" onClick={handleChangeTab} className={`w-1/3 p-2 text-sm border border-accent text-accent transition-colors duration-300 ease hover:bg-accent hover:text-white lg:p-[13px] lg:text-base ${currentTab === "completed" ? "bg-accent text-white pointer-events-none" : ""}`}>
+                        </TabButton>
+                        <TabButton value="completed" onClick={handleChangeTab} isActive={currentTab === "completed"} position="middle">
                             利用済み
-                        </button>
-                        <button type="button" value="cancelled" onClick={handleChangeTab} className={`w-1/3 p-2 text-sm border border-accent text-accent transition-colors duration-300 ease rounded-r-[4px] hover:bg-accent hover:text-white lg:p-[13px] lg:text-base ${currentTab === "cancelled" ? "bg-accent text-white pointer-events-none" : ""}`}>
+                        </TabButton>
+                        <TabButton value="cancelled" onClick={handleChangeTab} isActive={currentTab === "cancelled"} position="last">
                             キャンセル済み
-                        </button>
-                    </div>
+                        </TabButton>
+                    </Tabs>
 
                     {paginated && paginated.length > 0 ? (
                         <ul className="flex flex-col gap-y-6 mt-4 lg:gap-y-8">
@@ -143,6 +146,7 @@ export default function MypageReservationsPage() {
                                 <li key={reservation.id}>
                                     <ReservationCard
                                         reservationId={reservation.id}
+                                        reservationNumber={reservation.reservationNumber}
                                         roomImageUrl={reservation.roomImageUrl}
                                         storeId={reservation.storeId}
                                         startTime={reservation.startTime}

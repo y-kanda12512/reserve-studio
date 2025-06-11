@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 type Props = {
     reservationId: string;
+    reservationNumber: string;
     storeId: string;
     startTime: string;
     endTime: string;
@@ -19,7 +20,7 @@ type Props = {
     areaName: string;
 };
 
-export const ReservationCard = ({ reservationId, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName }: Props) => {
+export const ReservationCard = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName }: Props) => {
     const reservationDateOnly = startTime.split("T")[0];
     const weekDay = getWeekday(reservationDateOnly);
     const [year, month, day] = reservationDateOnly.split("-");
@@ -56,7 +57,7 @@ export const ReservationCard = ({ reservationId, storeId, startTime, endTime, pa
                 <div className="flex justify-between border-t border-lightGray4 flex-col lg:flex-row">
                     <div className="flex items-center gap-x-[12px] pt-[14px] pr-[14px] pb-[14px] pl-0 flex-grow">
                         <div className="w-[60px] flex-shrink-0 text-darkGray2 text-sm font-light">予約番号</div>
-                        <div className="w-full flex justify-between items-center text-sm">{reservationId}</div>
+                        <div className="w-full flex justify-between items-center text-sm">{reservationNumber}</div>
                     </div>
                     <div className="flex items-center gap-x-[12px] pt-[14px] pr-[14px] pb-[14px] pl-0 flex-grow">
                         <div className="w-[60px] flex-shrink-0 text-darkGray2 text-sm font-light">エリア</div>

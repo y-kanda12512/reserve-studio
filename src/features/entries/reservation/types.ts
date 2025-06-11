@@ -18,6 +18,7 @@ export type ReservationPostData = {
 
 export type UserReservation = {
     id: string;
+    reservationNumber: string;
     storeId: string;
     roomId: string;
     status: string;

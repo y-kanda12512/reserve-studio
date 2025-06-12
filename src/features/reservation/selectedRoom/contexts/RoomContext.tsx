@@ -1,19 +1,20 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { Room } from "@/types/room";
 import { useParams } from "next/navigation";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { getRoom } from "@/features/entries/room/api";
+import { RoomReservationInfo } from "@/features/entries/room/types";
 
 type RoomContextType = {
-    currentRoom: Room | null;
+    currentRoom: RoomReservationInfo | null;
 };
 
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
 export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
     const { roomId } = useParams();
-    const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
+    const [currentRoom, setCurrentRoom] = useState<RoomReservationInfo | null>(null);
 
     const initialQueryParams = {
         fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
@@ -25,13 +26,8 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
         if (roomId && typeof roomId === "string") {
             const fetchRooms = async () => {
                 try {
-                    const response = await fetch(`/api/rooms/${roomId}?${qs}`);
+                    const data: RoomReservationInfo = await getRoom(roomId, qs);
 
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch room: ${response.status}`);
-                    }
-
-                    const data: Room = await response.json();
                     console.log("fetchしたスタジオデータの中身", data);
                     setCurrentRoom(data);
                 } catch (error) {

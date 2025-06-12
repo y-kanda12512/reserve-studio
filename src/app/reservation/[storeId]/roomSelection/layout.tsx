@@ -25,11 +25,12 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const { currentStore } = useStore();
     const { rooms, currentRoom, setCurrentRoom } = useRoom();
-    const { reservationData } = useReservation();
+    const { reservationData, setReservationData } = useReservation();
     const [roomId, setRoomId] = useState<string>("");
 
     const selectRoomButton = (roomId: string) => {
         setRoomId(roomId);
+        setReservationData({ startTime: "", startTimeOnly: "", endTime: "", endTimeOnly: "", participantCount: 1, baseTotalAmount: 0, packName: null, packId: "", regularAmount: 0 });
     };
 
     const hideHeaderRoutes = ["result", "thanks"];

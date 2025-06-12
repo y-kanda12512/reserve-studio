@@ -1,22 +1,23 @@
 "use client";
 
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react";
-import { Room } from "@/types/room";
 import { useParams } from "next/navigation";
 import { buildQueryString } from "@/utils/buildQueryString";
+import { getRooms } from "@/features/entries/room/api";
+import { RoomReservationInfo } from "@/features/entries/room/types";
 
 type RoomContextType = {
-    rooms: Room[] | null;
-    currentRoom: Room | null;
-    setCurrentRoom: Dispatch<SetStateAction<Room | null>>;
+    rooms: RoomReservationInfo[] | null;
+    currentRoom: RoomReservationInfo | null;
+    setCurrentRoom: Dispatch<SetStateAction<RoomReservationInfo | null>>;
 };
 
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
 export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
     const { storeId } = useParams();
-    const [rooms, setRooms] = useState<Room[] | null>(null);
-    const [currentRoom, setCurrentRoom] = useState<Room | null>(null);
+    const [rooms, setRooms] = useState<RoomReservationInfo[] | null>(null);
+    const [currentRoom, setCurrentRoom] = useState<RoomReservationInfo | null>(null);
 
     const initialQueryParams = {
         fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
@@ -28,13 +29,8 @@ export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
         if (storeId && typeof storeId === "string") {
             const fetchRooms = async () => {
                 try {
-                    const response = await fetch(`/api/stores/${storeId}/rooms?${qs}`);
+                    const data: RoomReservationInfo[] = await getRooms(storeId, qs);
 
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch room: ${response.status}`);
-                    }
-
-                    const data: Room[] = await response.json();
                     console.log("fetchしたスタジオデータ（複数）の中身", data);
                     setRooms(data);
                 } catch (error) {

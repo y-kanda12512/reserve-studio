@@ -3,50 +3,67 @@
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { ReservationResultRecord } from "@/features/reservation/common/result/components/ReservationResultRecord";
-import { ResultReservationSubmitArea } from "@/features/reservation/roomSelection/result/components/ResultReservationSubmitArea";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import Script from "next/script";
 import { useEffect, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/roomSelection/contexts/RoomContext";
-import { getAuth } from "@firebase/auth";
-import { User } from "@/features/reservation/common/result/types/user";
 import { buildQueryString } from "@/utils/buildQueryString";
-import { app } from "@/libs/firebaseConfig";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { Prefecture } from "@/features/entries/prefecture/types";
+import { getUser } from "@/features/entries/user/api";
+import { getPrefectures } from "@/features/entries/prefecture/api";
+import { ReservationUserInfo } from "@/features/entries/user/types";
+import { getIdToken } from "@/utils/getIdToken";
+import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
+import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
+import { postReservation } from "@/features/entries/reservation/api";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { Elements } from "@stripe/react-stripe-js";
+import { stripePromise } from "@/libs/stripeClient";
+import CheckoutForm from "@/features/stripe/components/CheckOutForm";
+import { PaymentMethod } from "@/constants/paymentMethod";
+import { BlockingModalDialog } from "@/components/elements/modal/BlockingModalDialog";
+import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const { reservationData } = useReservation();
-    const selectedDateFormatted = formatSelectedDate(reservationData.selectedDate);
+    const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
-    const auth = getAuth(app);
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
+    const [userPrefecture, setUserPrefecture] = useState<string>("");
+    const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
+    const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
+    const { user, isLoading } = useAuthUser();
+    const [clientSecret, setClientSecret] = useState<string | null>(null);
 
-    const initialQueryParams = {
-        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
+    useAuthStatus();
 
     useEffect(() => {
-        if (auth.currentUser) {
+        if (reservationData.selectedDate) {
+            setFormattedDate(formatSelectedDate(reservationData.selectedDate));
+        }
+    }, [reservationData.selectedDate]);
+
+    const usersQueryParams = {
+        fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "stripeCustomerId"],
+    };
+
+    const usersQueryString = buildQueryString(usersQueryParams);
+
+    useEffect(() => {
+        if (user) {
             const fetchCurrentUser = async () => {
                 try {
-                    const response = await fetch(`/api/users/${auth.currentUser?.uid}/${qs}`, { credentials: "include" });
-
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch user: ${response.status}`);
-                    }
-
-                    const data: User = await response.json();
+                    const data: ReservationUserInfo = await getUser(user?.uid, usersQueryString);
                     console.log("取得した予約者情報", data);
                     setCurrentUser(data);
                 } catch (error) {
@@ -56,7 +73,37 @@ export default function ReservationResultPage() {
 
             fetchCurrentUser();
         }
-    }, [auth.currentUser, qs]);
+    }, [user, usersQueryString]);
+
+    const prefecturesQueryParams = {
+        fields: ["code", "name"],
+    };
+
+    const prefecturesQueryString = buildQueryString(prefecturesQueryParams);
+
+    useEffect(() => {
+        const fetchPrefectures = async () => {
+            try {
+                const data: Prefecture[] = await getPrefectures(prefecturesQueryString);
+                setPrefectures(data);
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    console.error("fetchPrefectures error:", error.message);
+                    console.error(error.stack);
+                } else {
+                    console.error("fetchPrefectures unknown error:", error);
+                }
+            }
+        };
+
+        fetchPrefectures();
+    }, [prefecturesQueryString]);
+
+    useEffect(() => {
+        if (!prefectures || !currentUser) return;
+
+        setUserPrefecture(prefectures[parseInt(currentUser?.prefectureCode, 10) - 1].name);
+    }, [prefectures, currentUser]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -78,9 +125,52 @@ export default function ReservationResultPage() {
         updateReservationSession(currentTime, "result", 4);
     }, []);
 
+    const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setPrivacyCheck(e.target.checked);
+    };
+
+    const handleSubmit = async () => {
+        if (!user || !currentUser || !currentStore || !currentRoom) {
+            alert("ログインまたは店舗情報がありません");
+            return;
+        }
+        const idToken = await getIdToken();
+
+        // 予約情報送信処理
+        try {
+            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
+
+            if (!idToken) return;
+            console.log("reservationPostDataの中身:", reservationPostData);
+
+            const postReservationRes: PostReservationRes = await postReservation(reservationPostData, currentRoom.id, idToken);
+            console.log("予約POSTレスポンス", postReservationRes);
+            console.log("clientSecret", postReservationRes.clientSecret);
+
+            // Webカードを選択していた場合はクライアントシークレットを保存してモーダルを出す
+            if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
+                setClientSecret(postReservationRes.clientSecret);
+            } else {
+                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+            }
+        } catch (error: unknown) {
+            alert("エラーが発生しました、しばらく経ってからお試しください。");
+            if (error instanceof Error) {
+                console.error("user error:", error.message);
+                console.error(error.stack);
+            } else {
+                console.error("user unknown error:", error);
+            }
+            return;
+        }
+    };
+
+    if (isLoading) {
+        return <p>認証中...</p>;
+    }
+
     return (
         <>
-            <Script src="/js/reservationConfirmButton.js" strategy="afterInteractive" />
             <div className="flex gap-x-3.5 items-center p-[14px] bg-attention lg:pt-6 lg:pr-[18px] lg:pb-6 lg:pl-5">
                 <div className="flex-shrink-0">
                     <Image src="/reservation/warning.png" alt="危険アイコン" width={52} height={52} className="w-[52px] h-[52px] object-contain" />
@@ -94,83 +184,86 @@ export default function ReservationResultPage() {
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <ReservationResultRecord label="店舗名" isBold={true}>
+                        <DetailInfoRecord label="店舗名" isBold={true}>
                             {currentStore?.name}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="スタジオ名" isBold={true}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="スタジオ名" isBold={true}>
                             {currentRoom?.name}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="予約日" isBold={true}>
-                            {selectedDateFormatted}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="予約時間" isBold={true}>
-                            {reservationData.startTime} 〜 {reservationData.endTime}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="人数" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="予約日" isBold={true}>
+                            {formattedDate}
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="予約時間" isBold={true}>
+                            {reservationData.startTimeOnly} 〜 {reservationData.endTimeOnly}
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="人数" isBold={false}>
                             {reservationData.participantCount}名
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="駐車場" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="駐車場" isBold={false}>
                             {currentStore?.hasParking ? "あり" : "なし"}
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="プラン" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
-                                <span>{reservationData.amountPlan === "basic" ? "通常料金" : reservationData.amountPlan === "night" ? "深夜料金" : ""}</span>
+                                <span>{reservationData.packName ?? "通常料金"}</span>
                                 <span className="font-semibold">{reservationData.baseTotalAmount.toLocaleString()}</span>
                             </div>
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="オプション" isBold={false}>
-                            <div className="flex flex-col gap-y-[14px]">
-                                {reservationData.options.map((option) => (
-                                    <div key={option.id} className="flex justify-between gap-[20px]">
-                                        <p>{option.name}</p>
-                                        <p className="font-semibold">¥{option.rentalFee.toLocaleString()}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="消費税" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="オプション" isBold={false}>
+                            {reservationData.options && reservationData.options.length > 0 ? (
+                                <div className="flex flex-col gap-y-[14px]">
+                                    {reservationData.options.map((option) => (
+                                        <div key={option.id} className="flex justify-between gap-[20px]">
+                                            <p>{option.name}</p>
+                                            <p className="font-semibold">¥{option.rentalFee.toLocaleString()}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p>オプション機材未選択</p>
+                            )}
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="消費税" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="font-semibold">¥{reservationData.taxAmount.toLocaleString()}</div>
                             </div>
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="合計" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="合計" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="flex justify-end">
                                     <div className="font-semibold">¥{reservationData.totalAmount.toLocaleString()}</div>
                                 </div>
                             </div>
-                        </ReservationResultRecord>
+                        </DetailInfoRecord>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <ReservationResultRecord label="名前" isBold={false}>
+                        <DetailInfoRecord label="名前" isBold={false}>
                             {currentUser?.firstName} {currentUser?.lastName}
-                            テスト太郎
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="名前(カナ)" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="名前(カナ)" isBold={false}>
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
-                            テストタロウ
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="住所" isBold={false}>
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="住所" isBold={false}>
+                            {userPrefecture}
+                            {currentUser?.city}
                             {currentUser?.streetAddress}
-                            東京都新宿区西新宿3丁目7-30 フロンティアグラン西新宿　７F
-                        </ReservationResultRecord>
-                        <ReservationResultRecord label="電話番号" isBold={false}>
+                            {currentUser?.building}
+                        </DetailInfoRecord>
+                        <DetailInfoRecord label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}
-                            0359258905
-                        </ReservationResultRecord>
+                        </DetailInfoRecord>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <ReservationResultRecord label="支払い方法" isBold={false}>
-                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : reservationData.paymentMethod === "NEW_CREDIT_CARD" ? "新しいクレジットカード" : reservationData.paymentMethod === "REGISTERED_CREDIT_DEBIT_CARD" ? "登録済みのクレジットカード / デビットカード" : <></>}
-                        </ReservationResultRecord>
+                        <DetailInfoRecord label="支払い方法" isBold={false}>
+                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : "Web決済"}
+                        </DetailInfoRecord>
                     </div>
                 </div>
 
@@ -203,7 +296,7 @@ export default function ReservationResultPage() {
 
             <div className="mt-[24px] lg:mt-[40px]">
                 <label htmlFor="your-privacy" className="cursor-pointer">
-                    <input type="checkbox" id="your-privacy" className="reservation-privacy__input" />
+                    <input type="checkbox" id="your-privacy" className="reservation-privacy__input" onChange={handlePrivacyCheck} />
                     <span className="reservation-privacy__label-text">
                         <Link className="text-accent" target="_blank" href="#">
                             プライバシーポリシー
@@ -213,7 +306,20 @@ export default function ReservationResultPage() {
                 </label>
             </div>
 
-            <ResultReservationSubmitArea />
+            {clientSecret && (
+                <Elements stripe={stripePromise} options={{ clientSecret }}>
+                    <BlockingModalDialog>
+                        <CheckoutForm
+                            onComplete={() => {
+                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+                            }}
+                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
+                        />
+                    </BlockingModalDialog>
+                </Elements>
+            )}
+
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
         </>
     );
 }

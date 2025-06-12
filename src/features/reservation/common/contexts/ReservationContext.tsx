@@ -12,27 +12,26 @@ export type ReservationData = {
     endTime?: string;
     participantCount: number;
     baseTotalAmount: number;
-    amountPlan?: string;
+    packName?: string | null;
+    packId: string | null;
 
     // 予約の開始時刻と終了時刻（HH:MMの形式）
     startTimeOnly?: string;
     endTimeOnly?: string;
 
+    // post用で入れる
+    regularAmount: number;
+
     // STEP2
     options: ReservationOption[];
-    optionTotalAmount: number;
+    equipmentRentalAmount: number;
     amountExcludingTax: number;
     taxAmount: number;
     totalAmount: number;
 
     // STEP3
     paymentMethod: PaymentMethod;
-
-    // STEP3で新しいクレカを登録する場合
-    newCreditCardNumber: string;
-    newCreditCardExpiryYear: number;
-    newCreditCardExpiryMonth: number;
-    newCreditCardExpiryUserName: string;
+    paymentMethodId: string;
 };
 
 export const defaultData: ReservationData = {
@@ -41,48 +40,60 @@ export const defaultData: ReservationData = {
     endTime: "",
     participantCount: 1,
     baseTotalAmount: 0,
-    amountPlan: "basic",
+    packName: null,
+    packId: "",
 
     startTimeOnly: "",
     endTimeOnly: "",
 
+    regularAmount: 0,
+
     options: [],
-    optionTotalAmount: 0,
+    equipmentRentalAmount: 0,
     amountExcludingTax: 0,
     taxAmount: 0,
     totalAmount: 0,
 
     paymentMethod: PaymentMethod.LocalPayment,
-    newCreditCardNumber: "",
-    newCreditCardExpiryYear: 0,
-    newCreditCardExpiryMonth: 0,
-    newCreditCardExpiryUserName: "",
+    paymentMethodId: "",
 };
 
 interface ReservationContextProps {
     reservationData: ReservationData;
     defaultData: ReservationData;
     setReservationData: (data: Partial<ReservationData>) => void;
+    ready: boolean;
 }
 
 const ReservationContext = createContext<ReservationContextProps>({
     reservationData: defaultData,
     defaultData: defaultData,
     setReservationData: () => {},
+    ready: false,
 });
 
 export const ReservationProvider = ({ children }: { children: ReactNode }) => {
-    const [reservationData, setReservationDataState] = useState<ReservationData>(() => {
-        if (typeof window !== "undefined") {
-            const stored = localStorage.getItem("reservationData");
-            return stored ? JSON.parse(stored) : defaultData;
-        }
-        return defaultData;
-    });
+    const [reservationData, setReservationDataState] = useState<ReservationData>(defaultData);
+    const [hydrated, setHydrated] = useState(false);
 
     useEffect(() => {
-        localStorage.setItem("reservationData", JSON.stringify(reservationData));
-    }, [reservationData]);
+        const stored = localStorage.getItem("reservationData");
+
+        if (stored) {
+            setReservationDataState(JSON.parse(stored));
+        }
+        setHydrated(true);
+    }, []);
+
+    useEffect(() => {
+        if (hydrated) {
+            localStorage.setItem("reservationData", JSON.stringify(reservationData));
+        }
+    }, [reservationData, hydrated]);
+
+    if (!hydrated) {
+        return null;
+    }
 
     const setReservationData = (data: Partial<ReservationData>) => {
         setReservationDataState((prev) => ({
@@ -91,7 +102,7 @@ export const ReservationProvider = ({ children }: { children: ReactNode }) => {
         }));
     };
 
-    return <ReservationContext.Provider value={{ reservationData, defaultData, setReservationData }}>{children}</ReservationContext.Provider>;
+    return <ReservationContext.Provider value={{ reservationData, defaultData, setReservationData, ready: hydrated }}>{children}</ReservationContext.Provider>;
 };
 
 export const useReservation = () => useContext(ReservationContext);

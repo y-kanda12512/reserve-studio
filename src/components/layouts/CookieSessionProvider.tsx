@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteSessionInfo } from "@/utils/cookieUtils";
+import { deleteSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 

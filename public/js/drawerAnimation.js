@@ -4,7 +4,6 @@ const drawerCloseIcon = document.querySelector(".drawer__head-close");
 const drawer = document.querySelector(".drawer");
 const drawerBackground = document.querySelector(".drawer-background");
 const body = document.querySelector("body");
-const headerHeight = document.querySelector("header").offsetHeight;
 const breakpoint = 768;
 let isMenuOpen = false;
 let isMenuOpenAtBreakpoint = false;
@@ -38,17 +37,6 @@ const clickOuter = (event) => {
         closeMenu();
     } else if (drawer.classList.contains("js-show") && !drawer.contains(event.target)) {
         isMenuOpen = true;
-    }
-};
-//該当箇所までスクロール
-const linkScroll = (target) => {
-    if (target) {
-        const targetPosition = target.getBoundingClientRect().top + window.scrollY;
-        const offsetPosition = targetPosition - headerHeight;
-        window.scrollTo({
-            top: offsetPosition,
-            behavior: "smooth",
-        });
     }
 };
 

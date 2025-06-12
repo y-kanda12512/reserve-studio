@@ -1,5 +1,5 @@
 import { ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
-import { deleteSessionInfo, getSessionInfo } from "@/utils/cookieUtils";
+import { deleteSessionInfo, getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 // オプション選択画面にてselectedDateが選択 されていない場合、日付選択画面へ移行する

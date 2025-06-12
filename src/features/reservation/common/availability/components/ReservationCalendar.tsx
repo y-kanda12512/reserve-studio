@@ -5,42 +5,15 @@ import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
 import { DatesSetArg, DayCellContentArg } from "@fullcalendar/core";
 import { useReservation } from "../../contexts/ReservationContext";
 
-type calenderProps = {
+type calendarProps = {
     selectedDate: string;
     setSelectedDate: Dispatch<SetStateAction<string>>;
 };
 
-export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderProps) => {
+export const ReservationCalendar = ({ selectedDate, setSelectedDate }: calendarProps) => {
     const { setReservationData } = useReservation();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);
-
-    const prevArea = document.querySelector(".fc-prev-area");
-    const nextArea = document.querySelector(".fc-next-area");
-    const prevButton = document.querySelector(".fc-prev-button");
-    const nextButton = document.querySelector(".fc-next-button");
-
-    // Prevボタンの存在確認 & イベント登録
-    if (prevButton && prevArea) {
-        prevButton.addEventListener("focus", () => {
-            prevArea.classList.add("focus-outline");
-        });
-
-        prevButton.addEventListener("blur", () => {
-            prevArea.classList.remove("focus-outline");
-        });
-    }
-
-    // Nextボタンの存在確認 & イベント登録
-    if (nextButton && nextArea) {
-        nextButton.addEventListener("focus", () => {
-            nextArea.classList.add("focus-outline");
-        });
-
-        nextButton.addEventListener("blur", () => {
-            nextArea.classList.remove("focus-outline");
-        });
-    }
 
     // 今日より前の日付の色を変更する
     useEffect(() => {
@@ -173,8 +146,8 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
                 prevArea.classList.add("fc-prev-area");
                 nextArea.classList.add("fc-next-area");
 
-                toolbar.appendChild(prevArea);
-                toolbar.appendChild(nextArea);
+                prevArea.setAttribute("tabindex", "0");
+                nextArea.setAttribute("tabindex", "0");
 
                 prevArea.addEventListener("click", () => {
                     const prevButton = document.querySelector(".fc-prev-button") as HTMLButtonElement | null;
@@ -185,6 +158,9 @@ export const ReservaitonCalendar = ({ selectedDate, setSelectedDate }: calenderP
                     const nextButton = document.querySelector(".fc-next-button") as HTMLButtonElement | null;
                     if (nextButton) nextButton.click();
                 });
+
+                toolbar.appendChild(prevArea);
+                toolbar.appendChild(nextArea);
             }
         }
 

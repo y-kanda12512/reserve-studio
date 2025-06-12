@@ -1,6 +1,6 @@
 import { setReservationUrlPath } from "@/features/reservation/common/utils/reservaionLocalStorageUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { getSessionInfo } from "@/utils/cookieUtils";
+import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 
 // 予約のセッション情報が存在しない場合のルーチング処理
 export const checkReservationSessionExpired = (pathname: string, router: AppRouterInstance) => {

@@ -1,38 +1,6 @@
 import { getWeekday } from "@/utils/dateUtils";
-import { ReservationUnavailableTimes } from "../availability/types/reservationUnavailableTimes";
 import { TimeSlot } from "../availability/types/timeSlot";
-import { buildQueryString } from "@/utils/buildQueryString";
-
-// 選択された日付の予約時間をバックエンドより取得する
-export const fetchReservationTime = async (roomId: string, selectedDate: string) => {
-    if (!selectedDate) {
-        console.warn("⚠️ selectedDate が未設定のため、リクエストをスキップします");
-        return null;
-    }
-
-    console.log("fetchReservationTime処理スタート");
-
-    const initialQueryParams = {
-        date: selectedDate,
-        fields: ["startTime", "endTime"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
-
-    try {
-        const response = await fetch(`/api/rooms/${roomId}/reservations?${qs}`);
-
-        if (!response.ok) {
-            console.error(`❌ API error: ${response.statusText}`);
-            return null;
-        }
-
-        return await response.json();
-    } catch (error) {
-        console.error("❌ Failed to fetch reservation data:", error);
-        return null;
-    }
-};
+import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 
 // 部屋ごとの予約可能な時間を出力する
 export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: string) => {
@@ -101,17 +69,17 @@ export const reservationTimeCalculation = (reservationStartHour: string, reserva
 };
 
 // 合計金額を算出する関数
-export const totalAmountCalculation = (totalReservationCalcMinute: string, baseHourlyRate: number): number => {
-    // 分単位の文字列を数値に変換
-    const minutes = parseInt(totalReservationCalcMinute, 10);
+// export const totalAmountCalculation = (totalReservationCalcMinute: string, baseHourlyRate: number): number => {
+//     // 分単位の文字列を数値に変換
+//     const minutes = parseInt(totalReservationCalcMinute, 10);
 
-    // 単位あたりの分数に応じた計算
-    const factor = minutes / 60;
+//     // 単位あたりの分数に応じた計算
+//     const factor = minutes / 60;
 
-    const total = baseHourlyRate * factor;
+//     const total = baseHourlyRate * factor;
 
-    return total;
-};
+//     return total;
+// };
 
 // HH:MM形式の時間を分単位で計算する
 export const parseTimeToMinutes = (timeStr: string): number => {
@@ -123,10 +91,19 @@ export const parseTimeToMinutes = (timeStr: string): number => {
 
 // 選択された時間範囲が予約可能かどうかを判定する
 export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: TimeSlot[]): boolean => {
-    const reservationStartTime = `${reservationStartHour}:${reservationStartMinutes}`;
-    const reservationEndTime = `${reservationEndHour}:${reservationEndMinutes}`;
+    const toMinutes = (h: string, m: string) => Number(h) * 60 + Number(m);
+    const start = toMinutes(reservationStartHour, reservationStartMinutes);
+    const end = toMinutes(reservationEndHour, reservationEndMinutes);
 
-    return timeSlots.filter((slot) => slot.status === "unavailable").some((slot) => reservationStartTime <= slot.time && reservationEndTime > slot.time);
+    const overlaps = timeSlots
+        .filter((slot) => slot.status === "unavailable")
+        .some((slot) => {
+            const [hh, mm] = slot.time.split(":");
+            const t = toMinutes(hh, mm);
+            return start <= t && t < end;
+        });
+
+    return !overlaps;
 };
 
 // 10.0や36.0形式の営業時間をDate型に変換する

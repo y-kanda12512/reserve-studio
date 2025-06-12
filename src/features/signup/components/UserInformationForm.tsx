@@ -262,7 +262,13 @@ export const UserInformationForm = () => {
         }
 
         alert("ユーザーの登録が完了しました。");
-        router.push("/login");
+        const currentReservationUrl = localStorage.getItem("currentReservationUrl");
+
+        if (currentReservationUrl) {
+            router.push(currentReservationUrl);
+        } else {
+            router.push("/");
+        }
     };
 
     useEffect(() => {

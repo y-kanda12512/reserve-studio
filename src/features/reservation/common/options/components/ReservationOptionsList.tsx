@@ -6,10 +6,11 @@ import { useReservation } from "../../contexts/ReservationContext";
 import { consumptionTax } from "@/constants/taxRate";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
-import { StoreInstrument } from "../types/storeInstrument";
 import { InstrumentSelection } from "../types/instrumentSelection";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { ResultList } from "../../components/ResultList";
+import { getEquipments } from "@/features/entries/equipment/api";
+import { StoreInstrument } from "@/features/entries/equipment/types";
 
 export const ReservationOptionsList = () => {
     const { reservationData, setReservationData } = useReservation();
@@ -18,7 +19,7 @@ export const ReservationOptionsList = () => {
     const [selectedInstruments, setSelectedInstruments] = useState<Record<string, InstrumentSelection>>({});
 
     const initialQueryParams = {
-        fields: ["id", "equipmentName", "equipmentCategory", "rentalFee", "stockQuantity", "inUseCount"],
+        fields: ["id", "equipmentName", "categoryName", "rentalFee", "stockQuantity", "inUseCount"],
     };
 
     const qs = buildQueryString(initialQueryParams);
@@ -27,13 +28,7 @@ export const ReservationOptionsList = () => {
         if (storeId && typeof storeId === "string") {
             const fetchStoreInstruments = async () => {
                 try {
-                    const response = await fetch(`/api/stores/${storeId}/equipments?${qs}`);
-
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch Instruments: ${response.status}`);
-                    }
-
-                    const data: StoreInstrument[] | null = await response.json();
+                    const data: StoreInstrument[] | null = await getEquipments(storeId, qs);
 
                     if (data !== null && data !== undefined) {
                         setStoreInstruments(data);
@@ -141,7 +136,7 @@ export const ReservationOptionsList = () => {
     };
 
     // 合計金額を計算
-    const optionTotalAmount = useMemo(() => {
+    const equipmentRentalAmount = useMemo(() => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
@@ -152,8 +147,8 @@ export const ReservationOptionsList = () => {
 
     // スタジオ料金 + オプション料金の税別合計
     const amountExcludingTax = useMemo(() => {
-        return reservationData.baseTotalAmount + optionTotalAmount;
-    }, [optionTotalAmount, reservationData.baseTotalAmount]);
+        return reservationData.baseTotalAmount + equipmentRentalAmount;
+    }, [equipmentRentalAmount, reservationData.baseTotalAmount]);
 
     // 消費税額を計算
     const taxAmount = useMemo(() => {
@@ -186,16 +181,16 @@ export const ReservationOptionsList = () => {
         setReservationData({
             options: updatedOptions,
         });
-    }, [selectedInstruments, optionTotalAmount, amountExcludingTax, taxAmount, totalAmount]);
+    }, [selectedInstruments, equipmentRentalAmount, amountExcludingTax, taxAmount, totalAmount]);
 
     useEffect(() => {
         setReservationData({
-            optionTotalAmount: optionTotalAmount,
+            equipmentRentalAmount: equipmentRentalAmount,
             amountExcludingTax: amountExcludingTax,
             taxAmount: taxAmount,
             totalAmount: totalAmount,
         });
-    }, [optionTotalAmount, amountExcludingTax, taxAmount, totalAmount]);
+    }, [equipmentRentalAmount, amountExcludingTax, taxAmount, totalAmount]);
 
     return (
         <>

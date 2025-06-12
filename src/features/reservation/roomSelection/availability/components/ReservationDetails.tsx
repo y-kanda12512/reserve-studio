@@ -1,20 +1,28 @@
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import { ReservationUnavailableTimes } from "@/features/reservation/common/availability/types/reservationUnavailableTimes";
+import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
-import { createReservationTimeString, createReservationTotalAmountString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
-import { fetchReservationTime, formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, totalAmountCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
+import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useRoom } from "../../contexts/RoomContext";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { Estimate } from "@/features/entries/estimate/types";
+import { postEstimate } from "@/features/entries/estimate/api";
+import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
+import { buildQueryString } from "@/utils/buildQueryString";
+import { getReservations } from "@/features/entries/reservation/api";
 
-type ReservationDetailsProps = {
+type Props = {
     selectedDate: string;
+    isReservable: boolean;
+    setIsReservable: Dispatch<SetStateAction<boolean>>;
 };
 
-export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) => {
+export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable }: Props) => {
     const { setReservationData } = useReservation();
+    const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
@@ -38,7 +46,23 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     const [reservationStartDateTime, setReservationStartDateTime] = useState<string | undefined>(undefined);
     const [reservationEndDateTime, setReservationEndDateTime] = useState<string | undefined>(undefined);
     const [participantCount, setParticipantCount] = useState<number>(1);
-    const [totalAmount, setTotalAmount] = useState<number>(0);
+
+    // 見積もりAPIを格納する変数
+    const [estimateData, setEstimateData] = useState<Estimate | undefined>();
+    const [estimateIsLoading, setEstimateIsLoading] = useState<boolean>(true);
+
+    // 予約情報の表示可否
+    const [reservationResultShow, setReservationResultShow] = useState<boolean>(false);
+    const [emptyBlockShow, setEmptyBlockShow] = useState<boolean>(true);
+    const [timeGridBlockShow, setTimeGridBlockShow] = useState<boolean>(false);
+
+    const estimateDefaultData = {
+        amount: 0,
+        regularAmount: 0,
+        rateType: "hourly",
+        packId: null,
+        packName: null,
+    };
 
     const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
 
@@ -72,9 +96,16 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationStartMinutes(minute);
         setReservationEndHour("--");
         setReservationEndMinutes("--");
+        setEstimateData(estimateDefaultData);
 
         setReservationData({
             startTimeOnly: `${hour}:${minute}`,
+            baseTotalAmount: 0,
+            endTime: "",
+            endTimeOnly: "",
+            packId: "",
+            packName: "",
+            regularAmount: 0,
         });
     };
 
@@ -86,9 +117,16 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationStartMinutes("--");
         setReservationEndHour("--");
         setReservationEndMinutes("--");
+        setEstimateData(estimateDefaultData);
 
         setReservationData({
             startTimeOnly: "",
+            baseTotalAmount: 0,
+            endTime: "",
+            endTimeOnly: "",
+            packId: "",
+            packName: "",
+            regularAmount: 0,
         });
     };
 
@@ -101,15 +139,19 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationStartTimeString(reservationStartTimeString);
         setReservationEndHour("--");
         setReservationEndMinutes("--");
+        setEstimateData(estimateDefaultData);
 
         if (value === "--") {
-            console.log("分は--だったのでtrue");
-
             setReservationData({
                 startTimeOnly: "",
+                baseTotalAmount: 0,
+                endTime: "",
+                endTimeOnly: "",
+                packId: "",
+                packName: "",
+                regularAmount: 0,
             });
         } else {
-            console.log("分は--ではないのでfalse");
             setReservationData({
                 startTimeOnly: reservationStartTimeString,
             });
@@ -121,7 +163,8 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationEndHour(value);
         setReservationEndMinutes("--");
 
-        setReservationData({ endTimeOnly: "" });
+        setReservationData({ baseTotalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
+        setEstimateData(estimateDefaultData);
     };
 
     // 終了分のドロップダウンから変更された場合
@@ -129,7 +172,7 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         setReservationEndMinutes(value);
 
         if (value === "--") {
-            setReservationData({ endTimeOnly: "" });
+            setReservationData({ baseTotalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
         } else {
             setReservationData({ endTimeOnly: `${reservationEndHour}:${value}` });
         }
@@ -155,12 +198,11 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
     // 予約終了分入力を監視し、有効な値が入った場合は予約結果を表示する
     useEffect(() => {
-        const reservationResult = document.querySelector(".reservation-result");
-
-        if (!(reservationEndMinutes === "--")) {
-            reservationResult?.classList.remove("display-none");
+        if (reservationEndMinutes === "--") {
+            setReservationResultShow(false);
+            setEstimateIsLoading(true);
         } else {
-            reservationResult?.classList.add("display-none");
+            setReservationResultShow(true);
         }
     }, [reservationEndMinutes]);
 
@@ -171,9 +213,14 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         const fetchReservations = async () => {
             if (currentRoom?.id && typeof currentRoom?.id === "string") {
                 try {
-                    const data: ReservationUnavailableTimes[] = await fetchReservationTime(currentRoom?.id, selectedDate);
+                    const initialQueryParams = {
+                        date: selectedDate,
+                        fields: ["startTime", "endTime"],
+                    };
 
-                    console.log("fetchReservationTime取得結果", data);
+                    const qs = buildQueryString(initialQueryParams);
+
+                    const data: ReservationUnavailableTimes[] = await getReservations(currentRoom.id, qs);
 
                     if (data) {
                         setReservations(data);
@@ -199,10 +246,8 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
             endTimeOnly: "",
         });
 
-        const emptyBlock = document.querySelector(".empty-block");
-        const timeGridBlock = document.querySelector(".time-details");
-        emptyBlock?.classList.add("display-none");
-        timeGridBlock?.classList.remove("display-none");
+        setEmptyBlockShow(false);
+        setTimeGridBlockShow(true);
     }, [selectedDate, currentRoom]);
 
     // 今日の日付がクリックされ、経過した時間は表示しない
@@ -239,16 +284,16 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
     useEffect(() => {
         console.log("開始:", reservationStartHour, reservationStartMinutes, "終了:", reservationEndHour, reservationEndMinutes);
         if (reservationStartHour !== "--" && reservationStartMinutes !== "--" && reservationEndHour !== "--" && reservationEndMinutes !== "--") {
-            const { hours, minutes, totalMinutes } = reservationTimeCalculation(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes);
+            const { hours, minutes } = reservationTimeCalculation(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes);
             setTotalReservationHours(hours);
             setTotalReservationMinute(minutes);
-
-            const totalAmount = totalAmountCalculation(totalMinutes, currentRoom?.baseHourlyRate ?? 0);
-            setTotalAmount(totalAmount);
         } else {
             setTotalReservationHours("");
             setTotalReservationMinute("");
         }
+
+        const reservableResult = reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots);
+        setIsReservable(reservableResult);
     }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, currentRoom?.baseHourlyRate]);
 
     // セレクトボタンから作動する
@@ -284,33 +329,78 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
         }
     }, [reservationStartTimeString, reservationEndTimeString, timeSlots]);
 
-    // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservaitonDataに格納する
+    // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservationDataに格納する
     useEffect(() => {
-        if (!reservationStartDateTime && !reservationEndDateTime) {
-            return;
-        }
+        if (!reservationStartDateTime || !reservationEndDateTime) return;
+
+        const createEstimate = async () => {
+            const estimateRequestBody = {
+                storeId: currentStore!.id,
+                roomId: currentRoom!.id,
+                startTime: reservationStartDateTime,
+                endTime: reservationEndDateTime,
+                participantCount: participantCount,
+            };
+
+            try {
+                const data: Estimate = await postEstimate(estimateRequestBody);
+
+                console.log("見積もりAPI取得結果", data);
+
+                if (data) {
+                    setEstimateData(data);
+                }
+            } catch (error) {
+                console.error("見積もり情報の取得に失敗しました:", error);
+            } finally {
+                setEstimateIsLoading(false);
+            }
+        };
+
+        createEstimate();
 
         setReservationData({
             startTime: reservationStartDateTime,
             endTime: reservationEndDateTime,
             participantCount: participantCount,
-            baseTotalAmount: totalAmount,
         });
-    }, [reservationStartDateTime, reservationEndDateTime, participantCount, totalAmount]);
+    }, [reservationStartDateTime, reservationEndDateTime, participantCount]);
+
+    // 見積もりAPIから取得した合計金額を予約情報に入れる
+    useEffect(() => {
+        console.log("EstimateDataの中身", estimateData);
+
+        if (!estimateData) {
+            return;
+        }
+
+        setReservationData({
+            baseTotalAmount: estimateData?.amount,
+            regularAmount: estimateData?.regularAmount,
+            packName: estimateData?.packName,
+            packId: estimateData?.packId,
+        });
+    }, [estimateData]);
 
     return (
         <>
-            <div className="empty-block h-fit mt-6 lg:mt-10">
-                <div className="w-full mx-auto max-w-[400px] py-10 px-6 border border-dashed border-accent text-center font-semibold lg:text-2xl">日付を選択してください</div>
+            <div className={`empty-block h-fit mt-6 lg:mt-10 ${emptyBlockShow ? "" : "hidden"}`}>
+                <div className={`w-full mx-auto max-w-[400px] py-10 px-6 border border-dashed border-accent text-center font-semibold lg:text-2xl`}>日付を選択してください</div>
             </div>
-            <div className="time-details display-none">
+            <div className={`time-details ${timeGridBlockShow ? "" : "hidden"}`}>
                 <div className=" pb-[24px] mt-[24px] pb-[24px] border-b border-lightGray4 first:mt-0 lg:mt-[40px]">
                     <h2 className="text-[14px] font-bold lg:text-[18px]">利用時間</h2>
-                    <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
-                        {timeSlots.slice(0, -1).map(({ time, status, date }) => (
-                            <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} onClick={() => handleTimeSelect(time)} />
-                        ))}
-                    </div>
+                    {timeSlots && timeSlots.length > 0 ? (
+                        <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
+                            {timeSlots.slice(0, -1).map(({ time, status, date }) => (
+                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} onClick={() => handleTimeSelect(time)} />
+                            ))}
+                        </div>
+                    ) : (
+                        <>
+                            <div className="mt-2 text-center">利用できる時間がありません。</div>
+                        </>
+                    )}
                 </div>
                 <div className="flex flex-col">
                     <div className="flex flex-col py-[24px] border-b border-lightGray4 lg:flex-row lg:items-end lg:gap-x-[78px]">
@@ -487,26 +577,32 @@ export const ReservationDetails = ({ selectedDate }: ReservationDetailsProps) =>
 
                     <div className="pt-[24px]">
                         <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
-                        <div className="flex mt-[16px]">
-                            <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">通常料金</p>
-                            <div className="flex justify-between gap-x-[20px] w-full reservation-result display-none">
-                                <div>
-                                    ¥<span className="text-sm lg:text-base">{createReservationTotalAmountString(totalAmount)}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
-                                </div>
-                                <div className="flex gap-4 items-center">
-                                    {reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots) ? (
-                                        <>
-                                            <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
-                                            <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
-                                        </>
-                                    ) : (
-                                        <>
-                                            <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約可能</span>
-                                            <Image src={reservationIconPaths[2]} width={18} height={18} alt="available" />
-                                        </>
-                                    )}
-                                </div>
-                            </div>
+                        <div className={`flex items-center gap-2 mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
+                            {!estimateIsLoading ? (
+                                <>
+                                    <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
+                                    <div className="flex justify-between gap-x-[20px] w-full">
+                                        <div>
+                                            ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
+                                        </div>
+                                        <div className="flex gap-4 items-center">
+                                            {isReservable ? (
+                                                <>
+                                                    <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約可能</span>
+                                                    <Image src={reservationIconPaths[2]} width={18} height={18} alt="available" />
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
+                                                    <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <p>見積もり取得中...</p>
+                            )}
                         </div>
                     </div>
                 </div>

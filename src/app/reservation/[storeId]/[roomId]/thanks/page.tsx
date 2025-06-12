@@ -1,7 +1,7 @@
 export default function ReservationThanksPage() {
     return (
         <>
-            <div className="text-center">お問い合わせが完了しました。</div>
+            <div className="text-center">予約が完了しました。</div>
         </>
     );
 }

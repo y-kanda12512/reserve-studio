@@ -127,7 +127,7 @@ summary::marker {
 
 /*
 * =================================
-* FillCalenderのスタイル
+* FillCalendarのスタイル
 * =================================
 */
 .fc .fc-day-other .fc-daygrid-day-top {
@@ -162,6 +162,7 @@ summary::marker {
 /* 日付を枠の高さいっぱいに */
 .fc .fc-daygrid-day-frame {
     height: 100%;
+    cursor: pointer;
 }
 
 /* 日付を枠の中心に */
@@ -288,7 +289,7 @@ summary::marker {
 }
 
 .fc-prev-area {
-    background: url(/reservation/calenderPrev.png) no-repeat center center / contain;
+    background: url(/reservation/calendarPrev.png) no-repeat center center / contain;
     left: 0;
 }
 
@@ -298,12 +299,12 @@ summary::marker {
 }
 
 .fc-next-area {
-    background: url(/reservation/calenderNext.png) no-repeat center center / contain;
+    background: url(/reservation/calendarNext.png) no-repeat center center / contain;
     right: 0;
 }
 
-.fc-prev-area.focus-outline,
-.fc-next-area.focus-outline {
+.fc-prev-area:focus-within,
+.fc-next-area:focus-within {
     outline: 2px solid #3c5ada;
     border-radius: 4px;
 }
@@ -334,20 +335,6 @@ summary::marker {
     .fc-next-area:hover {
         opacity: 0.7;
     }
-}
-
-/* 予約の詳細情報を日付がクリックされるまで表示しない */
-.time-details.display-none {
-    display: none;
-}
-
-.empty-block.display-none {
-    display: none;
-}
-
-/* 予約終了分を入力するまで表示しない */
-.reservation-result.display-none {
-    display: none;
 }
 
 .inactive {

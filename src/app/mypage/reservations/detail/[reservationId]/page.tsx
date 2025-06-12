@@ -83,7 +83,7 @@ export default function ReservationDetailPage() {
                         <DetailInfoRecord label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservation?.reservationPackName ?? "通常料金"}</span>
-                                <span className="font-semibold">{reservation?.baseRoomAmount}</span>
+                                <span className="font-semibold">¥{reservation?.baseRoomAmount}</span>
                             </div>
                         </DetailInfoRecord>
                         <DetailInfoRecord label="オプション" isBold={false}>

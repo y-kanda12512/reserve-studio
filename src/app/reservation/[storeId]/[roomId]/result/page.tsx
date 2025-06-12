@@ -3,7 +3,7 @@
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { DetailInfoRecord } from "@/features/reservation/common/components/DetailInfoRecord";
+import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,34 +13,39 @@ import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useRoom } from "@/features/reservation/selectedRoom/contexts/RoomContext";
-import { getAuth } from "firebase/auth";
 import { buildQueryString } from "@/utils/buildQueryString";
-import { app } from "@/libs/firebaseConfig";
 import { ReservationUserInfo } from "@/features/entries/user/types";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { getUser } from "@/features/entries/user/api";
+import { getPrefectures } from "@/features/entries/prefecture/api";
+import { Prefecture } from "@/features/entries/prefecture/types";
+import { PaymentMethod } from "@/constants/paymentMethod";
+import { postReservation } from "@/features/entries/reservation/api";
+import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
+import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
+import { getIdToken } from "@/utils/getIdToken";
+import { Elements } from "@stripe/react-stripe-js";
+import { BlockingModalDialog } from "@/components/elements/modal/BlockingModalDialog";
+import { stripePromise } from "@/libs/stripeClient";
+import CheckoutForm from "@/features/stripe/components/CheckOutForm";
+import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const { reservationData } = useReservation();
-    const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--)");
+    const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
-    const auth = getAuth(app);
+    const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
+    const [userPrefecture, setUserPrefecture] = useState<string>("");
     const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
+    const { user, isLoading } = useAuthUser();
+    const [clientSecret, setClientSecret] = useState<string | null>(null);
 
     useAuthStatus();
-
-    const initialQueryParams = {
-        fields: ["firstName", "lastName", "firstNameKana", "lastNameKana", "streetAddress", "phoneNumber"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
-
-    const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPrivacyCheck(e.target.checked);
-    };
 
     useEffect(() => {
         if (reservationData.selectedDate) {
@@ -48,17 +53,17 @@ export default function ReservationResultPage() {
         }
     }, [reservationData.selectedDate]);
 
+    const usersQueryParams = {
+        fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "stripeCustomerId"],
+    };
+
+    const usersQueryString = buildQueryString(usersQueryParams);
+
     useEffect(() => {
-        if (auth.currentUser) {
+        if (user) {
             const fetchCurrentUser = async () => {
                 try {
-                    const response = await fetch(`/api/users/${auth.currentUser?.uid}/${qs}`, { credentials: "include" });
-
-                    if (!response.ok) {
-                        throw new Error(`Failed to fetch user: ${response.status}`);
-                    }
-
-                    const data: ReservationUserInfo = await response.json();
+                    const data: ReservationUserInfo = await getUser(user?.uid, usersQueryString);
                     console.log("取得した予約者情報", data);
                     setCurrentUser(data);
                 } catch (error) {
@@ -68,7 +73,37 @@ export default function ReservationResultPage() {
 
             fetchCurrentUser();
         }
-    }, [auth.currentUser, qs]);
+    }, [user, usersQueryString]);
+
+    const prefecturesQueryParams = {
+        fields: ["code", "name"],
+    };
+
+    const prefecturesQueryString = buildQueryString(prefecturesQueryParams);
+
+    useEffect(() => {
+        const fetchPrefectures = async () => {
+            try {
+                const data: Prefecture[] = await getPrefectures(prefecturesQueryString);
+                setPrefectures(data);
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    console.error("fetchPrefectures error:", error.message);
+                    console.error(error.stack);
+                } else {
+                    console.error("fetchPrefectures unknown error:", error);
+                }
+            }
+        };
+
+        fetchPrefectures();
+    }, [prefecturesQueryString]);
+
+    useEffect(() => {
+        if (!prefectures || !currentUser) return;
+
+        setUserPrefecture(prefectures[parseInt(currentUser?.prefectureCode, 10) - 1].name);
+    }, [prefectures, currentUser]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -89,6 +124,50 @@ export default function ReservationResultPage() {
 
         updateReservationSession(currentTime, "result", 4);
     }, []);
+
+    const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setPrivacyCheck(e.target.checked);
+    };
+
+    const handleSubmit = async () => {
+        if (!user || !currentUser || !currentStore || !currentRoom) {
+            alert("ログインまたは店舗情報がありません");
+            return;
+        }
+        const idToken = await getIdToken();
+
+        // 予約情報送信処理
+        try {
+            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
+
+            if (!idToken) return;
+            console.log("reservationPostDataの中身:", reservationPostData);
+
+            const postReservationRes: PostReservationRes = await postReservation(reservationPostData, currentRoom.id, idToken);
+            console.log("予約POSTレスポンス", postReservationRes);
+            console.log("clientSecret", postReservationRes.clientSecret);
+
+            // Webカードを選択していた場合はクライアントシークレットを保存してモーダルを出す
+            if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
+                setClientSecret(postReservationRes.clientSecret);
+            } else {
+                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+            }
+        } catch (error: unknown) {
+            alert("エラーが発生しました、しばらく経ってからお試しください。");
+            if (error instanceof Error) {
+                console.error("user error:", error.message);
+                console.error(error.stack);
+            } else {
+                console.error("user unknown error:", error);
+            }
+            return;
+        }
+    };
+
+    if (isLoading) {
+        return <p>認証中...</p>;
+    }
 
     return (
         <>
@@ -115,7 +194,7 @@ export default function ReservationResultPage() {
                             {formattedDate}
                         </DetailInfoRecord>
                         <DetailInfoRecord label="予約時間" isBold={true}>
-                            {reservationData.startTime} 〜 {reservationData.endTime}
+                            {reservationData.startTimeOnly} 〜 {reservationData.endTimeOnly}
                         </DetailInfoRecord>
                         <DetailInfoRecord label="人数" isBold={false}>
                             {reservationData.participantCount}名
@@ -168,7 +247,10 @@ export default function ReservationResultPage() {
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
                         </DetailInfoRecord>
                         <DetailInfoRecord label="住所" isBold={false}>
+                            {userPrefecture}
+                            {currentUser?.city}
                             {currentUser?.streetAddress}
+                            {currentUser?.building}
                         </DetailInfoRecord>
                         <DetailInfoRecord label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}
@@ -180,7 +262,7 @@ export default function ReservationResultPage() {
                     <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
                     <div className="flex flex-col border border-lightGray4">
                         <DetailInfoRecord label="支払い方法" isBold={false}>
-                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : reservationData.paymentMethod === "NEW_CREDIT_CARD" ? "新しいクレジットカード" : reservationData.paymentMethod === "REGISTERED_CREDIT_DEBIT_CARD" ? "登録済みのクレジットカード / デビットカード" : <></>}
+                            {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : "Web決済"}
                         </DetailInfoRecord>
                     </div>
                 </div>
@@ -223,6 +305,19 @@ export default function ReservationResultPage() {
                     </span>
                 </label>
             </div>
+
+            {clientSecret && (
+                <Elements stripe={stripePromise} options={{ clientSecret }}>
+                    <BlockingModalDialog>
+                        <CheckoutForm
+                            onComplete={() => {
+                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+                            }}
+                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
+                        />
+                    </BlockingModalDialog>
+                </Elements>
+            )}
 
             <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
         </>

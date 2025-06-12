@@ -3,7 +3,7 @@
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
+import { DetailInfoRecord } from "@/features/reservation/common/components/DetailInfoRecord";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";

@@ -20,7 +20,7 @@ export const MypageSideMenu = () => {
     };
 
     return (
-        <aside className="w-full lg:w-[26.6667%]">
+        <div className="w-full lg:w-[calc(320/1200*100%)]">
             <div className="pt-7 pr-3.5 pb-3.5 pl-3.5 border border-lightGray4 rounded-md">
                 <h2 className="p-3.5 text-[18px] font-semibold">マイページ</h2>
                 <ul>
@@ -51,6 +51,6 @@ export const MypageSideMenu = () => {
                     </li>
                 </ul>
             </div>
-        </aside>
+        </div>
     );
 };

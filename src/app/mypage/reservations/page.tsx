@@ -35,6 +35,7 @@ export default function MypageReservationsPage() {
                     const idToken = await getIdToken();
                     if (!idToken) return;
                     const data: UserReservation[] = await getUserReservations(currentUserInfo.id, qs, idToken);
+                    console.log("予約のデータ一覧確認：", data);
 
                     setReservations(data);
                 } catch (error) {
@@ -107,68 +108,59 @@ export default function MypageReservationsPage() {
 
     return (
         <>
-            <h1 className="text-lg font-semibold text-center lg:text-2xl">
-                <span>
-                    {currentUserInfo?.lastName}
-                    {currentUserInfo?.firstName}
-                </span>
-                <span>さんの予約情報</span>
-            </h1>
-            <div className="mt-6">
-                <div className="flex justify-end items-center gap-x-2.5 mt-1 text-darkGray2 text-sm font-light">
-                    <div className="text-darkGray2 text-sm font-light">表示期間：</div>
-                    <div className="relative w-fit h-fit text-darkGray2 text-sm font-light before:content-[''] before:absolute before:top-1/2 before:right-[2px] before:-translate-y-1/2 before:z-10 before:w-0 before:h-0 before:border-solid before:border-t-[7px] before:border-r-[5.5px] before:border-b-0 before:border-l-[5.5px] before:border-t-black before:border-r-transparent before:border-b-transparent before:border-l-transparent">
-                        <select name="" id="" onChange={handleChangePeriod} className="pt-1 pr-[19px] pb-1 pl-1 border-none appearance-none bg-transparent">
-                            <option value="all">全ての期間</option>
-                            <option value="1m">1ヶ月間</option>
-                            <option value="3m">3ヶ月間</option>
-                            <option value="6m">6ヶ月間</option>
-                            <option value="1y">1年間</option>
-                        </select>
-                    </div>
+            <div className="flex justify-end items-center gap-x-2.5 mt-1 text-darkGray2 text-sm font-light">
+                <div className="text-darkGray2 text-sm font-light">表示期間：</div>
+                <div className="relative w-fit h-fit text-darkGray2 text-sm font-light before:content-[''] before:absolute before:top-1/2 before:right-[2px] before:-translate-y-1/2 before:z-10 before:w-0 before:h-0 before:border-solid before:border-t-[7px] before:border-r-[5.5px] before:border-b-0 before:border-l-[5.5px] before:border-t-black before:border-r-transparent before:border-b-transparent before:border-l-transparent">
+                    <select name="" id="" onChange={handleChangePeriod} className="pt-1 pr-[19px] pb-1 pl-1 border-none appearance-none bg-transparent">
+                        <option value="all">全ての期間</option>
+                        <option value="1m">1ヶ月間</option>
+                        <option value="3m">3ヶ月間</option>
+                        <option value="6m">6ヶ月間</option>
+                        <option value="1y">1年間</option>
+                    </select>
                 </div>
-                <div className="mt-4">
-                    <Tabs>
-                        <TabButton value="confirmed" onClick={handleChangeTab} isActive={currentTab === "confirmed"} position="first">
-                            予約中
-                        </TabButton>
-                        <TabButton value="completed" onClick={handleChangeTab} isActive={currentTab === "completed"} position="middle">
-                            利用済み
-                        </TabButton>
-                        <TabButton value="cancelled" onClick={handleChangeTab} isActive={currentTab === "cancelled"} position="last">
-                            キャンセル済み
-                        </TabButton>
-                    </Tabs>
+            </div>
+            <div className="mt-4">
+                <Tabs>
+                    <TabButton value="confirmed" onClick={handleChangeTab} isActive={currentTab === "confirmed"} position="first">
+                        予約中
+                    </TabButton>
+                    <TabButton value="completed" onClick={handleChangeTab} isActive={currentTab === "completed"} position="middle">
+                        利用済み
+                    </TabButton>
+                    <TabButton value="cancelled" onClick={handleChangeTab} isActive={currentTab === "cancelled"} position="last">
+                        キャンセル済み
+                    </TabButton>
+                </Tabs>
 
-                    {paginated && paginated.length > 0 ? (
-                        <ul className="flex flex-col gap-y-6 mt-4 lg:gap-y-8">
-                            {paginated?.map((reservation) => (
-                                <li key={reservation.id}>
-                                    <ReservationCard
-                                        reservationId={reservation.id}
-                                        reservationNumber={reservation.reservationNumber}
-                                        roomImageUrl={reservation.roomImageUrl}
-                                        storeId={reservation.storeId}
-                                        startTime={reservation.startTime}
-                                        endTime={reservation.endTime}
-                                        participantCount={reservation.participantCount}
-                                        totalAmount={reservation.totalAmount}
-                                        paymentMethodCode={reservation.paymentMethodCode}
-                                        storeName={reservation.storeName}
-                                        storePhone={reservation.storePhone}
-                                        roomName={reservation.roomName}
-                                        prefectureName={reservation.prefectureName}
-                                        areaName={reservation.areaName}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="mt-6 font-base font-bold text-center lg:mt-8 lg:font-xl">表示可能な予約がありません</p>
-                    )}
+                {paginated && paginated.length > 0 ? (
+                    <ul className="flex flex-col gap-y-6 mt-4 lg:gap-y-8">
+                        {paginated?.map((reservation) => (
+                            <li key={reservation.id}>
+                                <ReservationCard
+                                    reservationId={reservation.id}
+                                    reservationNumber={reservation.reservationNumber}
+                                    roomImageUrl={reservation.roomImageUrl}
+                                    storeId={reservation.storeId}
+                                    startTime={reservation.startTime}
+                                    endTime={reservation.endTime}
+                                    participantCount={reservation.participantCount}
+                                    totalAmount={reservation.totalAmount}
+                                    paymentMethodCode={reservation.paymentMethodCode}
+                                    storeName={reservation.storeName}
+                                    storePhone={reservation.storePhone}
+                                    roomName={reservation.roomName}
+                                    prefectureName={reservation.prefectureName}
+                                    areaName={reservation.areaName}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="mt-6 font-base font-semibold font-bold text-center lg:mt-8 lg:font-xl">現在予約中のスタジオはありません</p>
+                )}
 
-                    {statusFilterdRervations ? <Pagination totalItems={statusFilterdRervations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" /> : <></>}
-                </div>
+                {statusFilterdRervations ? <Pagination totalItems={statusFilterdRervations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" /> : <></>}
             </div>
         </>
     );

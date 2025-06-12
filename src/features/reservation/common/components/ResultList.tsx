@@ -13,7 +13,9 @@ export const ResultList = () => {
                 <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
                     <ResultRecordCommon
                         label="利用日時"
-                        value={`${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly}`}
+                        value={`${reservationData.selectedDate.split("-")[0]}/${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${
+                            reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly
+                        }`}
                         isDayInfo={true}
                     />
                     <ResultRecordCommon label={`スタジオ料金 ${reservationData.participantCount}名`} value={`¥${reservationData.baseTotalAmount.toString()}`} />

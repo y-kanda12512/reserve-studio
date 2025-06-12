@@ -34,3 +34,10 @@ export type UserReservation = {
     prefectureName: string;
     areaName: string;
 };
+
+export type PostReservationRes = {
+    id: string;
+    message: string;
+    paymentIntentId: string;
+    clientSecret: string;
+};

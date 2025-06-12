@@ -1,5 +1,5 @@
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
 import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
@@ -16,9 +16,11 @@ import { getReservations } from "@/features/entries/reservation/api";
 
 type Props = {
     selectedDate: string;
+    isReservable: boolean;
+    setIsReservable: Dispatch<SetStateAction<boolean>>;
 };
 
-export const ReservationDetails = ({ selectedDate }: Props) => {
+export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable }: Props) => {
     const { setReservationData } = useReservation();
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
@@ -289,6 +291,9 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
             setTotalReservationHours("");
             setTotalReservationMinute("");
         }
+
+        const reservableResult = reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots);
+        setIsReservable(reservableResult);
     }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, currentRoom?.baseHourlyRate]);
 
     // セレクトボタンから作動する
@@ -572,24 +577,24 @@ export const ReservationDetails = ({ selectedDate }: Props) => {
 
                     <div className="pt-[24px]">
                         <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
-                        <div className={`flex mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
+                        <div className={`flex items-center gap-2 mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
                             {!estimateIsLoading ? (
                                 <>
-                                    <p className="w-[80px] font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
-                                    <div className="flex justify-between gap-x-[20px] w-full reservation-result">
+                                    <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
+                                    <div className="flex justify-between gap-x-[20px] w-full">
                                         <div>
                                             ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
                                         </div>
                                         <div className="flex gap-4 items-center">
-                                            {reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots) ? (
-                                                <>
-                                                    <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
-                                                    <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
-                                                </>
-                                            ) : (
+                                            {isReservable ? (
                                                 <>
                                                     <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約可能</span>
                                                     <Image src={reservationIconPaths[2]} width={18} height={18} alt="available" />
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className="text-accent text-[16px] font-semibold text-sm lg:text-base">予約不可</span>
+                                                    <Image src={reservationIconPaths[1]} width={18} height={18} alt="unavailable" />
                                                 </>
                                             )}
                                         </div>

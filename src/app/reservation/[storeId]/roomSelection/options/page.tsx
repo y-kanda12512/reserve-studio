@@ -6,19 +6,31 @@ import { getSessionInfo } from "@/features/reservation/common/utils/reservationC
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { OptionsReservationSubmitArea } from "@/features/reservation/roomSelection/options/components/OptionsReservationSubmitArea";
 import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationSelectedDate } from "@/features/reservation/common/utils/reservationDateValidUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { OptionsReservationSubmitArea } from "@/features/reservation/common/options/components/OptionsReservationSubmitArea";
 
 export default function ReservationOptionPage() {
     const { currentStore } = useStore();
     const { reservationData } = useReservation();
     const pathname = usePathname();
     const router = useRouter();
+
+    const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (!reservationData.options || reservationData.options.length === 0) {
+            e.preventDefault();
+            const answer = confirm("オプション機材が選択されていませんがよろしいですか？");
+            if (!answer) return;
+        }
+
+        localStorage.removeItem("currentReservationUrl");
+
+        router.push(`/reservation/${currentStore?.id}/roomSelection/payment`);
+    };
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -53,7 +65,7 @@ export default function ReservationOptionPage() {
     return (
         <>
             <ReservationOptionsList />
-            <OptionsReservationSubmitArea />
+            <OptionsReservationSubmitArea handleSubmit={handleSubmit} />
         </>
     );
 }

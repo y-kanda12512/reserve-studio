@@ -8,7 +8,7 @@ export const DetailInfoRecord = ({ label, children, isBold }: Props) => {
     return (
         <div className="flex w-full border-b border-b-lightGray4 last:border-b-0">
             <div className="w-[86px] flex-shrink-0 pt-[13px] pr-[14px] pb-[13px] pl-[14px] text-xs font-semibold bg-darkGray6 min-h-[46px] lg:w-[144px]">{label}</div>
-            <div className={`w-full pt-[11.5px] pr-[14px] pb-[11.5px] pl-[14px] text-sm leading-[1.5] ${isBold ? "font-semibold" : "font-normal"} `}>{children}</div>
+            <div className={`w-full pt-[11.5px] pr-[14px] pb-[11.5px] pl-[14px] text-sm leading-[1.5] self-center ${isBold ? "font-semibold" : "font-normal"} `}>{children}</div>
         </div>
     );
 };

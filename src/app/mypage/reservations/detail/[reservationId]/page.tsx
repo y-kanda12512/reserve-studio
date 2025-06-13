@@ -59,7 +59,7 @@ export default function ReservationDetailPage() {
     return (
         <>
             <div className="flex flex-col gap-y-6 mt-6">
-                <div>
+                <div className="mt-4">
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
                     <div className="flex flex-col border border-lightGray4">
                         <DetailInfoRecord label="店舗名" isBold={true}>

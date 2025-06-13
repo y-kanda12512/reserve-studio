@@ -29,7 +29,6 @@ export default function ReservationPaymentPage() {
 
     const handleClick = async () => {
         setReservationData({
-            paymentMethodId: "",
             paymentMethod: paymentMethod,
         });
 
@@ -57,7 +56,7 @@ export default function ReservationPaymentPage() {
         const didRedirectByOrder = checkReservationStepOrder(2, 3, pathname, router);
         if (didRedirectByOrder) return;
 
-        setReservationData({ paymentMethod: PaymentMethod.LocalPayment, paymentMethodId: "" });
+        setReservationData({ paymentMethod: PaymentMethod.LocalPayment });
 
         updateReservationSession(currentTime, "payment", 3);
     }, []);

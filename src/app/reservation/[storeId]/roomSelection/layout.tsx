@@ -30,7 +30,7 @@ function ReservationContentBody({ children }: { children: React.ReactNode }) {
 
     const selectRoomButton = (roomId: string) => {
         setRoomId(roomId);
-        setReservationData({ startTime: "", startTimeOnly: "", endTime: "", endTimeOnly: "", participantCount: 1, baseTotalAmount: 0, packName: null, packId: "", regularAmount: 0 });
+        setReservationData({ startTime: "", startTimeOnly: "", endTime: "", endTimeOnly: "", participantCount: 1, rentalAmount: 0, packName: null, packId: "", regularAmount: 0 });
     };
 
     const hideHeaderRoutes = ["result", "thanks"];

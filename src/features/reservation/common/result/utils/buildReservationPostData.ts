@@ -18,7 +18,7 @@ export const buildReservationPostData = (reservationData: ReservationData, userI
         participantCount: reservationData.participantCount,
         totalAmount: reservationData.totalAmount,
         equipmentRentalAmount: reservationData.equipmentRentalAmount,
-        rentalAmount: reservationData.baseTotalAmount,
+        rentalAmount: reservationData.rentalAmount,
         reservationPackId: reservationData.packId,
         regularAmount: reservationData.regularAmount,
         paymentMethodCode: paymentMethodCode,

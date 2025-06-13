@@ -204,7 +204,7 @@ export default function ReservationResultPage() {
                         <DetailInfoRecord label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservationData.packName ?? "通常料金"}</span>
-                                <span className="font-semibold">¥{reservationData.baseTotalAmount.toLocaleString()}</span>
+                                <span className="font-semibold">¥{reservationData.rentalAmount.toLocaleString()}</span>
                             </div>
                         </DetailInfoRecord>
                         <DetailInfoRecord label="オプション" isBold={false}>
@@ -220,11 +220,6 @@ export default function ReservationResultPage() {
                             ) : (
                                 <p>オプション機材未選択</p>
                             )}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="消費税" isBold={false}>
-                            <div className="flex justify-end">
-                                <div className="font-semibold">¥{reservationData.taxAmount.toLocaleString()}</div>
-                            </div>
                         </DetailInfoRecord>
                         <DetailInfoRecord label="合計" isBold={false}>
                             <div className="flex justify-end">

@@ -100,7 +100,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
         setReservationData({
             startTimeOnly: `${hour}:${minute}`,
-            baseTotalAmount: 0,
+            rentalAmount: 0,
             endTime: "",
             endTimeOnly: "",
             packId: "",
@@ -121,7 +121,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
         setReservationData({
             startTimeOnly: "",
-            baseTotalAmount: 0,
+            rentalAmount: 0,
             endTime: "",
             endTimeOnly: "",
             packId: "",
@@ -144,7 +144,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         if (value === "--") {
             setReservationData({
                 startTimeOnly: "",
-                baseTotalAmount: 0,
+                rentalAmount: 0,
                 endTime: "",
                 endTimeOnly: "",
                 packId: "",
@@ -163,7 +163,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         setReservationEndHour(value);
         setReservationEndMinutes("--");
 
-        setReservationData({ baseTotalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
+        setReservationData({ rentalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
         setEstimateData(estimateDefaultData);
     };
 
@@ -172,7 +172,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         setReservationEndMinutes(value);
 
         if (value === "--") {
-            setReservationData({ baseTotalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
+            setReservationData({ rentalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
         } else {
             setReservationData({ endTimeOnly: `${reservationEndHour}:${value}` });
         }
@@ -375,7 +375,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         }
 
         setReservationData({
-            baseTotalAmount: estimateData?.amount,
+            rentalAmount: estimateData?.amount,
             regularAmount: estimateData?.regularAmount,
             packName: estimateData?.packName,
             packId: estimateData?.packId,

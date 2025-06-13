@@ -29,13 +29,9 @@ export type ReservationData = {
     // パック料金割適用前金額
     regularAmount: number;
     // パック料金割適用後金額
-    baseTotalAmount: number;
+    rentalAmount: number;
     // オプション機材合計金額
     equipmentRentalAmount: number;
-    // 消費税額
-    taxAmount: number;
-    // 合計金額（税別）
-    amountExcludingTax: number;
     // 合計金額（税込）
     totalAmount: number;
 };
@@ -52,10 +48,8 @@ export const defaultData: ReservationData = {
     options: [],
     paymentMethod: PaymentMethod.LocalPayment,
     regularAmount: 0,
-    baseTotalAmount: 0,
+    rentalAmount: 0,
     equipmentRentalAmount: 0,
-    taxAmount: 0,
-    amountExcludingTax: 0,
     totalAmount: 0,
 };
 

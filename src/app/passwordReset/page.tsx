@@ -1,15 +1,15 @@
 "use client";
 
 import { Button } from "@/components/elements/button/Button";
-import { AuthLayout } from "@/components/layouts/AuthLayout";
 import { getAuth } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { useState } from "react";
 import { app } from "@/libs/firebaseConfig";
 import { triggerPasswordResetEmail } from "@/features/passwordReset/utils/firebaseResetPassword";
-import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
 import { FirebaseError } from "firebase/app";
+import { AuthLayout } from "@/components/layouts";
+import { InputFieldLarge } from "@/components/elements/form";
 
 export default function PasswordResetPage() {
     const auth = getAuth(app);
@@ -69,9 +69,8 @@ export default function PasswordResetPage() {
                     <form onSubmit={handlePasswordResetSendEmail}>
                         <div className="flex flex-col gap-y-4">
                             <div>
-                                <AuthEmailInput setEmail={setEmail} />
+                                <InputFieldLarge type="text" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メールアドレスを入力" error={errorMessageEmail} />
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
-                                {errorMessageEmail && <p className="mt-[8px] text-sm text-red-600">{errorMessageEmail}</p>}
                             </div>
                         </div>
                         <div className="mt-[40px] lg:mt-[24px]">

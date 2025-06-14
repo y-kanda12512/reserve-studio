@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/elements/button/Button";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
+import { Button } from "@/components/elements/button";
 
 type Props = {
     isReservable: boolean;

@@ -6,11 +6,11 @@ import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
 
-type GoogleButtonProps = {
+type Props = {
     auth: Auth;
 };
 
-export const GoogleAuthButton = ({ auth }: GoogleButtonProps) => {
+export const GoogleAuthButton = ({ auth }: Props) => {
     const router = useRouter();
     const provider = new GoogleAuthProvider();
     const pathname = usePathname();

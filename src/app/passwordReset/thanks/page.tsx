@@ -1,6 +1,6 @@
 "use client";
 
-import { AuthLayout } from "@/components/layouts/AuthLayout";
+import { AuthLayout } from "@/components/layouts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

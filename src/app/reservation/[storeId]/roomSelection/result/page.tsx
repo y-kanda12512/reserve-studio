@@ -3,7 +3,6 @@
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { DetailInfoRecord } from "@/components/elements/reservation/DetailInfoRecord";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,8 +27,9 @@ import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripeClient";
 import CheckoutForm from "@/features/stripe/components/CheckOutForm";
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { BlockingModalDialog } from "@/components/elements/modal/BlockingModalDialog";
 import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
+import { BlockingModalDialog } from "@/components/elements/modal";
+import { DetailInfoRow } from "@/components/elements/table";
 
 export default function ReservationResultPage() {
     const { currentStore } = useStore();
@@ -183,31 +183,31 @@ export default function ReservationResultPage() {
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <DetailInfoRecord label="店舗名" isBold={true}>
+                        <DetailInfoRow label="店舗名" isBold={true}>
                             {currentStore?.name}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="スタジオ名" isBold={true}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="スタジオ名" isBold={true}>
                             {currentRoom?.name}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="予約日" isBold={true}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="予約日" isBold={true}>
                             {formattedDate}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="予約時間" isBold={true}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="予約時間" isBold={true}>
                             {reservationData.startTimeOnly} 〜 {reservationData.endTimeOnly}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="人数" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="人数" isBold={false}>
                             {reservationData.participantCount}名
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="駐車場" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="駐車場" isBold={false}>
                             {currentStore?.hasParking ? "あり" : "なし"}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="プラン" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservationData.packName ?? "通常料金"}</span>
                                 <span className="font-semibold">¥{reservationData.rentalAmount.toLocaleString()}</span>
                             </div>
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="オプション" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="オプション" isBold={false}>
                             {reservationData.options && reservationData.options.length > 0 ? (
                                 <div className="flex flex-col gap-y-[14px]">
                                     {reservationData.options.map((option) => (
@@ -220,44 +220,44 @@ export default function ReservationResultPage() {
                             ) : (
                                 <p>オプション機材未選択</p>
                             )}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="合計" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="合計" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="flex justify-end">
                                     <div className="font-semibold">¥{reservationData.totalAmount.toLocaleString()}</div>
                                 </div>
                             </div>
-                        </DetailInfoRecord>
+                        </DetailInfoRow>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <DetailInfoRecord label="名前" isBold={false}>
+                        <DetailInfoRow label="名前" isBold={false}>
                             {currentUser?.firstName} {currentUser?.lastName}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="名前(カナ)" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="名前(カナ)" isBold={false}>
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="住所" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="住所" isBold={false}>
                             {userPrefecture}
                             {currentUser?.city}
                             {currentUser?.streetAddress}
                             {currentUser?.building}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="電話番号" isBold={false}>
+                        </DetailInfoRow>
+                        <DetailInfoRow label="電話番号" isBold={false}>
                             {currentUser?.phoneNumber}
-                        </DetailInfoRecord>
+                        </DetailInfoRow>
                     </div>
                 </div>
 
                 <div>
                     <h2 className="pb-[14px] text-[18px] font-semibold">支払い</h2>
                     <div className="flex flex-col border border-lightGray4">
-                        <DetailInfoRecord label="支払い方法" isBold={false}>
+                        <DetailInfoRow label="支払い方法" isBold={false}>
                             {reservationData.paymentMethod === "LOCAL_PAYMENT" ? "現地決済" : "Web決済"}
-                        </DetailInfoRecord>
+                        </DetailInfoRow>
                     </div>
                 </div>
 
@@ -290,7 +290,7 @@ export default function ReservationResultPage() {
 
             <div className="mt-[24px] lg:mt-[40px]">
                 <label htmlFor="your-privacy" className="cursor-pointer">
-                    <input type="checkbox" id="your-privacy" className="reservation-privacy__input" onChange={handlePrivacyCheck} />
+                    <input type="checkbox" id="your-privacy" className="sr-only" onChange={handlePrivacyCheck} />
                     <span className="reservation-privacy__label-text">
                         <Link className="text-accent" target="_blank" href="#">
                             プライバシーポリシー

@@ -5,8 +5,8 @@ import { signOut, getAuth, onAuthStateChanged, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { useRouter } from "next/navigation";
 import { app } from "@/libs/firebaseConfig";
+import { useRouter } from "next/navigation";
 
 export const Header = () => {
     const auth = getAuth(app);

@@ -20,7 +20,7 @@ export default function RootLayout({
         <html lang="ja">
             <body className="min-h-screen flex flex-col font-sans">
                 <Header />
-                <main>
+                <main className="min-h-screen">
                     {isHome || isLogin || isSignup ? (
                         children
                     ) : (

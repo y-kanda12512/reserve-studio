@@ -1,16 +1,14 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest, context: { params: Promise<{ storeId: string }> }) {
-    const { storeId } = await context.params;
+export async function GET(req: NextRequest, { params }: { params: { storeId: string } }) {
+    const { storeId } = params;
     const queryStr = req.nextUrl.search;
 
-    const res = await fetch(`${process.env.API_URL}/stores/${storeId}/rooms${queryStr}`);
+    const response = await fetch(`${process.env.API_URL}/stores/${storeId}/rooms${queryStr}`);
 
-    console.log("部屋レスポンス確認", res);
-
-    if (!res.ok) {
-        return new Response("external api error", { status: res.status });
+    if (!response.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: response.status });
     }
 
-    return Response.json(await res.json());
+    return NextResponse.json(await response.json());
 }

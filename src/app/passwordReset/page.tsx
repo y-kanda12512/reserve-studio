@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/elements/button/Button";
 import { getAuth } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -10,6 +9,7 @@ import { triggerPasswordResetEmail } from "@/features/passwordReset/utils/fireba
 import { FirebaseError } from "firebase/app";
 import { AuthLayout } from "@/components/layouts";
 import { InputFieldLarge } from "@/components/elements/form";
+import { Button } from "@/components/elements/button";
 
 export default function PasswordResetPage() {
     const auth = getAuth(app);

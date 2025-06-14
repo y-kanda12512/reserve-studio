@@ -10,7 +10,7 @@ import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
-import { AppleAuthButton, GoogleAuthButton } from "@/components/elements/button";
+import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
 
 export const LoginForm = () => {

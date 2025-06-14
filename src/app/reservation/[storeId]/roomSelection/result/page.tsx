@@ -141,11 +141,10 @@ export default function ReservationResultPage() {
             const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
 
             if (!idToken) return;
-            console.log("reservationPostDataの中身:", reservationPostData);
+            console.log("POST前、reservationPostDataの中身:", reservationPostData);
 
             const postReservationRes: PostReservationRes = await postReservation(reservationPostData, currentRoom.id, idToken);
             console.log("予約POSTレスポンス", postReservationRes);
-            console.log("clientSecret", postReservationRes.clientSecret);
 
             // Webカードを選択していた場合はクライアントシークレットを保存してモーダルを出す
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
@@ -205,7 +204,7 @@ export default function ReservationResultPage() {
                         <DetailInfoRecord label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservationData.packName ?? "通常料金"}</span>
-                                <span className="font-semibold">{reservationData.baseTotalAmount.toLocaleString()}</span>
+                                <span className="font-semibold">¥{reservationData.rentalAmount.toLocaleString()}</span>
                             </div>
                         </DetailInfoRecord>
                         <DetailInfoRecord label="オプション" isBold={false}>
@@ -221,11 +220,6 @@ export default function ReservationResultPage() {
                             ) : (
                                 <p>オプション機材未選択</p>
                             )}
-                        </DetailInfoRecord>
-                        <DetailInfoRecord label="消費税" isBold={false}>
-                            <div className="flex justify-end">
-                                <div className="font-semibold">¥{reservationData.taxAmount.toLocaleString()}</div>
-                            </div>
                         </DetailInfoRecord>
                         <DetailInfoRecord label="合計" isBold={false}>
                             <div className="flex justify-end">

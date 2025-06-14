@@ -15,12 +15,12 @@ export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }
     useSubmitAreaObserver();
 
     useEffect(() => {
-        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.participantCount !== 0 && reservationData.baseTotalAmount !== 0 && isReservable) {
+        if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.participantCount !== 0 && reservationData.rentalAmount !== 0 && isReservable) {
             setIsDisabled(false);
         } else {
             setIsDisabled(true);
         }
-    }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.participantCount, reservationData.baseTotalAmount]);
+    }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.participantCount, reservationData.rentalAmount]);
 
     return (
         <div className="res-info-form__submit-area fixed bottom-0 left-0 w-full bg-white opacity-0 transition-all duration-300 ease-linear z-[100] js-show:opacity-100 js-show">

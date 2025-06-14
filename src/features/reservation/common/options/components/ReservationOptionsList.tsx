@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useReservation } from "../../contexts/ReservationContext";
-import { consumptionTax } from "@/constants/taxRate";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
 import { InstrumentSelection } from "../types/instrumentSelection";
@@ -135,7 +134,7 @@ export const ReservationOptionsList = () => {
         });
     };
 
-    // 合計金額を計算
+    // オプション機材合計金額を計算
     const equipmentRentalAmount = useMemo(() => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
@@ -145,20 +144,10 @@ export const ReservationOptionsList = () => {
             }, 0);
     }, [selectedInstruments, roomInstruments]);
 
-    // スタジオ料金 + オプション料金の税別合計
-    const amountExcludingTax = useMemo(() => {
-        return reservationData.baseTotalAmount + equipmentRentalAmount;
-    }, [equipmentRentalAmount, reservationData.baseTotalAmount]);
-
-    // 消費税額を計算
-    const taxAmount = useMemo(() => {
-        return amountExcludingTax * consumptionTax;
-    }, [amountExcludingTax]);
-
-    // 税込み合計
+    // スタジオ料金 + オプション料金
     const totalAmount = useMemo(() => {
-        return amountExcludingTax + taxAmount;
-    }, [amountExcludingTax, taxAmount]);
+        return reservationData.rentalAmount + equipmentRentalAmount;
+    }, [equipmentRentalAmount, reservationData.rentalAmount]);
 
     useEffect(() => {
         const updatedOptions: ReservationOption[] = Object.entries(selectedInstruments)
@@ -181,16 +170,14 @@ export const ReservationOptionsList = () => {
         setReservationData({
             options: updatedOptions,
         });
-    }, [selectedInstruments, equipmentRentalAmount, amountExcludingTax, taxAmount, totalAmount]);
+    }, [selectedInstruments, equipmentRentalAmount, totalAmount]);
 
     useEffect(() => {
         setReservationData({
             equipmentRentalAmount: equipmentRentalAmount,
-            amountExcludingTax: amountExcludingTax,
-            taxAmount: taxAmount,
             totalAmount: totalAmount,
         });
-    }, [equipmentRentalAmount, amountExcludingTax, taxAmount, totalAmount]);
+    }, [equipmentRentalAmount, totalAmount]);
 
     return (
         <>

@@ -1,71 +1,19 @@
-"use client";
+import { getEquipments } from "@/features/entries/equipment/api";
+import { StoreInstrument } from "@/features/entries/equipment/types";
+import { OptionsComponent } from "@/features/reservation/common/options/components/OptionsComponent";
+import { buildQueryString } from "@/utils/buildQueryString";
 
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { ReservationOptionsList } from "@/features/reservation/common/options/components/ReservationOptionsList";
-import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
-import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
-import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
-import { checkReservationSelectedDate } from "@/features/reservation/common/utils/reservationDateValidUtils";
-import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
-import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
-import { useAuthStatus } from "@/hooks/useAuthStatus";
-import { OptionsReservationSubmitArea } from "@/features/reservation/common/options/components/OptionsReservationSubmitArea";
+export default async function ReservationOptionPage({ params }: { params: Promise<{ storeId: string }> }) {
+    const { storeId } = await params;
+    const redirectPath = `/reservation/${storeId}/roomSelection/payment`;
 
-export default function ReservationOptionPage() {
-    const { currentStore } = useStore();
-    const { reservationData } = useReservation();
-    const pathname = usePathname();
-    const router = useRouter();
-
-    const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
-        if (!reservationData.options || reservationData.options.length === 0) {
-            e.preventDefault();
-            const answer = confirm("オプション機材が選択されていませんがよろしいですか？");
-            if (!answer) return;
-        }
-
-        localStorage.removeItem("currentReservationUrl");
-
-        router.push(`/reservation/${currentStore?.id}/roomSelection/payment`);
+    const instrumentsQueryParams = {
+        fields: ["id", "equipmentName", "categoryName", "rentalFee", "stockQuantity", "inUseCount"],
     };
+    const qs = buildQueryString(instrumentsQueryParams);
 
-    useEffect(() => {
-        const sessionData = getSessionInfo();
-        const currentTime = Date.now();
-        const allowedDuration = 30 * 60 * 1000;
+    const instruments: StoreInstrument[] = await getEquipments(storeId, qs);
+    console.log("instruments:", instruments);
 
-        localStorage.setItem("currentReservationUrl", pathname);
-
-        console.log("sessionDataの:options時点", reservationData);
-        console.log("reservationData:options時点", sessionData);
-
-        const didRedirectByDate = checkReservationSelectedDate(reservationData, `/reservation/${currentStore?.id}/roomSelection/availability`, router);
-        if (didRedirectByDate) return;
-
-        const didRedirectBySession = checkReservationSessionExpired(pathname, router);
-        if (didRedirectBySession) return;
-
-        const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
-        if (didRedirectByTimeout) return;
-
-        const didRedirectByFirstBack = reservationStepBrowserBack(3, 1, `/reservation/${currentStore?.id}/roomSelection/payment`, router);
-        if (didRedirectByFirstBack) return;
-
-        const didRedirectByOrder = checkReservationStepOrder(1, 2, pathname, router);
-        if (didRedirectByOrder) return;
-
-        updateReservationSession(currentTime, "option", 2);
-    }, []);
-
-    useAuthStatus();
-
-    return (
-        <>
-            <ReservationOptionsList />
-            <OptionsReservationSubmitArea handleSubmit={handleSubmit} />
-        </>
-    );
+    return <OptionsComponent redirectPath={redirectPath} instruments={instruments} />;
 }

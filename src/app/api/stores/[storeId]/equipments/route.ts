@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest, { params }: { params: { storeId: string } }) {
-    const { storeId } = params;
+export async function GET(req: NextRequest, { params }: { params: Promise<{ storeId: string }> }) {
+    const { storeId } = await params;
     const queryStr = req.nextUrl.search;
 
     const response = await fetch(`${process.env.API_URL}/stores/${storeId}/equipments${queryStr}`);

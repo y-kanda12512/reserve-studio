@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest, { params }: { params: { userId: string } }) {
-    const { userId } = params;
+export async function GET(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
+    const { userId } = await params;
     const queryStr = req.nextUrl.search;
 
     const response = await fetch(`${process.env.API_URL}/users/${userId}${queryStr}`);
@@ -15,8 +15,8 @@ export async function GET(req: NextRequest, { params }: { params: { userId: stri
     return NextResponse.json(await response.json());
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { userId: string } }) {
-    const { userId } = params;
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
+    const { userId } = await params;
     const authHeader = req.headers.get("authorization") || "";
     const body = await req.json();
 

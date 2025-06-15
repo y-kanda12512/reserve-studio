@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest, { params }: { params: { roomId: string } }) {
-    const { roomId } = params;
+export async function GET(req: NextRequest, { params }: { params: Promise<{ roomId: string }> }) {
+    const { roomId } = await params;
     const queryStr = req.nextUrl.search;
 
     const response = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations${queryStr}`);
@@ -13,8 +13,8 @@ export async function GET(req: NextRequest, { params }: { params: { roomId: stri
     return NextResponse.json(await response.json());
 }
 
-export async function POST(req: Request, { params }: { params: { roomId: string } }) {
-    const { roomId } = params;
+export async function POST(req: Request, { params }: { params: Promise<{ roomId: string }> }) {
+    const { roomId } = await params;
     const authHeader = req.headers.get("authorization") || "";
     const body = await req.json();
 

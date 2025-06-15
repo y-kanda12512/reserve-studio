@@ -3,7 +3,6 @@ import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
 import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
-import { useRoom } from "../../contexts/RoomContext";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
@@ -13,17 +12,18 @@ import { postEstimate } from "@/features/entries/estimate/api";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { getReservations } from "@/features/entries/reservation/api";
+import { RoomReservationInfo } from "@/features/entries/room/types";
 
 type Props = {
     selectedDate: string;
     isReservable: boolean;
     setIsReservable: Dispatch<SetStateAction<boolean>>;
+    currentRoom: RoomReservationInfo | null;
 };
 
-export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable }: Props) => {
+export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable, currentRoom }: Props) => {
     const { setReservationData } = useReservation();
     const { currentStore } = useStore();
-    const { currentRoom } = useRoom();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");
@@ -163,7 +163,14 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         setReservationEndHour(value);
         setReservationEndMinutes("--");
 
-        setReservationData({ rentalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
+        setReservationData({
+            rentalAmount: 0,
+            endTime: "",
+            endTimeOnly: "",
+            packId: "",
+            packName: "",
+            regularAmount: 0,
+        });
         setEstimateData(estimateDefaultData);
     };
 
@@ -172,9 +179,18 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         setReservationEndMinutes(value);
 
         if (value === "--") {
-            setReservationData({ rentalAmount: 0, endTime: "", endTimeOnly: "", packId: "", packName: "", regularAmount: 0 });
+            setReservationData({
+                rentalAmount: 0,
+                endTime: "",
+                endTimeOnly: "",
+                packId: "",
+                packName: "",
+                regularAmount: 0,
+            });
         } else {
-            setReservationData({ endTimeOnly: `${reservationEndHour}:${value}` });
+            setReservationData({
+                endTimeOnly: `${reservationEndHour}:${value}`,
+            });
         }
     };
 
@@ -375,8 +391,8 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         }
 
         setReservationData({
-            rentalAmount: estimateData?.amount,
             regularAmount: estimateData?.regularAmount,
+            rentalAmount: estimateData?.amount,
             packName: estimateData?.packName,
             packId: estimateData?.packId,
         });

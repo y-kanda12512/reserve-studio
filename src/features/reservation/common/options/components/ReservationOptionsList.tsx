@@ -1,50 +1,23 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useReservation } from "../../contexts/ReservationContext";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
 import { InstrumentSelection } from "../types/instrumentSelection";
-import { buildQueryString } from "@/utils/buildQueryString";
 import { ResultList } from "../../components/ResultList";
-import { getEquipments } from "@/features/entries/equipment/api";
 import { StoreInstrument } from "@/features/entries/equipment/types";
 
-export const ReservationOptionsList = () => {
+type Props = {
+    instruments: StoreInstrument[];
+};
+
+export const ReservationOptionsList = ({ instruments }: Props) => {
     const { reservationData, setReservationData } = useReservation();
-    const { storeId } = useParams();
-    const [roomInstruments, setStoreInstruments] = useState<StoreInstrument[]>([]);
     const [selectedInstruments, setSelectedInstruments] = useState<Record<string, InstrumentSelection>>({});
 
-    const initialQueryParams = {
-        fields: ["id", "equipmentName", "categoryName", "rentalFee", "stockQuantity", "inUseCount"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
-
-    useEffect(() => {
-        if (storeId && typeof storeId === "string") {
-            const fetchStoreInstruments = async () => {
-                try {
-                    const data: StoreInstrument[] | null = await getEquipments(storeId, qs);
-
-                    if (data !== null && data !== undefined) {
-                        setStoreInstruments(data);
-                        console.log("fetchしたスタジオ機材データの中身:", data);
-                    } else {
-                        console.log("No data returned from API");
-                    }
-                } catch (error: unknown) {
-                    console.log(error instanceof Error ? error.message : "Unknown error");
-                }
-            };
-            fetchStoreInstruments();
-        }
-    }, [storeId, qs]);
-
     // カテゴリごとにグループ化
-    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(roomInstruments), [roomInstruments]);
+    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(instruments), [instruments]);
 
     // チェックボックス変更時のハンドラー
     const handleCheckboxChange = (instrumentId: string) => {
@@ -139,10 +112,10 @@ export const ReservationOptionsList = () => {
         return Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
-                const instrument = roomInstruments.find((inst) => inst.id === id);
+                const instrument = instruments.find((inst) => inst.id === id);
                 return instrument ? sum + instrument.rentalFee * selection.quantity : sum;
             }, 0);
-    }, [selectedInstruments, roomInstruments]);
+    }, [selectedInstruments, instruments]);
 
     // スタジオ料金 + オプション料金
     const totalAmount = useMemo(() => {
@@ -153,7 +126,7 @@ export const ReservationOptionsList = () => {
         const updatedOptions: ReservationOption[] = Object.entries(selectedInstruments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {
-                const instrument = roomInstruments.find((inst) => inst.id === id);
+                const instrument = instruments.find((inst) => inst.id === id);
                 return instrument
                     ? {
                           id: instrument.id,

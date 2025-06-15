@@ -1,9 +1,5 @@
 "use client";
 
-import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
-import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
-import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
-import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { z } from "zod";
@@ -12,13 +8,15 @@ import { app } from "@/libs/firebaseConfig";
 import Link from "next/link";
 import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignupEmail";
 import { FirebaseError } from "firebase/app";
+import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
+import { InputFieldLarge } from "@/components/elements/form";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
 
-    const [email, setEmail] = useState("");
-    const [errorMessageEmail, setErrorMessageEmail] = useState("");
+    const [email, setEmail] = useState<string>("");
+    const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
     const router = useRouter();
 
     useEffect(() => {
@@ -86,9 +84,8 @@ export const SignupForm = () => {
                     <form onSubmit={handleSubmit}>
                         <div className="flex flex-col gap-y-4">
                             <div>
-                                <AuthEmailInput setEmail={setEmail} />
+                                <InputFieldLarge type="text" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メールアドレスを入力" error={errorMessageEmail} />
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
-                                {errorMessageEmail && <p className="mt-[8px] text-sm text-red-600">{errorMessageEmail}</p>}
                             </div>
                         </div>
                         <div className="mt-[40px] lg:mt-[24px]">

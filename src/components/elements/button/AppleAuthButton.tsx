@@ -6,11 +6,11 @@ import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
 
-type AppleAuthButtonProps = {
+type Props = {
     auth: Auth;
 };
 
-export const AppleAuthButton = ({ auth }: AppleAuthButtonProps) => {
+export const AppleAuthButton = ({ auth }: Props) => {
     const router = useRouter();
     const provider = new OAuthProvider("apple.com");
     const pathname = usePathname();

@@ -1,10 +1,5 @@
 "use client";
 
-import { GoogleAuthButton } from "@/components/elements/auth/GoogleAuthButton";
-import { AppleAuthButton } from "@/components/elements/auth/AppleAuthButton";
-import { AuthEmailInput } from "@/components/elements/auth/AuthEmailInput";
-import { AuthPasswordInput } from "@/components/elements/auth/AuthPasswordInput";
-import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -15,6 +10,8 @@ import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
+import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
+import { InputFieldLarge } from "@/components/elements/form";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -25,10 +22,10 @@ export const LoginForm = () => {
         .min(8, "パスワードは8文字以上で入力してください")
         .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]+$/, "英字と数字を含む必要があります");
 
-    const [email, setEmail] = useState("");
-    const [errorMessageEmail, setErrorMessageEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [errorMessagePassword, setErrorMessagePassword] = useState("");
+    const [email, setEmail] = useState<string>("");
+    const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
+    const [errorMessagePassword, setErrorMessagePassword] = useState<string>("");
     const router = useRouter();
 
     useEffect(() => {
@@ -140,13 +137,11 @@ export const LoginForm = () => {
                     <form onSubmit={handleSubmit}>
                         <div className="flex flex-col gap-y-4">
                             <div>
-                                <AuthEmailInput setEmail={setEmail} />
+                                <InputFieldLarge type="text" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メールアドレスを入力" error={errorMessageEmail} />
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
-                                {errorMessageEmail && <p className="mt-[8px] text-sm text-red-600">{errorMessageEmail}</p>}
                             </div>
                             <div>
-                                <AuthPasswordInput setPassword={setPassword} />
-                                {errorMessagePassword && <p className="mt-[8px] text-sm text-red-600">{errorMessagePassword}</p>}
+                                <InputFieldLarge type="password" name="password" value={email} onChange={(e) => setPassword(e.target.value)} placeholder="パスワードを入力" error={errorMessagePassword} />
                             </div>
                         </div>
                         <div className="mt-[40px] lg:mt-[24px]">

@@ -1,4 +1,4 @@
-import { Button } from "@/components/elements/button/Button";
+import { Button } from "@/components/elements/button";
 import { useSubmitAreaObserver } from "@/features/reservation/common/hooks/useSubmitAreaObserver";
 
 type Props = {

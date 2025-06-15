@@ -19,10 +19,8 @@ import { DuplicateUserError } from "@/errors";
 import { postUser } from "@/features/entries/user/api";
 import { getPrefectures } from "@/features/entries/prefecture/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
-import { InputField } from "@/components/elements/form/InputField";
-import { SelectField } from "@/components/elements/form/SelectField";
-import { RadioField } from "@/components/elements/form/RadioField";
-import { Button } from "@/components/elements/button/Button";
+import { InputField, RadioField, SelectField } from "@/components/elements/form";
+import { Button } from "@/components/elements/button";
 
 export const UserInformationForm = () => {
     const auth = getAuth(app);
@@ -465,17 +463,17 @@ export const UserInformationForm = () => {
 
                     {/* 市区町村郡 */}
                     <SignupProfileRecord label="市区町村郡">
-                        <InputField name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} error={errors.city} />
+                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="東京都" error={errors.city} />
                     </SignupProfileRecord>
 
                     {/* 町域・番地 */}
                     <SignupProfileRecord label="町域・番地">
-                        <InputField name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} error={errors.streetAddress} />
+                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="新宿区西新宿3丁目7-30" error={errors.streetAddress} />
                     </SignupProfileRecord>
 
                     {/* 建物名 */}
                     <SignupProfileRecord label="建物名">
-                        <InputField name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} error={errors.building} />
+                        <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
                     </SignupProfileRecord>
 
                     {!socialLoginFlag && (

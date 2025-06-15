@@ -1,37 +1,10 @@
 import { ReservationPostData } from "./types";
 
 export const getReservation = async (reservationId: string, qs?: string) => {
-    try {
-        const res = await fetch(`/api/reservations/${reservationId}${qs ? `?${qs}` : ""}`);
+    const response = await fetch(`/api/reservations/${reservationId}${qs ? `?${qs}` : ""}`);
 
-        if (!res.ok) {
-            throw new Error(`Failed to fetch reservations: ${res.status}`);
-        }
-
-        const data = await res.json();
-        return data;
-    } catch (error: unknown) {
-        console.error("予約データの取得に失敗しました:", error);
-        throw error;
-    }
-};
-
-export const getReservation = async (reservationId: string, qs?: string) => {
-    try {
-        const res = await fetch(`/api/reservations/${reservationId}${qs ? `?${qs}` : ""}`);
-
-        if (!res.ok) {
-            throw new Error(`Failed to fetch reservations: ${res.status}`);
-        }
-
-        const data = await res.json();
-        return data;
-    } catch (error: unknown) {
-        console.error("予約データの取得に失敗しました:", error);
-        throw error;
-    }
     if (!response.ok) {
-        throw new Error(`Failed to get reservations: ${response.status}`);
+        throw new Error(`Failed to get reservation: ${response.status}`);
     }
 
     return response.json();

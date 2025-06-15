@@ -80,17 +80,10 @@ summary::marker {
 }
 
 /* 予約最終画面チェックボックス */
-.reservation-privacy__input {
-    width: 1px;
-    height: 1px;
-    position: absolute;
-    clip: rect(0, 0, 0, 0);
-    overflow: hidden;
-}
-.reservation-privacy__input:checked + span::before {
+.sr-only:checked + span::before {
     opacity: 0;
 }
-.reservation-privacy__input:checked + span::after {
+.sr-only:checked + span::after {
     opacity: 1;
 }
 .reservation-privacy__label-text {

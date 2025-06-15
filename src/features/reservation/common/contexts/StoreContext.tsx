@@ -1,9 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { buildQueryString } from "@/utils/buildQueryString";
-import { getStore } from "@/features/entries/store/api";
+import { createContext, useContext } from "react";
 import { ReservationStoreInfo } from "@/features/entries/store/types";
 
 type StoreContextType = {
@@ -12,33 +9,7 @@ type StoreContextType = {
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
-    const { storeId } = useParams();
-    const [currentStore, setCurrentStore] = useState<ReservationStoreInfo | null>(null);
-
-    const initialQueryParams = {
-        fields: ["id", "name", "hasParking"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
-
-    useEffect(() => {
-        if (storeId && typeof storeId === "string") {
-            const fetchStore = async () => {
-                try {
-                    const data: ReservationStoreInfo = await getStore(storeId, qs);
-
-                    console.log("fetchした店舗データの中身", data);
-                    setCurrentStore(data);
-                } catch (error) {
-                    console.log(error instanceof Error ? error.message : "Unknown error");
-                }
-            };
-
-            fetchStore();
-        }
-    }, [storeId, qs]);
-
+export const StoreProvider = ({ children, currentStore }: { children: React.ReactNode; currentStore: ReservationStoreInfo | null }) => {
     return <StoreContext.Provider value={{ currentStore }}>{children}</StoreContext.Provider>;
 };
 

@@ -6,32 +6,34 @@ import { ReservationOption } from "../options/types/reservationOption";
 
 // ReservationData 型の定義
 export type ReservationData = {
-    // STEP1
+    // 選択日付（YYYY-MM-DD形式）
     selectedDate: string;
+    // 予約開始時刻
     startTime?: string;
+    // 予約終了時刻
     endTime?: string;
+    // 予約人数
     participantCount: number;
-    baseTotalAmount: number;
+    // パック名
     packName?: string | null;
+    // パックID
     packId: string | null;
-
-    // 予約の開始時刻と終了時刻（HH:MMの形式）
+    // 予約開始時刻（HH:MMの形式）
     startTimeOnly?: string;
+    // 予約終了時刻（HH:MMの形式）
     endTimeOnly?: string;
-
-    // post用で入れる
-    regularAmount: number;
-
-    // STEP2
+    // オプション機材リスト
     options: ReservationOption[];
-    equipmentRentalAmount: number;
-    amountExcludingTax: number;
-    taxAmount: number;
-    totalAmount: number;
-
-    // STEP3
+    // 支払い方法
     paymentMethod: PaymentMethod;
-    paymentMethodId: string;
+    // パック料金割適用前金額
+    regularAmount: number;
+    // パック料金割適用後金額
+    rentalAmount: number;
+    // オプション機材合計金額
+    equipmentRentalAmount: number;
+    // 合計金額（税込）
+    totalAmount: number;
 };
 
 export const defaultData: ReservationData = {
@@ -39,23 +41,16 @@ export const defaultData: ReservationData = {
     startTime: "",
     endTime: "",
     participantCount: 1,
-    baseTotalAmount: 0,
     packName: null,
     packId: "",
-
     startTimeOnly: "",
     endTimeOnly: "",
-
-    regularAmount: 0,
-
     options: [],
-    equipmentRentalAmount: 0,
-    amountExcludingTax: 0,
-    taxAmount: 0,
-    totalAmount: 0,
-
     paymentMethod: PaymentMethod.LocalPayment,
-    paymentMethodId: "",
+    regularAmount: 0,
+    rentalAmount: 0,
+    equipmentRentalAmount: 0,
+    totalAmount: 0,
 };
 
 interface ReservationContextProps {

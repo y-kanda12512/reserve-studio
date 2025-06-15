@@ -1,46 +1,28 @@
 import { ReservationPostData } from "./types";
 
 export const getReservations = async (roomId: string, qs?: string) => {
-    try {
-        const res = await fetch(`/api/rooms/${roomId}/reservations${qs ? `?${qs}` : ""}`);
+    const response = await fetch(`/api/rooms/${roomId}/reservations${qs ? `?${qs}` : ""}`);
 
-        if (!res.ok) {
-            throw new Error(`Failed to fetch reservations: ${res.status}`);
-        }
-
-        const data = await res.json();
-        return data;
-    } catch (error: unknown) {
-        console.error("都道府県データの取得に失敗しました:", error);
-        throw error;
+    if (!response.ok) {
+        throw new Error(`Failed to get reservations: ${response.status}`);
     }
+
+    return response.json();
 };
 
 export const postReservation = async (reservationPostData: ReservationPostData, roomId: string, idToken: string) => {
-    try {
-        const res = await fetch(`/api/rooms/${roomId}/reservations`, {
-            method: "POST",
-            headers: {
-                authorization: `${idToken}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(reservationPostData),
-        });
+    const response = await fetch(`/api/rooms/${roomId}/reservations`, {
+        method: "POST",
+        headers: {
+            authorization: `${idToken}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(reservationPostData),
+    });
 
-        console.log("reservationsPostレスポンス結果", res);
-
-        console.log("レスポンスのBODY", res.body);
-
-        if (!res.ok) {
-            const errorBody = await res.json().catch(() => ({}));
-            console.error("予約情報送信エラー:", res.status, errorBody);
-            throw new Error(`予約情報送信に失敗しました (status: ${res.status})`);
-        }
-
-        const data = await res.json();
-        return data;
-    } catch (error) {
-        console.error("予約情報送信に失敗しました:", error);
-        throw error;
+    if (!response.ok) {
+        throw new Error(`Failed to post reservation: ${response.status}`);
     }
+
+    return response.json();
 };

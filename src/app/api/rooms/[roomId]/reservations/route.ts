@@ -1,45 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest, context: { params: Promise<{ roomId: string }> }) {
-    const { roomId } = await context.params;
+export async function GET(req: NextRequest, { params }: { params: Promise<{ roomId: string }> }) {
+    const { roomId } = await params;
     const queryStr = req.nextUrl.search;
 
-    const res = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations${queryStr}`);
+    const response = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations${queryStr}`);
 
-    console.log("予約レスポンス確認", res);
-
-    if (!res.ok) {
-        return new Response("external api error", { status: res.status });
+    if (!response.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: response.status });
     }
 
-    return Response.json(await res.json());
+    return NextResponse.json(await response.json());
 }
 
-export async function POST(req: Request, context: { params: Promise<{ roomId: string }> }) {
-    const { roomId } = await context.params;
+export async function POST(req: Request, { params }: { params: Promise<{ roomId: string }> }) {
+    const { roomId } = await params;
     const authHeader = req.headers.get("authorization") || "";
     const body = await req.json();
 
-    try {
-        const res = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: authHeader,
-            },
-            body: JSON.stringify(body),
-        });
+    const response = await fetch(`${process.env.API_URL}/rooms/${roomId}/reservations`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: authHeader,
+        },
+        body: JSON.stringify(body),
+    });
 
-        if (!res.ok) {
-            const text = await res.text();
-            console.error("External API error:", res.status, text);
-            return NextResponse.json({ error: "予約登録に失敗しました", detail: text }, { status: res.status });
-        }
-
-        const data = await res.json();
-        return NextResponse.json(data, { status: 201 });
-    } catch (err) {
-        console.error("Network or unexpected error:", err);
-        return NextResponse.json({ error: "サーバー側で予期せぬエラーが発生しました" }, { status: 500 });
+    if (!response.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: response.status });
     }
+
+    return NextResponse.json(await response.json());
 }

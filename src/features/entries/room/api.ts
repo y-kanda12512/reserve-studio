@@ -1,31 +1,19 @@
 export const getRoom = async (roomId: string, qs?: string) => {
-    try {
-        const res = await fetch(`/api/rooms/${roomId}${qs ? `?${qs}` : ""}`);
+    const response = await fetch(`${process.env.API_URL}/rooms/${roomId}${qs ? `?${qs}` : ""}`);
 
-        if (!res.ok) {
-            throw new Error(`Failed to fetch room: ${res.status}`);
-        }
-
-        const data = await res.json();
-        return data;
-    } catch (error: unknown) {
-        console.error("部屋情報の取得に失敗しました:", error);
-        throw error;
+    if (!response.ok) {
+        throw new Error(`Failed to get room: ${response.status}`);
     }
+
+    return response.json();
 };
 
 export const getRooms = async (storeId: string, qs?: string) => {
-    try {
-        const res = await fetch(`/api/stores/${storeId}/rooms${qs ? `?${qs}` : ""}`);
+    const response = await fetch(`${process.env.API_URL}/stores/${storeId}/rooms${qs ? `?${qs}` : ""}`);
 
-        if (!res.ok) {
-            throw new Error(`Failed to fetch rooms: ${res.status}`);
-        }
-
-        const data = await res.json();
-        return data;
-    } catch (error: unknown) {
-        console.error("部屋情報の取得に失敗しました:", error);
-        throw error;
+    if (!response.ok) {
+        throw new Error(`Failed to get rooms: ${response.status}`);
     }
+
+    return response.json();
 };

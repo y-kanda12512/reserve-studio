@@ -4,7 +4,7 @@ export type ReservationUserInfo = {
     lastName: string;
     firstNameKana: string;
     lastNameKana: string;
-    prefectureCode: string;
+    prefectureName: string;
     city: string;
     streetAddress: string;
     building: string;

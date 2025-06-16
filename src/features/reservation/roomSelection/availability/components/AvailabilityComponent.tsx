@@ -26,6 +26,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     localStorage.removeItem("currentReservationUrl");
 
     const handleSubmit = () => {
+        localStorage.setItem("currentReservationUrl", redirectPath);
         router.push(redirectPath);
     };
 

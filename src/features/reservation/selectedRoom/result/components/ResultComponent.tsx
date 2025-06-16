@@ -11,18 +11,12 @@ import { useEffect, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
-import { buildQueryString } from "@/utils/buildQueryString";
 import { ReservationUserInfo } from "@/features/entries/user/types";
-import { useAuthStatus } from "@/hooks/useAuthStatus";
-import { useAuthUser } from "@/hooks/useAuthUser";
-import { getUser } from "@/features/entries/user/api";
-import { getPrefectures } from "@/features/entries/prefecture/api";
-import { Prefecture } from "@/features/entries/prefecture/types";
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { postReservation } from "@/features/entries/reservation/api";
 import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
-import { getIdToken } from "@/utils/getIdToken";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripeClient";
 import CheckoutForm from "@/features/stripe/components/CheckOutForm";
@@ -31,79 +25,25 @@ import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";
 import { useRoom } from "../../contexts/RoomContext";
 
-export const ResultComponent = () => {
+type Props = {
+    currentUser: ReservationUserInfo | null;
+};
+
+export const ResultComponent = ({ currentUser }: Props) => {
     const { currentStore } = useStore();
     const { currentRoom } = useRoom();
     const { reservationData } = useReservation();
     const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
-    const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
-    const [userPrefecture, setUserPrefecture] = useState<string>("");
-    const [currentUser, setCurrentUser] = useState<ReservationUserInfo | null>(null);
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
-    const { user, isLoading } = useAuthUser();
     const [clientSecret, setClientSecret] = useState<string | null>(null);
-
-    useAuthStatus();
 
     useEffect(() => {
         if (reservationData.selectedDate) {
             setFormattedDate(formatSelectedDate(reservationData.selectedDate));
         }
     }, [reservationData.selectedDate]);
-
-    const usersQueryParams = {
-        fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "stripeCustomerId"],
-    };
-
-    const usersQueryString = buildQueryString(usersQueryParams);
-
-    useEffect(() => {
-        if (user) {
-            const fetchCurrentUser = async () => {
-                try {
-                    const data: ReservationUserInfo = await getUser(user?.uid, usersQueryString);
-                    console.log("取得した予約者情報", data);
-                    setCurrentUser(data);
-                } catch (error) {
-                    console.log(error instanceof Error ? error.message : "Unknown error");
-                }
-            };
-
-            fetchCurrentUser();
-        }
-    }, [user, usersQueryString]);
-
-    const prefecturesQueryParams = {
-        fields: ["code", "name"],
-    };
-
-    const prefecturesQueryString = buildQueryString(prefecturesQueryParams);
-
-    useEffect(() => {
-        const fetchPrefectures = async () => {
-            try {
-                const data: Prefecture[] = await getPrefectures(prefecturesQueryString);
-                setPrefectures(data);
-            } catch (error: unknown) {
-                if (error instanceof Error) {
-                    console.error("fetchPrefectures error:", error.message);
-                    console.error(error.stack);
-                } else {
-                    console.error("fetchPrefectures unknown error:", error);
-                }
-            }
-        };
-
-        fetchPrefectures();
-    }, [prefecturesQueryString]);
-
-    useEffect(() => {
-        if (!prefectures || !currentUser) return;
-
-        setUserPrefecture(prefectures[parseInt(currentUser?.prefectureCode, 10) - 1].name);
-    }, [prefectures, currentUser]);
 
     useEffect(() => {
         const sessionData = getSessionInfo();
@@ -130,11 +70,11 @@ export const ResultComponent = () => {
     };
 
     const handleSubmit = async () => {
-        if (!user || !currentUser || !currentStore || !currentRoom) {
+        if (!currentUser || !currentStore || !currentRoom) {
             alert("ログインまたは店舗情報がありません");
             return;
         }
-        const idToken = await getIdToken();
+        const idToken = await getIdTokenByClient();
 
         // 予約情報送信処理
         try {
@@ -151,7 +91,7 @@ export const ResultComponent = () => {
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
                 setClientSecret(postReservationRes.clientSecret);
             } else {
-                router.push("/reservation/thanks");
+                router.push(`/reservation/thanks`);
             }
         } catch (error: unknown) {
             alert("エラーが発生しました、しばらく経ってからお試しください。");
@@ -164,10 +104,6 @@ export const ResultComponent = () => {
             return;
         }
     };
-
-    if (isLoading) {
-        return <p>認証中...</p>;
-    }
 
     return (
         <>
@@ -242,7 +178,7 @@ export const ResultComponent = () => {
                             {currentUser?.firstNameKana} {currentUser?.lastNameKana}
                         </DetailInfoRow>
                         <DetailInfoRow label="住所" isBold={false}>
-                            {userPrefecture}
+                            {currentUser?.prefectureName}
                             {currentUser?.city}
                             {currentUser?.streetAddress}
                             {currentUser?.building}
@@ -306,9 +242,9 @@ export const ResultComponent = () => {
                     <BlockingModalDialog>
                         <CheckoutForm
                             onComplete={() => {
-                                router.push("/reservation/thanks");
+                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
                             }}
-                            redirectPath={"/reservation/thanks"}
+                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
                         />
                     </BlockingModalDialog>
                 </Elements>

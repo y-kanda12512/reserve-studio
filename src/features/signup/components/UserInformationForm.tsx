@@ -11,7 +11,7 @@ import { Prefecture } from "@/features/entries/prefecture/types";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { fetchAddressByPostalcode } from "../utils/addressByPostalcode";
 import { SignupUserFormData } from "../types/signupUserFormData";
-import { getIdToken } from "@/utils/getIdToken";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "../types/address";
@@ -209,7 +209,7 @@ export const UserInformationForm = () => {
         setErrorMessage(null);
         console.log("handleSubmit処理実行中");
 
-        const idToken = await getIdToken();
+        const idToken = await getIdTokenByClient();
         if (!idToken) {
             console.warn("ID トークンが取得できませんでした");
             return;

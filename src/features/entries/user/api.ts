@@ -1,19 +1,18 @@
 import { DuplicateUserError } from "@/errors";
 import { SignupUserData } from "../../signup/types/signupUserData";
 
-export const getUser = async (userId: string, qs?: string) => {
-    const response = await fetch(`/api/users/${userId}${qs ? `?${qs}` : ""}`);
+export async function getUser(userId: string, qs: string = "", init?: RequestInit & { next?: NextFetchRequestConfig }) {
+    const url = typeof window === "undefined" ? `${process.env.API_URL}/users/${userId}${qs ? `?${qs}` : ""}` : `/api/users/${userId}${qs ? `?${qs}` : ""}`;
 
-    if (response.status === 404) {
-        return null;
-    }
+    console.log("urlの中身：", url);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get user: ${response.status}`);
-    }
+    const response = await fetch(url, init);
+
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Failed to get user: ${response.status}`);
 
     return response.json();
-};
+}
 
 export const postUser = async (signupUserData: SignupUserData, idToken: string) => {
     const response = await fetch("/api/users", {

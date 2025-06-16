@@ -6,6 +6,7 @@ import { buildQueryString } from "@/utils/buildQueryString";
 export default async function ReservationProviderLayout({ children, params }: { children: React.ReactNode; params: Promise<{ storeId: string }> }) {
     const { storeId } = await params;
     const storeQueryString = buildQueryString({ fields: ["id", "name", "hasParking"] });
+
     const currentStore = await getStore(storeId, storeQueryString);
 
     return (

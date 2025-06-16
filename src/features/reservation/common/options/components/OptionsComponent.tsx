@@ -10,7 +10,6 @@ import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@
 import { checkReservationSelectedDate } from "@/features/reservation/common/utils/reservationDateValidUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
-import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { OptionsReservationSubmitArea } from "@/features/reservation/common/options/components/OptionsReservationSubmitArea";
 import { StoreInstrument } from "@/features/entries/equipment/types";
 
@@ -41,8 +40,6 @@ export const OptionsComponent = ({ redirectPath, instruments }: Props) => {
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
 
-        localStorage.setItem("currentReservationUrl", pathname);
-
         console.log("sessionDataの:options時点", reservationData);
         console.log("reservationData:options時点", sessionData);
 
@@ -63,8 +60,6 @@ export const OptionsComponent = ({ redirectPath, instruments }: Props) => {
 
         updateReservationSession(currentTime, "option", 2);
     }, []);
-
-    useAuthStatus();
 
     return (
         <>

@@ -12,7 +12,6 @@ import { updateReservationSession } from "@/features/reservation/common/utils/re
 import { ResultList } from "@/features/reservation/common/components/ResultList";
 import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
 import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
-import { useAuthStatus } from "@/hooks/useAuthStatus";
 import { PaymentReservationSubmitArea } from "@/features/reservation/common/payment/components/PaymentReservationSubmitArea";
 
 type Props = {
@@ -24,8 +23,6 @@ export const PaymentComponent = ({ redirectPath }: Props) => {
     const pathname = usePathname();
     const router = useRouter();
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.WebPayment);
-
-    useAuthStatus();
 
     const handleClick = async () => {
         setReservationData({

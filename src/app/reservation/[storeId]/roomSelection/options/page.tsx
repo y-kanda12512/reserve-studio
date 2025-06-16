@@ -1,6 +1,7 @@
 import { getEquipments } from "@/features/entries/equipment/api";
 import { StoreInstrument } from "@/features/entries/equipment/types";
 import { OptionsComponent } from "@/features/reservation/common/options/components/OptionsComponent";
+import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
 import { buildQueryString } from "@/utils/buildQueryString";
 
 export default async function ReservationOptionPage({ params }: { params: Promise<{ storeId: string }> }) {
@@ -15,5 +16,10 @@ export default async function ReservationOptionPage({ params }: { params: Promis
     const instruments: StoreInstrument[] = await getEquipments(storeId, qs);
     console.log("instruments:", instruments);
 
-    return <OptionsComponent redirectPath={redirectPath} instruments={instruments} />;
+    return (
+        <>
+            <AuthRedirectLogin />
+            <OptionsComponent redirectPath={redirectPath} instruments={instruments} />
+        </>
+    );
 }

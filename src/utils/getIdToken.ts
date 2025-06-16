@@ -1,65 +1,27 @@
-import Cookies from "js-cookie";
+import { cookies } from "next/headers";
 
-const isProd = process.env.NODE_ENV === "production";
+export const getIdToken = async () => {
+    const cookieStore = await cookies();
+    const idToken = cookieStore.get("idToken")?.value;
+    const expiresAt = cookieStore.get("tokenExpired")?.value;
+    const expiredDate = Date.parse(expiresAt !== undefined ? expiresAt : "");
+    const now = Date.now();
 
-// クッキーオプション（本番では secure、開発では false）
-const cookieOptions = {
-    secure: isProd, // 本番環境のみ HTTPS で送信
-    sameSite: "strict" as const,
-};
+    if (idToken && now <= expiredDate) return idToken;
 
-/** ─────────────────────────────────────────────────────────
- *  Firebase SecureToken で refresh_token → id_token を再発行
- *  @param refreshToken ブラウザに保存している refreshToken
- *  @returns { id_token, expires_in } 形式のレスポンス
- * ───────────────────────────────────────────────────────── */
-const refreshIdToken = async (refreshToken: string): Promise<{ id_token: string; expires_in: string }> => {
+    const refreshToken = cookieStore.get("refreshToken")?.value;
     const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${process.env.NEXT_PUBLIC_APIKEY}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "post",
+        headers: {
+            "Content-Type": "application/json",
+        },
         body: JSON.stringify({
             grant_type: "refresh_token",
             refresh_token: refreshToken,
         }),
     });
 
-    if (!res.ok) throw new Error("トークン再発行に失敗しました");
-    return res.json();
-};
+    const json = await res.json();
 
-/** ─────────────────────────────────────────────────────────
- *  ブラウザ Cookie から idToken を取得
- *    1. 有効な idToken があればそれを返す
- *    2. 有効期限切れなら refreshToken で再発行 → Cookie を更新
- *    3. refreshToken が無ければ undefined を返す（＝未ログイン扱い）
- * ───────────────────────────────────────────────────────── */
-export const getIdToken = async (): Promise<string | undefined> => {
-    // Cookie から現在のトークン情報を取得
-    const idToken = Cookies.get("idToken");
-    const expiresAt = Cookies.get("tokenExpired");
-    const now = Date.now();
-
-    // 現在のトークンがまだ有効ならそのまま返す
-    if (idToken && expiresAt && now < Number(expiresAt)) {
-        return idToken;
-    }
-
-    // 期限切れ → refreshToken で再発行
-    const refreshToken = Cookies.get("refreshToken");
-
-    if (!refreshToken) {
-        return undefined;
-    }
-
-    // Firebase へリフレッシュ要求
-    const { id_token, expires_in } = await refreshIdToken(refreshToken);
-
-    // 新しいトークンを Cookie に保存して返却
-    const newExpiresAt = now + parseInt(expires_in, 10) * 1000;
-
-    // フロント JS から書き込むため httpOnly は付けられない
-    Cookies.set("idToken", id_token, cookieOptions);
-    Cookies.set("tokenExpired", String(newExpiresAt), cookieOptions);
-
-    return id_token;
+    return json.id_token;
 };

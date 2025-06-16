@@ -141,7 +141,7 @@ export const LoginForm = () => {
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
                             </div>
                             <div>
-                                <InputFieldLarge type="password" name="password" value={email} onChange={(e) => setPassword(e.target.value)} placeholder="パスワードを入力" error={errorMessagePassword} />
+                                <InputFieldLarge type="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="パスワードを入力" error={errorMessagePassword} />
                             </div>
                         </div>
                         <div className="mt-[40px] lg:mt-[24px]">

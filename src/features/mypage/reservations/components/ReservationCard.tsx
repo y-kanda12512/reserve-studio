@@ -121,7 +121,7 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
                         </div>
                     </div>
                 </div>
-                <div className="flex justify-between flex-col mt-2 lg:flex-row lg:mt-4">
+                <div className="flex justify-between flex-col mt-4 lg:flex-row lg:mt-6">
                     <div className="w-full lg:w-[48.627%]">
                         <Button onClick={handleDetailButton}>詳細を見る</Button>
                     </div>

@@ -1,3 +1,8 @@
+export type MyPageUserName = {
+    firstName: string;
+    lastName: string;
+};
+
 export type ReservationUserInfo = {
     id: string;
     firstName: string;

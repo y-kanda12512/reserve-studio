@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAuth, onAuthStateChanged, User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, signOut, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
@@ -33,8 +33,10 @@ export const Header = () => {
             destroyCookie(null, "idToken");
             destroyCookie(null, "tokenExpired");
             destroyCookie(null, "refreshToken");
-            auth.signOut();
-            router.push("/login");
+
+            await signOut(auth);
+
+            router.replace("/login");
             alert("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);

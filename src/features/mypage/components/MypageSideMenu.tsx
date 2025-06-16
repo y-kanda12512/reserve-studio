@@ -1,7 +1,7 @@
 "use client";
 
 import { app } from "@/libs/firebaseConfig";
-import { getAuth } from "firebase/auth";
+import { getAuth, signOut } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { destroyCookie } from "nookies";
@@ -19,8 +19,9 @@ export const MypageSideMenu = () => {
             destroyCookie(null, "tokenExpired");
             destroyCookie(null, "refreshToken");
 
-            auth.signOut();
-            router.push("/login");
+            await signOut(auth);
+
+            router.replace("/login");
             alert("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);

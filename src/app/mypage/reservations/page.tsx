@@ -4,17 +4,20 @@ import MypageReservationsList from "@/features/mypage/reservations/components/My
 import { buildQueryString } from "@/utils/buildQueryString";
 import { getIdToken } from "@/utils/getIdToken";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export default async function MypageReservationsPage() {
     const cookieStore = await cookies();
     const userId = cookieStore.get("userID")?.value;
+    if (!userId) redirect("/login");
+
     const idToken = await getIdToken();
     const reservationsQueryParams = {
         status: "confirmed,completed,cancelled",
         fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"],
     };
     const reservationsQueryString = buildQueryString(reservationsQueryParams);
-    const reservations: UserReservation[] = await getUserReservations(userId!, reservationsQueryString, idToken);
+    const reservations: UserReservation[] = await getUserReservations(userId, reservationsQueryString, idToken);
 
     return <MypageReservationsList reservations={reservations} />;
 }

@@ -133,7 +133,7 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                         戻る
                     </Button>
                 </div>
-                <div className="w-full lg:max-w-[300px]">
+                <div className={`w-full lg:max-w-[300px] ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
                     <Button intent="confirm">予約を取り消す</Button>
                 </div>
             </div>

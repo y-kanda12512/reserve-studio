@@ -41,6 +41,7 @@ export type UserReservationDetail = {
     id: string;
     storeName: string;
     roomName: string;
+    status: string;
     startTime: string;
     endTime: string;
     participantCount: number;

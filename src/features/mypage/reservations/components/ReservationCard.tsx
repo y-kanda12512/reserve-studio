@@ -18,9 +18,10 @@ type Props = {
     roomImageUrl: string;
     prefectureName: string;
     areaName: string;
+    isInactive: boolean;
 };
 
-export const ReservationCard = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName }: Props) => {
+export const ReservationCard = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
     const reservationDateOnly = startTime.split("T")[0];
     const weekDay = getWeekday(reservationDateOnly);
     const [year, month, day] = reservationDateOnly.split("-");
@@ -125,7 +126,7 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
                     <div className="w-full lg:w-[48.627%]">
                         <Button onClick={handleDetailButton}>詳細を見る</Button>
                     </div>
-                    <div className="w-full lg:w-[48.627%] mt-4 lg:mt-0">
+                    <div className={`w-full lg:w-[48.627%] mt-4 lg:mt-0 ${isInactive ? "hidden" : ""}`}>
                         <Button intent="cancel" onClick={handleReservationPatch}>
                             予約の取り消し
                         </Button>

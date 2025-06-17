@@ -18,14 +18,7 @@ body.no-scroll {
     visibility: visible;
     display: block;
 }
-/* 予約送信ボタン切り替え */
-.submit-btn.inactive {
-    background: #d9d9d9;
-    border-color: transparent;
-    color: #fff;
-    pointer-events: none;
-}
-.res-info-form__submit-area.js-show {
+.submit-area.js-show {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;

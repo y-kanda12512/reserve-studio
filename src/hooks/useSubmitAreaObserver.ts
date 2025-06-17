@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 export const useSubmitAreaObserver = () => {
     useEffect(() => {
-        const submitArea = document.querySelector<HTMLElement>(".res-info-form__submit-area");
+        const submitArea = document.querySelector<HTMLElement>(".submit-area");
         const footer = document.getElementById("footer");
         if (!submitArea || !footer) {
             console.warn("useSubmitAreaObserver: 対象要素が見つかりませんでした");

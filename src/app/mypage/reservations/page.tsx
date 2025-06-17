@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 
 export default async function MypageReservationsPage() {
     const cookieStore = await cookies();
-    const userId = cookieStore.get("userID")?.value;
+    const userId = cookieStore.get("userId")?.value;
     if (!userId) redirect("/login");
 
     const idToken = await getIdToken();

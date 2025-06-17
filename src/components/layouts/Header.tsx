@@ -29,7 +29,7 @@ export const Header = () => {
         e.preventDefault();
 
         try {
-            destroyCookie(null, "userID");
+            destroyCookie(null, "userId");
             destroyCookie(null, "idToken");
             destroyCookie(null, "tokenExpired");
             destroyCookie(null, "refreshToken");

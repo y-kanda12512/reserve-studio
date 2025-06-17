@@ -1,5 +1,5 @@
 import { getUser } from "@/features/entries/user/api";
-import { MyPageUserName } from "@/features/entries/user/types";
+import { MypageUserName } from "@/features/entries/user/types";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { cookies } from "next/headers";
@@ -7,14 +7,14 @@ import { redirect } from "next/navigation";
 
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {
     const cookieStore = await cookies();
-    const userId = cookieStore.get("userID")?.value;
+    const userId = cookieStore.get("userId")?.value;
     if (!userId) redirect("/login");
 
     const usersQueryParams = {
         fields: ["firstName", "lastName"],
     };
     const usersQueryString = buildQueryString(usersQueryParams);
-    const currentUserInfo: MyPageUserName = await getUser(userId, usersQueryString);
+    const currentUserInfo: MypageUserName = await getUser(userId, usersQueryString);
 
     return (
         <>

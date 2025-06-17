@@ -1,4 +1,4 @@
-import { Button } from "@/components/elements/button/Button";
+import { Button } from "@/components/elements/button";
 import { getWeekday } from "@/utils/dateUtils";
 import Image from "next/image";
 import { useRouter } from "next/navigation";

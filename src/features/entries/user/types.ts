@@ -1,4 +1,4 @@
-export type MyPageUserName = {
+export type MypageUserName = {
     firstName: string;
     lastName: string;
 };

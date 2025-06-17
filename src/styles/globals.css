@@ -360,3 +360,7 @@ input[type="number"].appearance-none {
         font-size: 18px !important;
     }
 }
+
+.splide__slide.is-active {
+    border-color: #3c5ada !important;
+}

@@ -21,7 +21,7 @@ const periodList = [
     { value: "12", text: "1年間" },
 ];
 
-export default function MypageReservationsList({ reservations }: Props) {
+export default function ReservationsList({ reservations }: Props) {
     const [currentTab, setCurrentTab] = useState<TabKey>("confirmed");
     const [currentPeriod, setCurrentPeriod] = useState<PeriodOption>("all");
     const [currentPage, setCurrentPage] = useState(1);

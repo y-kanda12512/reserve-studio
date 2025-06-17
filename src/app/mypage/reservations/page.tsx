@@ -1,6 +1,6 @@
 import { getUserReservations } from "@/features/entries/reservation/api";
 import { UserReservation } from "@/features/entries/reservation/types";
-import MypageReservationsList from "@/features/mypage/reservations/components/MypageReservationsList";
+import ReservationsList from "@/features/mypage/reservations/components/ReservationsList";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { getIdToken } from "@/utils/getIdToken";
 import { cookies } from "next/headers";
@@ -19,5 +19,5 @@ export default async function MypageReservationsPage() {
     const reservationsQueryString = buildQueryString(reservationsQueryParams);
     const reservations: UserReservation[] = await getUserReservations(userId, reservationsQueryString, idToken);
 
-    return <MypageReservationsList reservations={reservations} />;
+    return <ReservationsList reservations={reservations} />;
 }

@@ -22,8 +22,8 @@ export default async function MypageLayout({ children }: { children: React.React
                 <div className="w-full lg:w-[calc(800/1200*100%)]">
                     <h1 className="text-lg font-semibold text-center lg:text-2xl">
                         <span>
-                            {currentUserInfo?.firstName}
                             {currentUserInfo?.lastName}
+                            {currentUserInfo?.firstName}
                         </span>
                         <span>さんの予約情報</span>
                     </h1>

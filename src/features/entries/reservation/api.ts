@@ -1,7 +1,7 @@
 import { ReservationPostData } from "./types";
 
 export const getReservation = async (reservationId: string, qs?: string) => {
-    const response = await fetch(`/api/reservations/${reservationId}${qs ? `?${qs}` : ""}`);
+    const response = await fetch(`${process.env.API_URL}/reservations/${reservationId}${qs ? `?${qs}` : ""}`);
 
     if (!response.ok) {
         throw new Error(`Failed to get reservation: ${response.status}`);

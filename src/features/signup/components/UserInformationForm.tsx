@@ -8,8 +8,6 @@ import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
 import { Prefecture } from "@/features/entries/prefecture/types";
-import { buildQueryString } from "@/utils/buildQueryString";
-import { fetchAddressByPostalcode } from "../utils/addressByPostalcode";
 import { SignupUserFormData } from "../types/signupUserFormData";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import Cookies from "js-cookie";
@@ -17,19 +15,22 @@ import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "../types/address";
 import { DuplicateUserError } from "@/errors";
 import { postUser } from "@/features/entries/user/api";
-import { getPrefectures } from "@/features/entries/prefecture/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
+import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
 
-export const UserInformationForm = () => {
+type Props = {
+    prefectures: Prefecture[];
+};
+
+export const UserInformationForm = ({ prefectures }: Props) => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(true);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [isInactive, setIsInactive] = useState<boolean>(true);
-    const [prefectures, setPrefectures] = useState<Prefecture[] | undefined>(undefined);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [formData, setFormData] = useState<SignupUserFormData>({
         id: "",
@@ -48,30 +49,6 @@ export const UserInformationForm = () => {
         building: "",
         password: "",
     });
-
-    const initialQueryParams = {
-        fields: ["code", "name"],
-    };
-
-    const qs = buildQueryString(initialQueryParams);
-
-    useEffect(() => {
-        const fetchPrefectures = async () => {
-            try {
-                const data: Prefecture[] = await getPrefectures(qs);
-                setPrefectures(data);
-            } catch (error: unknown) {
-                if (error instanceof Error) {
-                    console.error("fetchPrefectures error:", error.message);
-                    console.error(error.stack);
-                } else {
-                    console.error("fetchPrefectures unknown error:", error);
-                }
-            }
-        };
-
-        fetchPrefectures();
-    }, [qs]);
 
     useEffect(() => {
         const loadAddress = async () => {

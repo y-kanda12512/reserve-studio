@@ -36,4 +36,5 @@ export type UserBasicInfo = {
     building: string;
     newsletterFlag: boolean;
     isTwoFactorEnabled: boolean;
+    isNotificationEnabled: boolean;
 };

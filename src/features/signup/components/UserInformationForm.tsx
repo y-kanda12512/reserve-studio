@@ -12,7 +12,7 @@ import { SignupUserFormData } from "../types/signupUserFormData";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
-import { Address } from "../types/address";
+import { Address } from "../../../types/address";
 import { DuplicateUserError } from "@/errors";
 import { postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";

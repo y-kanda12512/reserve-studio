@@ -12,7 +12,7 @@ import { SignupUserFormData } from "../types/signupUserFormData";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
-import { Address } from "../types/address";
+import { Address } from "../../../types/address";
 import { DuplicateUserError } from "@/errors";
 import { postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
@@ -394,7 +394,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                                 月
                             </div>
                             <div className="flex items-center gap-x-2">
-                                <SelectField name="birth-month" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
+                                <SelectField name="birth-day" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
                                     <option value="">--</option>
                                     {[...Array(31)].map((_, i) => {
                                         const day = String(i + 1).padStart(2, "0");

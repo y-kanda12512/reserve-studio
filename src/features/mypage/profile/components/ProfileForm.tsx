@@ -320,7 +320,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                 </Link>
             </div>
             <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
-                <Button type="submit" onClick={handleSubmitButtonClick} disabled={isInactive}>
+                <Button type="submit" onClick={handleSubmitButtonClick} isDisabled={isInactive}>
                     確認画面へ
                 </Button>
             </div>

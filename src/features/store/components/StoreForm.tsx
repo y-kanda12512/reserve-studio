@@ -1,12 +1,13 @@
 "use client";
 
 import { StoreDetail } from "@/features/entries/store/types";
+import Image from "next/image";
+import Link from "next/link";
 
 export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
-
     if (!currentStore) {
         return <p>Loading...</p>;
-    };
+    }
 
     const { rooms } = currentStore;
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
@@ -19,18 +20,12 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                 <div className="flex flex-col lg:flex-row lg:items-center lg:gap-3.5">
                     <h1 className="text-base font-bold max-w-[300px] sm:max-w-[200px] lg:max-w-[400px]">{currentStore.name}</h1>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed overflow-hidden line-clamp-1 lg:text-base">
-                    {currentStore.catchText}
-                </p>
+                <p className="mt-2 text-sm leading-relaxed overflow-hidden line-clamp-1 lg:text-base">{currentStore.catchText}</p>
             </div>
             <div className="mt-6 flex flex-col gap-5 lg:flex-row lg:gap-5">
                 <div className="w-full lg:w-2/3">
                     <div className="rounded-md overflow-hidden">
-                        <img
-                            src={currentStore.thumbnailImageUrl || noImage}
-                            alt="店舗シングルページ"
-                            className="w-full block object-cover"
-                        />
+                        <Image src={currentStore.thumbnailImageUrl || noImage} width={800} height={560} alt="店舗シングルページ" className="w-full block object-cover" />
                     </div>
                     <p className="mt-3.5 text-sm font-light leading-relaxed lg:mt-6 lg:text-base">{currentStore.description}</p>
                     {rooms && rooms.length > 0 && (
@@ -38,21 +33,13 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                             <h2 className="text-lg font-bold pb-2 border-b border-gray-200">スタジオ選択</h2>
                             <div className="mt-3.5 grid grid-cols-2 gap-2">
                                 {rooms.map((room) => (
-                                    <a
-                                        key={room.id}
-                                        href={`/stores/${currentStore.id}/rooms/${room.id}`}
-                                        className="relative rounded-lg overflow-hidden w-full h-[98px]"
-                                    >
-                                        <img
-                                            src={room.imageUrl1 || noImage}
-                                            alt={room.name}
-                                            className="w-full h-full object-cover"
-                                        />
+                                    <Link key={room.id} href={`/stores/${currentStore.id}/rooms/${room.id}`} className="relative rounded-lg overflow-hidden w-full h-[98px]">
+                                        <Image src={room.imageUrl1 || noImage} alt={room.name} width={153} height={98} className="w-full h-full object-cover" />
                                         <div className="absolute inset-0 bg-black bg-opacity-60 flex flex-col items-center justify-center gap-1 p-2 text-white text-center">
                                             <span className="block font-bold text-base">{room.name}</span>
                                             <span className="block text-xs">（{room.floorArea}帖）</span>
                                         </div>
-                                    </a>
+                                    </Link>
                                 ))}
                             </div>
                         </div>
@@ -66,7 +53,9 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">営業時間</div>
-                                <div className="text-sm lg:text-base">{currentStore.businessHourStart}～{currentStore.businessHourEnd}</div>
+                                <div className="text-sm lg:text-base">
+                                    {currentStore.businessHourStart}～{currentStore.businessHourEnd}
+                                </div>
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">所在地</div>
@@ -81,13 +70,7 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                     <section className="mt-9 lg:mt-12">
                         <h2 className="text-lg font-bold pb-2 border-b border-gray-200 lg:text-xl lg:pb-[14px]">アクセス</h2>
                         <div className="mt-3.5 relative w-full aspect-[4/3] lg:aspect-[16/9]">
-                            <iframe
-                                className="absolute inset-0 w-full h-full"
-                                referrerPolicy="no-referrer-when-downgrade"
-                                src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}&q=${address}`}
-                                allowFullScreen
-                                loading="lazy"
-                            />
+                            <iframe className="absolute inset-0 w-full h-full" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}&q=${address}`} allowFullScreen loading="lazy" />
                         </div>
                     </section>
                     <section className="mt-9 lg:mt-12">
@@ -108,21 +91,13 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                         <h2 className="text-lg font-bold pb-2 border-b border-gray-200">スタジオ選択</h2>
                         <div className="mt-3.5 grid grid-cols-2 gap-2">
                             {rooms.map((room) => (
-                                <a
-                                    key={room.id}
-                                    href={`/stores/${currentStore.id}/rooms/${room.id}`}
-                                    className="relative rounded-lg overflow-hidden w-full h-[98px]"
-                                >
-                                    <img
-                                        src={room.imageUrl1 || noImage}
-                                        alt={room.name}
-                                        className="w-full h-full object-cover"
-                                    />
+                                <Link key={room.id} href={`/stores/${currentStore.id}/rooms/${room.id}`} className="relative rounded-lg overflow-hidden w-full h-[98px]">
+                                    <Image src={room.imageUrl1 || noImage} alt={room.name} width={153} height={98} className="w-full h-full object-cover" />
                                     <div className="absolute inset-0 bg-black bg-opacity-60 flex flex-col items-center justify-center gap-1 p-2 text-white text-center">
                                         <span className="block font-bold text-base">{room.name}</span>
                                         <span className="block text-xs">（{room.floorArea}帖）</span>
                                     </div>
-                                </a>
+                                </Link>
                             ))}
                         </div>
                     </div>

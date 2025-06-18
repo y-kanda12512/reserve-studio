@@ -7,13 +7,13 @@ import { PictureSlider } from "@/components/elements/form/PictureSlider";
 import { useRouter } from "next/navigation";
 import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 
-export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDetail, currentRoom: RoomDetail }) => {
+export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDetail; currentRoom: RoomDetail }) => {
     const router = useRouter();
     useSubmitAreaObserver();
 
-    if ((!currentStore) || (!currentRoom)) {
+    if (!currentStore || !currentRoom) {
         return <p>Loading...</p>;
-    };
+    }
 
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
     const fullAddress = `${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}${currentStore.addressLine2}`;
@@ -30,22 +30,12 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                 <div className="flex flex-col lg:flex-row lg:items-center lg:gap-3.5">
                     <h1 className="text-base font-bold max-w-[300px] sm:max-w-[200px] lg:max-w-[400px]">{currentStore.name}</h1>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed overflow-hidden line-clamp-1 lg:text-base">
-                    {currentStore.catchText}
-                </p>
+                <p className="mt-2 text-sm leading-relaxed overflow-hidden line-clamp-1 lg:text-base">{currentStore.catchText}</p>
             </div>
             <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:gap-4">
                 <div className="w-full lg:w-2/3">
                     <div className="rounded-md overflow-hidden">
-                        <PictureSlider
-                            name={currentRoom.name}
-                            pictures={[
-                                currentRoom.imageUrl1 || noImage,
-                                currentRoom.imageUrl2 || noImage,
-                                currentRoom.imageUrl3 || noImage,
-                                currentRoom.imageUrl4 || noImage,
-                            ]}
-                        />
+                        <PictureSlider name={currentRoom.name} pictures={[currentRoom.imageUrl1 || noImage, currentRoom.imageUrl2 || noImage, currentRoom.imageUrl3 || noImage, currentRoom.imageUrl4 || noImage]} />
                     </div>
                     <p className="mt-3.5 text-sm font-light leading-relaxed lg:mt-6 lg:text-base">{currentStore.description}</p>
                     <section className="mt-9 lg:mt-12">
@@ -57,7 +47,9 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">営業時間</div>
-                                <div className="text-sm lg:text-base">{currentStore.businessHourStart}～{currentStore.businessHourEnd}</div>
+                                <div className="text-sm lg:text-base">
+                                    {currentStore.businessHourStart}～{currentStore.businessHourEnd}
+                                </div>
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">所在地</div>
@@ -72,13 +64,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                     <section className="mt-9 lg:mt-12">
                         <h2 className="text-lg font-bold pb-2 border-b border-gray-200 lg:text-xl lg:pb-[14px]">アクセス</h2>
                         <div className="mt-3.5 relative w-full aspect-[4/3] lg:aspect-[16/9]">
-                            <iframe
-                                className="absolute inset-0 w-full h-full"
-                                referrerPolicy="no-referrer-when-downgrade"
-                                src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}&q=${address}`}
-                                allowFullScreen
-                                loading="lazy"
-                            />
+                            <iframe className="absolute inset-0 w-full h-full" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}&q=${address}`} allowFullScreen loading="lazy" />
                         </div>
                     </section>
                     <section className="mt-9 lg:mt-12">
@@ -103,9 +89,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                             </div>
                             <div className="mt-2 flex items-center space-x-2">
                                 <h2 className="text-base lg:text-md">料金</h2>
-                                <span className="text-base font-bold lg:text-lg">
-                                    ￥{(currentRoom.baseHourlyRate).toLocaleString()}
-                                </span>
+                                <span className="text-base font-bold lg:text-lg">￥{currentRoom.baseHourlyRate.toLocaleString()}</span>
                                 <span className="text-sm lg:text-base">/時間</span>
                             </div>
                         </div>

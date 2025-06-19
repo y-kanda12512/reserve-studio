@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
@@ -25,6 +27,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
     const { setReservationData } = useReservation();
     const { currentStore } = useStore();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
+    const [isLoadingReservations, setIsLoadingReservations] = useState(true);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");
 
@@ -228,6 +231,8 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
         const fetchReservations = async () => {
             if (currentRoom?.id && typeof currentRoom?.id === "string") {
+                setIsLoadingReservations(true);
+
                 try {
                     const initialQueryParams = {
                         date: selectedDate,
@@ -243,6 +248,9 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                     }
                 } catch (error) {
                     console.error("予約情報の取得に失敗しました:", error);
+                    setReservations([]);
+                } finally {
+                    setIsLoadingReservations(false);
                 }
             }
         };
@@ -269,7 +277,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
     // 今日の日付がクリックされ、経過した時間は表示しない
     // 最終時間を終了時刻で選べるように予約時間をセットする
     useEffect(() => {
-        if (!currentRoom || !operatingHourStartDate || !operatingHourEndDate) return;
+        if (!currentRoom || !operatingHourStartDate || !operatingHourEndDate || reservations === null) return;
 
         // 店舗の営業時間のみで算出した予約枠
         const businessHoursReservableSlots = reservableTimeOutputBusinessHours(operatingHourStartDate, operatingHourEndDate, currentRoom.availableStartMinute ?? "00");
@@ -406,16 +414,16 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
             <div className={`time-details ${timeGridBlockShow ? "" : "hidden"}`}>
                 <div className=" pb-[24px] mt-[24px] pb-[24px] border-b border-lightGray4 first:mt-0 lg:mt-[40px]">
                     <h2 className="text-[14px] font-bold lg:text-[18px]">利用時間</h2>
-                    {timeSlots && timeSlots.length > 0 ? (
+                    {isLoadingReservations ? (
+                        <p className="mt-2 text-center">読み込み中...</p>
+                    ) : timeSlots && timeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
                             {timeSlots.slice(0, -1).map(({ time, status, date }) => (
                                 <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} onClick={() => handleTimeSelect(time)} />
                             ))}
                         </div>
                     ) : (
-                        <>
-                            <div className="mt-2 text-center">利用できる時間がありません。</div>
-                        </>
+                        <p className="mt-2 text-center">利用できる時間がありません。</p>
                     )}
                 </div>
                 <div className="flex flex-col">

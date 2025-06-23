@@ -32,7 +32,7 @@ export const postUser = async (signupUserData: SignupUserData, idToken: string) 
     }
 };
 
-export const patchUser = async (userId: string, idToken: string, updates: Record<string, unknown>) => {
+export const patchUser = async (userId: string, updates: Record<string, unknown>, idToken: string) => {
     const response = await fetch(`/api/users/${userId}`, {
         method: "PATCH",
         headers: {

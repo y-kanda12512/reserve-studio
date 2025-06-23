@@ -32,4 +32,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ us
     if (!response.ok) {
         return NextResponse.json({ error: "Internal error" }, { status: response.status });
     }
+
+    return NextResponse.json(await response.json());
 }

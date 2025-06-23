@@ -13,6 +13,8 @@ import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
 import { Address } from "@/types/address";
 import Link from "next/link";
 import { Button } from "@/components/elements/button";
+import { useMypageContext } from "../../contexts/MypageContext";
+import { useRouter } from "next/navigation";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -20,6 +22,8 @@ type Props = {
 };
 
 export const ProfileForm = ({ userInfo, prefectures }: Props) => {
+    const router = useRouter();
+    const { setProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [formData, setFormData] = useState<UserProfileData>({
@@ -37,6 +41,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         building: userInfo.building ?? "",
         isNotificationEnabled: userInfo.isNotificationEnabled ?? false,
     });
+    const [prefectureName, setPrefectureName] = useState<string>("");
 
     const schema = z.object({
         firstName: z.string().nonempty("名を入力してください"),
@@ -72,6 +77,10 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         streetAddress: z.string().nonempty("番地を入力してください"),
         building: z.string().optional(),
     });
+
+    useEffect(() => {
+        setPrefectureName(prefectures[parseInt(userInfo.prefectureCode, 10) - 1].name);
+    }, [prefectures, userInfo.prefectureCode]);
 
     useEffect(() => {
         const { firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress } = formData;
@@ -137,7 +146,44 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             setErrors(fieldErrors);
             return;
         }
+
         setErrors({});
+        setProfileData({
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            firstNameKana: formData.firstNameKana,
+            lastNameKana: formData.lastNameKana,
+            gender: formData.gender,
+            dateOfBirth: formData.dateOfBirth,
+            postalCode: formData.postalCode,
+            prefectureCode: formData.prefectureCode,
+            prefectureName: prefectureName,
+            city: formData.city,
+            streetAddress: formData.streetAddress,
+            building: formData.building,
+            isNotificationEnabled: formData.isNotificationEnabled,
+        });
+
+        localStorage.setItem(
+            "patchProfileData",
+            JSON.stringify({
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                firstNameKana: formData.firstNameKana,
+                lastNameKana: formData.lastNameKana,
+                gender: formData.gender,
+                dateOfBirth: formData.dateOfBirth,
+                postalCode: formData.postalCode,
+                prefectureCode: formData.prefectureCode,
+                prefectureName: prefectureName,
+                city: formData.city,
+                streetAddress: formData.streetAddress,
+                building: formData.building,
+                isNotificationEnabled: formData.isNotificationEnabled,
+            })
+        );
+
+        router.push("/mypage/profile/confirm");
     };
 
     return (
@@ -202,13 +248,11 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                                 {errors.lastNameKana && <p className="text-textAttention text-xs mt-1">{errors.lastNameKana}</p>}
                             </div>
                             <div>
-                                <div>
-                                    <div className="flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-4">
-                                        <p className="w-[28px] shrink-0">メイ</p>
-                                        <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" />
-                                    </div>
-                                    {errors.firstNameKana && <p className="text-textAttention text-xs mt-1">{errors.firstNameKana}</p>}
+                                <div className="flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-4">
+                                    <p className="w-[28px] shrink-0">メイ</p>
+                                    <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" />
                                 </div>
+                                {errors.firstNameKana && <p className="text-textAttention text-xs mt-1">{errors.firstNameKana}</p>}
                             </div>
                         </div>
                     </ProfileInfoRow>
@@ -276,7 +320,16 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     </ProfileInfoRow>
                     <ProfileInfoRow label="都道府県">
                         <div className="flex items-center justify-between gap-x-2">
-                            <SelectField name="prefectureCode" value={formData.prefectureCode} onChange={(e) => setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }))} error={errors.prefectureCode} className="max-w-[180px]">
+                            <SelectField
+                                name="prefectureCode"
+                                value={formData.prefectureCode}
+                                onChange={(e) => {
+                                    setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }));
+                                    setPrefectureName(e.target.options[e.target.selectedIndex].text);
+                                }}
+                                error={errors.prefectureCode}
+                                className="max-w-[180px]"
+                            >
                                 <option value="">--</option>
                                 {prefectures?.map((prefecture) => (
                                     <option key={prefecture.code} value={String(prefecture.code)}>

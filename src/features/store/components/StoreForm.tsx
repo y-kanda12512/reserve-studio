@@ -6,10 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
-    if (!currentStore) {
-        return <p>Loading...</p>;
-    };
-
     const { rooms } = currentStore;
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
     const fullAddress = `${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}${currentStore.addressLine2}`;

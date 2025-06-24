@@ -12,10 +12,6 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
     const router = useRouter();
     useSubmitAreaObserver();
 
-    if (!currentStore || !currentRoom) {
-        return <p>Loading...</p>;
-    };
-
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
     const fullAddress = `${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}${currentStore.addressLine2}`;
     const noImage = "/common/noImage.png";

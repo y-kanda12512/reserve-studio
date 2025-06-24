@@ -14,7 +14,7 @@ export default async function MailChangePage() {
     const usersQueryString = buildQueryString(usersQueryParams);
     if (!userId) return;
     const userInfo: UserBasicInfo = await getUser(userId, usersQueryString);
-    console.log(userInfo);
+
     return (
         <div className="text-darkGray1 text-sm">
             <MailChangeForm userInfo={userInfo}/>

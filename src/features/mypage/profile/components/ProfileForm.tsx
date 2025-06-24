@@ -10,11 +10,12 @@ import { useEffect, useState } from "react";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { UserProfileData } from "../types/userProfileData";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
-import { Address } from "@/types/address";
+import { Address } from "@/types";
 import Link from "next/link";
 import { Button } from "@/components/elements/button";
 import { useMypageContext } from "../../contexts/MypageContext";
 import { useRouter } from "next/navigation";
+import { getAuth } from "firebase/auth";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -22,6 +23,11 @@ type Props = {
 };
 
 export const ProfileForm = ({ userInfo, prefectures }: Props) => {
+    const auth = getAuth();
+    const user = auth.currentUser;
+    const hasNonPasswordProvider = user?.providerData.some(
+        (provider) => provider.providerId !== 'password'
+    );
     const router = useRouter();
     const { setProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
@@ -194,25 +200,25 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.email}</p>
-                            <ProfileChangeLinkButton href="/mypage/mailChange" />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/mailChange")} disabled={hasNonPasswordProvider}/>
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="パスワード">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">**********</p>
-                            <ProfileChangeLinkButton href="" />
+                            <ProfileChangeLinkButton />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="電話番号">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.phoneNumber}</p>
-                            <ProfileChangeLinkButton href="" />
+                            <ProfileChangeLinkButton />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="2段階認証">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.isTwoFactorEnabled ? "認証済み" : "未認証"}</p>
-                            <ProfileChangeLinkButton href="" />
+                            <ProfileChangeLinkButton />
                         </div>
                     </ProfileInfoRow>
                 </div>

@@ -48,12 +48,12 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">メールアドレスの変更</h2>
                     <div className="border rounded-md">
-                        <div className="grid grid-cols-3 items-center border-b px-4 py-3">
-                            <label className="text-sm text-gray-700 hidden lg:block">現在のメールアドレス</label>
+                        <div className="lg:grid lg:grid-cols-3 items-start lg:items-center border-b px-4 py-3 flex flex-col gap-1">
+                            <label className="text-sm text-gray-700 font-bold">現在のメールアドレス</label>
                             <p className="col-span-2 text-sm text-gray-900">{userInfo.email}</p>
                         </div>
-                        <div className="grid grid-cols-3 items-center px-4 py-3">
-                            <label htmlFor="newEmail" className="text-sm text-gray-700 hidden lg:block">
+                        <div className="lg:grid lg:grid-cols-3 items-start lg:items-center px-4 py-3 flex flex-col gap-1">
+                            <label htmlFor="newEmail" className="text-sm text-gray-700 font-bold">
                                 新しいメールアドレス
                             </label>
                             <input

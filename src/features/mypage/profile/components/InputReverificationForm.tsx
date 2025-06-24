@@ -7,7 +7,6 @@ import { getAuth, EmailAuthProvider, reauthenticateWithCredential } from 'fireba
 import { Button } from '@/components/elements/button';
 import { InputField } from '@/components/elements/form';
 import { z } from 'zod';
-import { FirebaseError } from 'firebase/app';
 
 type InputReverificationProps = {
     label: string;
@@ -51,8 +50,6 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
                 setErrorMessagePassword("ユーザーが見つかりません。");
             } else if (error.code === "auth/wrong-password") {
                 setErrorMessagePassword("パスワードが正しくありません。");
-            } else {
-                setErrorMessagePassword("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
             };
         } finally {
             setIsLoading(false);

@@ -1,13 +1,14 @@
 "use client";
 
 import { StoreDetail } from "@/features/entries/store/types";
+import { formatBusinessHours } from "@/features/reservation/common/utils/formatBusinessHours";
 import Image from "next/image";
 import Link from "next/link";
 
 export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
     if (!currentStore) {
         return <p>Loading...</p>;
-    }
+    };
 
     const { rooms } = currentStore;
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
@@ -53,8 +54,8 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">営業時間</div>
-                                <div className="text-sm lg:text-base">
-                                    {currentStore.businessHourStart}～{currentStore.businessHourEnd}
+                                <div className="text-sm lg:text-base" style={{ whiteSpace: "pre-line" }}>
+                                    {formatBusinessHours(currentStore.groupedBusinessHours, currentStore.closedDays)}
                                 </div>
                             </li>
                             <li className="flex gap-10">

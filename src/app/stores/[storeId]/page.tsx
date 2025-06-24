@@ -31,12 +31,13 @@ const storeQueryString = buildQueryString(
                 "snsUrlInstagram",
                 "snsUrlTiktok",
                 "hasParking",
-                "businessHourStart",
-                "businessHourEnd",
                 "isPublished",
                 "createdAt",
                 "updatedAt",
                 "rooms",
+                "businessHours",
+                "groupedBusinessHours",
+                "closedDays",
             ]
     }
 );

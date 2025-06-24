@@ -6,6 +6,7 @@ import { StoreDetail } from "@/features/entries/store/types";
 import { PictureSlider } from "@/components/elements/form/PictureSlider";
 import { useRouter } from "next/navigation";
 import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
+import { formatBusinessHours } from "@/features/reservation/common/utils/formatBusinessHours";
 
 export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDetail; currentRoom: RoomDetail }) => {
     const router = useRouter();
@@ -13,7 +14,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
 
     if (!currentStore || !currentRoom) {
         return <p>Loading...</p>;
-    }
+    };
 
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
     const fullAddress = `${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}${currentStore.addressLine2}`;
@@ -23,7 +24,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
         e.preventDefault();
         router.push(`/reservation/${currentStore.id}/${currentRoom.id}/availability`);
     };
-
+    console.log(currentRoom);
     return (
         <div className="mx-auto px-4 sm:px-6 md:px-8 lg:px-5">
             <div className="relative mt-6 py-6 border-y border-gray-200 lg:py-[14px]">
@@ -47,8 +48,8 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">営業時間</div>
-                                <div className="text-sm lg:text-base">
-                                    {currentStore.businessHourStart}～{currentStore.businessHourEnd}
+                                <div className="text-sm lg:text-base" style={{ whiteSpace: "pre-line" }}>
+                                    {formatBusinessHours(currentStore.groupedBusinessHours, currentStore.closedDays)}
                                 </div>
                             </li>
                             <li className="flex gap-10">
@@ -89,7 +90,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                             </div>
                             <div className="mt-2 flex items-center space-x-2">
                                 <h2 className="text-base lg:text-md">料金</h2>
-                                <span className="text-base font-bold lg:text-lg">￥{currentRoom.baseHourlyRate.toLocaleString()}</span>
+                                <span className="text-base font-bold lg:text-lg">￥{(currentRoom.baseHourlyRate ?? 0).toLocaleString()}～</span>
                                 <span className="text-sm lg:text-base">/時間</span>
                             </div>
                         </div>

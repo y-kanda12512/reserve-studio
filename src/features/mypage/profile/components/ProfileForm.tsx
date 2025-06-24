@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { UserProfileData } from "../types/userProfileData";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
-import { Address } from "@/types/address";
+import { Address } from "@/types";
 import Link from "next/link";
 import { Button } from "@/components/elements/button";
 import { useMypageContext } from "../../contexts/MypageContext";

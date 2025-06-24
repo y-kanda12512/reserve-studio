@@ -13,10 +13,10 @@ export const StoreProvider = ({ children, currentStore }: { children: React.Reac
     return <StoreContext.Provider value={{ currentStore }}>{children}</StoreContext.Provider>;
 };
 
-export const useStore = () => {
+export const useStoreContext = () => {
     const context = useContext(StoreContext);
     if (!context) {
-        throw new Error("useStore must be used within a StoreProvider");
+        throw new Error("useStoreContext must be used within a StoreProvider");
     }
     return context;
 };

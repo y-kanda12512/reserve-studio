@@ -6,18 +6,18 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationStepsHeader } from "@/features/reservation/common/components/ReservationStepsHeader";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useRoom } from "../contexts/RoomContext";
+import { useRoomContext } from "../contexts/RoomContext";
 
 export const ReservationContentRoomSelection = ({ children }: { children: React.ReactNode }) => {
     const pathname = usePathname();
-    const { currentStore } = useStore();
-    const { rooms, currentRoom, setCurrentRoom } = useRoom();
-    const { reservationData, setReservationData } = useReservation();
+    const { currentStore } = useStoreContext();
+    const { rooms, currentRoom, setCurrentRoom } = useRoomContext();
+    const { reservationData, setReservationData } = useReservationContext();
     const [roomId, setRoomId] = useState<string>("");
 
     const selectRoomButton = (roomId: string) => {

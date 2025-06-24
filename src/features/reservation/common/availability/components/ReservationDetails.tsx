@@ -7,8 +7,8 @@ import { createReservationTimeString } from "@/features/reservation/common/avail
 import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { Estimate } from "@/features/entries/estimate/types";
 import { postEstimate } from "@/features/entries/estimate/api";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
@@ -24,8 +24,8 @@ type Props = {
 };
 
 export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable, currentRoom }: Props) => {
-    const { setReservationData } = useReservation();
-    const { currentStore } = useStore();
+    const { setReservationData } = useReservationContext();
+    const { currentStore } = useStoreContext();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [isLoadingReservations, setIsLoadingReservations] = useState(true);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);

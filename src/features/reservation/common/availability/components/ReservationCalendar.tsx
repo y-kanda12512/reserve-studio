@@ -3,15 +3,15 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
 import { DatesSetArg, DayCellContentArg } from "@fullcalendar/core";
-import { useReservation } from "../../contexts/ReservationContext";
+import { useReservationContext } from "../../contexts/ReservationContext";
 
-type calendarProps = {
+type Props = {
     selectedDate: string;
     setSelectedDate: Dispatch<SetStateAction<string>>;
 };
 
-export const ReservationCalendar = ({ selectedDate, setSelectedDate }: calendarProps) => {
-    const { setReservationData } = useReservation();
+export const ReservationCalendar = ({ selectedDate, setSelectedDate }: Props) => {
+    const { setReservationData } = useReservationContext();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);
 

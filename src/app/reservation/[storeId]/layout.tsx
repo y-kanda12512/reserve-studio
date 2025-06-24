@@ -1,4 +1,5 @@
 import { getStore } from "@/features/entries/store/api";
+import { ReservationStoreInfo } from "@/features/entries/store/types";
 import { ReservationProvider } from "@/features/reservation/common/contexts/ReservationContext";
 import { StoreProvider } from "@/features/reservation/common/contexts/StoreContext";
 import { buildQueryString } from "@/utils/buildQueryString";
@@ -7,7 +8,7 @@ export default async function ReservationProviderLayout({ children, params }: { 
     const { storeId } = await params;
     const storeQueryString = buildQueryString({ fields: ["id", "name", "hasParking"] });
 
-    const currentStore = await getStore(storeId, storeQueryString);
+    const currentStore: ReservationStoreInfo = await getStore(storeId, storeQueryString);
 
     return (
         <>

@@ -1,12 +1,20 @@
 import { BusinessHours } from "../store/types";
 
+type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun" | "holiday";
+type WeekdayType = "weekday" | "weekend_holiday" | "holiday";
+interface DailyOperatingHour {
+    weekdayType: WeekdayType;
+    startTime: number;
+    endTime: number;
+    isClosed: boolean;
+}
+type OperatingHours = Record<DayKey, DailyOperatingHour>;
+
 // 予約画面で必要な部屋情報
 export type RoomReservationInfo = {
     id: string;
     name: string;
     imageUrl1: string;
-    operatingHourStart: number;
-    operatingHourEnd: number;
     fllorArea?: string;
     availableStartMinute?: string;
     baseHourlyRate?: number;

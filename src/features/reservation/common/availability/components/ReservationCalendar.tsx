@@ -1,9 +1,12 @@
+"use client";
+
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
 import { DatesSetArg, DayCellContentArg } from "@fullcalendar/core";
 import { useReservationContext } from "../../contexts/ReservationContext";
+import { useStoreContext } from "../../contexts/StoreContext";
 
 type Props = {
     selectedDate: string;
@@ -11,6 +14,7 @@ type Props = {
 };
 
 export const ReservationCalendar = ({ selectedDate, setSelectedDate }: Props) => {
+    const { currentStore } = useStoreContext();
     const { setReservationData } = useReservationContext();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);

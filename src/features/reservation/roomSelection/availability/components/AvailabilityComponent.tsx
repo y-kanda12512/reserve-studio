@@ -9,6 +9,7 @@ import { setReservationSession } from "@/features/reservation/common/utils/reser
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/common/availability/components/AvailabilityReservationSubmitArea";
 import { ReservationDetails } from "@/features/reservation/common/availability/components/ReservationDetails";
 import { useRoomContext } from "../../contexts/RoomContext";
+import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 
 type Props = {
     redirectPath: string;
@@ -18,6 +19,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const [selectedDate, setSelectedDate] = useState<string>("");
     const { defaultData, reservationData, setReservationData } = useReservationContext();
     const router = useRouter();
+    const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
 
     // 予約の可否判定

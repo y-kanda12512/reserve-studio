@@ -1,5 +1,3 @@
-import { InstrumentDetail } from "../equipment/types";
-
 export type ReservationUnavailableTimes = {
     startTime: string;
     endTime: string;
@@ -16,47 +14,6 @@ export type ReservationPostData = {
     reservationPackId: string | null;
     regularAmount: number;
     storeId: string;
-};
-
-export type UserReservation = {
-    id: string;
-    reservationNumber: string;
-    storeId: string;
-    roomId: string;
-    status: string;
-    startTime: string;
-    endTime: string;
-    participantCount: number;
-    totalAmount: number;
-    paymentMethodCode: string;
-    storeName: string;
-    storePhone: string;
-    roomName: string;
-    roomImageUrl: string;
-    prefectureName: string;
-    areaName: string;
-};
-
-export type UserReservationDetail = {
-    id: string;
-    storeName: string;
-    roomName: string;
-    status: string;
-    startTime: string;
-    endTime: string;
-    participantCount: number;
-    storeHasParking: string;
-    reservationPackName: string;
-    equipments: InstrumentDetail[];
-    baseRoomAmount: number;
-    taxAmount: number;
-    totalAmount: number;
-    paymentMethodName: string;
-    userName: string;
-    userNameKana: string;
-    userPostalCode: string;
-    userAddress: string;
-    userPhoneNumber: string;
 };
 
 export type PostReservationRes = {

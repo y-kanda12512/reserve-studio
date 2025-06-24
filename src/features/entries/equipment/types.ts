@@ -6,10 +6,3 @@ export type StoreInstrument = {
     stockQuantity: number;
     inUseCount: number;
 };
-
-export type InstrumentDetail = {
-    id: string;
-    name: string;
-    quantity: string;
-    rentalFee: number;
-};

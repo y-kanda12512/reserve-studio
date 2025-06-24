@@ -27,6 +27,7 @@
         "query-string": "^9.2.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
+        "react-paginate": "^8.3.0",
         "stripe": "^18.2.0",
         "swiper": "^11.2.6",
         "zod": "^3.24.2"

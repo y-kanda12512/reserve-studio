@@ -1,3 +1,8 @@
+export type MypageUserName = {
+    firstName: string;
+    lastName: string;
+};
+
 export type ReservationUserInfo = {
     id: string;
     firstName: string;
@@ -11,4 +16,25 @@ export type ReservationUserInfo = {
     email: string;
     phoneNumber: string;
     stripeCustomerId: string | null;
+};
+
+export type UserBasicInfo = {
+    id: string;
+    email: string;
+    password: string;
+    phoneNumber: string;
+    firstName: string;
+    lastName: string;
+    firstNameKana: string;
+    lastNameKana: string;
+    gender: string;
+    dateOfBirth: string;
+    postalCode: string;
+    prefectureCode: string;
+    city: string;
+    streetAddress: string;
+    building: string;
+    newsletterFlag: boolean;
+    isTwoFactorEnabled: boolean;
+    isNotificationEnabled: boolean;
 };

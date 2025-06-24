@@ -56,7 +56,7 @@ export const getIdTokenByClient = async (): Promise<string | undefined> => {
     const { id_token, expires_in } = await refreshIdToken(refreshToken);
 
     // 新しいトークンを Cookie に保存して返却
-    const newExpiresAt = now + Number(expires_in) * 1000;
+    const newExpiresAt = now + Number(expires_in) * 1_000;
 
     // フロント JS から書き込むため httpOnly は付けられない
     Cookies.set("idToken", id_token, cookieOptions);

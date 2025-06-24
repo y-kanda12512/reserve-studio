@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 
 export default async function ReservationResultPage() {
     const cookieStore = await cookies();
-    const userId = cookieStore.get("userID")?.value;
+    const userId = cookieStore.get("userId")?.value;
     const usersQueryParams = {
         fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureName", "city", "streetAddress", "building", "email", "phoneNumber"],
     };

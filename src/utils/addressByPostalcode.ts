@@ -1,4 +1,4 @@
-import { Address } from "../types/address";
+import { Address } from "../types";
 
 export const fetchAddressByPostalcode = async (postalcode: string): Promise<Address | null> => {
     try {

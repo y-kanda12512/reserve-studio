@@ -23,25 +23,28 @@ export const AuthProvider = ({ children }: Props) => {
 
     useEffect(() => {
         const auth = getAuth(app);
-        const date = new Date();
-        date.setHours(date.getHours() + 1);
+        const oneHourLater = Date.now() + 60 * 60 * 1_000;
+        const cookieOpt = {
+            path: "/",
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+        };
+        return onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                setCookie(null, "userId", user.uid, cookieOpt);
 
-        return onAuthStateChanged(auth, (user) => {
-            setUsers({
-                user,
-            });
-            destroyCookie(null, "userID");
-            setCookie(null, "userID", user?.uid ?? "");
-            if (auth.currentUser)
-                getIdToken(auth.currentUser).then((id) => {
-                    destroyCookie(null, "idToken");
-                    destroyCookie(null, "tokenExpired");
-                    destroyCookie(null, "refreshToken");
+                const idToken = await getIdToken(user);
+                setCookie(null, "idToken", idToken, cookieOpt);
+                setCookie(null, "tokenExpired", String(oneHourLater), cookieOpt);
+                setCookie(null, "refreshToken", user.refreshToken ?? "", cookieOpt);
+            } else {
+                destroyCookie(null, "userId", cookieOpt);
+                destroyCookie(null, "idToken", cookieOpt);
+                destroyCookie(null, "tokenExpired", cookieOpt);
+                destroyCookie(null, "refreshToken", cookieOpt);
+            }
 
-                    setCookie(null, "idToken", id);
-                    setCookie(null, "tokenExpired", date.toLocaleString());
-                    setCookie(null, "refreshToken", user?.refreshToken === undefined ? "" : user?.refreshToken);
-                });
+            setUsers({ user });
             setLoading(false);
         });
     }, []);

@@ -1,6 +1,7 @@
 import { getUser } from "@/features/entries/user/api";
 import { MypageUserName } from "@/features/entries/user/types";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
+import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -27,7 +28,9 @@ export default async function MypageLayout({ children }: { children: React.React
                         </span>
                         <span>さんの予約情報</span>
                     </h1>
-                    <div className="mt-6">{children}</div>
+                    <div className="mt-6">
+                        <MypageProvider>{children}</MypageProvider>
+                    </div>
                 </div>
                 <MypageSideMenu />
             </div>

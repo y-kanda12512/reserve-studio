@@ -24,7 +24,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
         e.preventDefault();
         router.push(`/reservation/${currentStore.id}/${currentRoom.id}/availability`);
     };
-    console.log(currentRoom);
+
     return (
         <div className="mx-auto px-4 sm:px-6 md:px-8 lg:px-5">
             <div className="relative mt-6 py-6 border-y border-gray-200 lg:py-[14px]">

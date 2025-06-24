@@ -7,6 +7,15 @@ export type ReservationStoreInfo = {
     headerImageUrl: string;
 };
 
+export type BusinessHours = {
+    weekdayType: string;
+    daysOfWeek?: string;
+    dayType?: string;
+    startTime: number;
+    endTime: number;
+    isClosed: boolean;
+};
+
 export type StoreDetail = {
     id: string;
     companyId: string;
@@ -33,10 +42,11 @@ export type StoreDetail = {
     snsUrlInstagram: string;
     snsUrlTiktok: string;
     hasParking: boolean;
-    businessHourStart: number;
-    businessHourEnd: number;
     isPublished: boolean;
     createdAt: Date;
     updatedAt: Date;
     rooms: RoomInfo[];
+    businessHours: BusinessHours[];
+    groupedBusinessHours: BusinessHours[];
+    closedDays: string;
 };

@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
 
-if (!process.env.S3_BASE_URL) {
-    throw new Error("S3_BASE_URL is not defined");
+if (!process.env.IMAGE_URL) {
+    throw new Error("IMAGE_URL is not defined");
 }
 
 const nextConfig: NextConfig = {
     images: {
-        domains: [process.env.S3_BASE_URL],
+        domains: [process.env.IMAGE_URL],
     },
     reactStrictMode: false,
 };

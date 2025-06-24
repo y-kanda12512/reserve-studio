@@ -1,3 +1,5 @@
+import { BusinessHours } from "../store/types";
+
 // 予約画面で必要な部屋情報
 export type RoomReservationInfo = {
     id: string;
@@ -36,8 +38,7 @@ export type RoomDetail = {
     availableDayPack: boolean;
     availableNightPack: boolean;
     availableLockout: boolean;
-    operatingHourStart: number;
-    operatingHourEnd: number;
+    operatingHours: BusinessHours;
     baseHourlyRate: number;
     isPublished: boolean;
     createdAt: Date;

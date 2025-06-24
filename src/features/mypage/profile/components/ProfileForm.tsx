@@ -148,7 +148,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.email}</p>
-                            <ProfileChangeLinkButton href="" />
+                            <ProfileChangeLinkButton href="/mypage/mailChange" />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="パスワード">

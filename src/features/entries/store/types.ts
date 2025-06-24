@@ -16,7 +16,7 @@ export type BusinessHours = {
     isClosed: boolean;
 };
 
-export type StoreDetail ={
+export type StoreDetail = {
     id: string;
     companyId: string;
     name: string;

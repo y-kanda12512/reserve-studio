@@ -44,8 +44,8 @@ export const PasswordChangeForm = () => {
             return;
         }
 
+        setIsLoading(true);
         try {
-            setIsLoading(true);
             await updatePassword(auth.currentUser, newPassword);
             router.push("/mypage/passwordChange/success");
         } catch (error: unknown) {

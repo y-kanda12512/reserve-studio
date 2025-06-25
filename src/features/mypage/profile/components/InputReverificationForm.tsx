@@ -66,7 +66,7 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
                     現在のメールアドレスとパスワードを入力してください。
                 </p>
             </div>
-            {label === "メールアドレス" && (
+            {(label === "メールアドレス" || "パスワード") && (
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">現在のメールアドレス</label>
                     <p className="text-sm text-gray-900 border border-gray-200 rounded px-3 py-2 bg-gray-50">

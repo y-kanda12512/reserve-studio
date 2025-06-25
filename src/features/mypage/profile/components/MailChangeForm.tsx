@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { useState } from "react";
 import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
@@ -15,8 +14,6 @@ type Props = {
 };
 
 export const MailChangeForm = ({ userInfo }: Props) => {
-    useSubmitAreaObserver();
-
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -36,16 +33,27 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             url: `${process.env.NEXT_PUBLIC_BASE_URL}/login`,
             handleCodeInApp: true,
         };
-        verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings).then(() => {
+
+        setIsLoading(true);
+        try {
+            await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
             router.push(`/mypage/thanks/${encodeURIComponent(newEmail)}`);
-        }).catch(() => {
-            setError('error');
-        });
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                console.error("メール変更エラー:", error);
+                setError(error.message);
+            } else {
+                console.error("予期しないエラー:", error);
+                setError("メールの送信に失敗しました。");
+            }
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
         <div>
-            {isReverification ?
+            {isReverification ? (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">メールアドレスの変更</h2>
                     <div className="border rounded-md">
@@ -69,23 +77,17 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                     </p>
                     {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
                     <div className="mt-6 flex justify-center gap-4">
-                        <Button
-                            isDisabled={isLoading}
-                            onClick={handleCancelButton}
-                        >
+                        <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                             戻る
                         </Button>
-                        <Button
-                            type="submit"
-                            isDisabled={isLoading}
-                        >
+                        <Button type="submit" isDisabled={isLoading}>
                             メールを送信
                         </Button>
                     </div>
                 </form>
-                :
+            ) : (
                 <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
-            }
+            )}
         </div>
     );
 };

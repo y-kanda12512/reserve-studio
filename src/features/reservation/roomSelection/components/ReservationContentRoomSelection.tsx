@@ -81,7 +81,6 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
                                         <button type="button" className={"w-full h-full py-20 rounded-[12px] overflow-hidden bg-no-repeat bg-center bg-cover relative" + (currentRoom?.id == room.id ? " ring-[7px] ring-roomSelectBorder ring-inset" : "")} style={{ backgroundImage: `url(${room.imageUrl1})` }} onClick={() => selectRoomButton(room.id)}>
                                             <p className="flex flex-wrap items-center justify-center gap-x-3 w-full absolute top-1/2 left-0 transform -translate-y-1/2 text-center bg-[rgba(29,29,29,0.6)] text-white">
                                                 <span className="block text-center text-[22px] font-bold lg:text-[24px]">{index + 1}st</span>
-                                                <span className="block text-center text-[13px] lg:text-[16px]">{room.fllorArea}帖</span>
                                             </p>
                                         </button>
                                     </SwiperSlide>

@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 import { useState } from "react";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
@@ -12,8 +11,6 @@ import { z } from "zod";
 import { updatePassword } from "firebase/auth";
 
 export const PasswordChangeForm = () => {
-    useSubmitAreaObserver();
-
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -40,27 +37,33 @@ export const PasswordChangeForm = () => {
             setError(parsedPassword.error.issues[0].message);
         } else {
             setError("");
-        };
+        }
 
         if (newPassword !== newPasswordConfirm) {
             setError("パスワードが一致しません。");
             return;
-        };
+        }
 
         try {
             setIsLoading(true);
             await updatePassword(auth.currentUser, newPassword);
             router.push("/mypage/passwordChange/success");
-        } catch (err: any) {
-            setError("パスワードの更新に失敗しました。");
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                console.error("パスワード更新エラー:", error);
+                setError(error.message);
+            } else {
+                console.error("予期しないエラー:", error);
+                setError("パスワードの更新に失敗しました。");
+            }
         } finally {
             setIsLoading(false);
-        };
+        }
     };
 
     return (
         <div>
-            {isReverification ?
+            {isReverification ? (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">パスワードの変更</h2>
                     <div className="border rounded-md">
@@ -77,28 +80,20 @@ export const PasswordChangeForm = () => {
                             </div>
                         </div>
                     </div>
-                    <p className="text-sm text-gray-600 mt-4">
-                        新しいパスワードを入力してください。
-                    </p>
+                    <p className="text-sm text-gray-600 mt-4">新しいパスワードを入力してください。</p>
                     {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
                     <div className="mt-6 flex justify-center gap-4">
-                        <Button
-                            isDisabled={isLoading}
-                            onClick={handleCancelButton}
-                        >
+                        <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                             戻る
                         </Button>
-                        <Button
-                            type="submit"
-                            isDisabled={isLoading || newPassword === "" || newPasswordConfirm === ""}
-                        >
+                        <Button type="submit" isDisabled={isLoading || newPassword === "" || newPasswordConfirm === ""}>
                             変更する
                         </Button>
                     </div>
                 </form>
-                :
+            ) : (
                 <InputReverification label="パスワード" setIsReverification={setIsReverification} />
-            }
+            )}
         </div>
     );
 };

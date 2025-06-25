@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { useState } from "react";
 import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
@@ -14,8 +13,6 @@ type Props = {
 };
 
 export const MailChangeForm = ({ userInfo }: Props) => {
-    useSubmitAreaObserver();
-
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -35,16 +32,27 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             url: `${process.env.NEXT_PUBLIC_BASE_URL}/login`,
             handleCodeInApp: true,
         };
-        verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings).then(() => {
+
+        setIsLoading(true);
+        try {
+            await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
             router.push(`/mypage/thanks/${encodeURIComponent(newEmail)}`);
-        }).catch(() => {
-            setError('error');
-        });
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                console.error("メール変更エラー:", error);
+                setError(error.message);
+            } else {
+                console.error("予期しないエラー:", error);
+                setError("メールの送信に失敗しました。");
+            }
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
         <div>
-            {isReverification ?
+            {isReverification ? (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">メールアドレスの変更</h2>
                     <div className="border rounded-md">
@@ -56,15 +64,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                             <label htmlFor="newEmail" className="text-sm text-gray-700 font-bold">
                                 新しいメールアドレス
                             </label>
-                            <input
-                                type="email"
-                                id="newEmail"
-                                value={newEmail}
-                                onChange={(e) => setNewEmail(e.target.value)}
-                                className="col-span-2 w-full rounded border border-gray-300 px-3 py-2 text-sm"
-                                placeholder="新しいメールアドレス"
-                                required
-                            />
+                            <input type="email" id="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="col-span-2 w-full rounded border border-gray-300 px-3 py-2 text-sm" placeholder="新しいメールアドレス" required />
                         </div>
                     </div>
                     <p className="text-sm text-gray-600 mt-4">
@@ -74,25 +74,17 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                     </p>
                     {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
                     <div className="mt-6 flex justify-center gap-4">
-                        <Button
-                            isDisabled={isLoading}
-                            onClick={handleCancelButton}
-                            className="w-full flex-1 px-6 py-2 rounded-md border border-blue-500 text-blue-500 text-sm hover:bg-blue-50"
-                        >
+                        <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                             戻る
                         </Button>
-                        <Button
-                            type="submit"
-                            isDisabled={isLoading}
-                            className="w-full flex-1 px-6 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700"
-                        >
+                        <Button type="submit" isDisabled={isLoading}>
                             メールを送信
                         </Button>
                     </div>
                 </form>
-                :
+            ) : (
                 <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
-            }
+            )}
         </div>
     );
 };

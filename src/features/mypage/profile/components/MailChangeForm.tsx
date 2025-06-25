@@ -7,6 +7,7 @@ import { useState } from "react";
 import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
+import { InputFieldLarge } from "@/components/elements/form";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -56,15 +57,17 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">メールアドレスの変更</h2>
                     <div className="border rounded-md">
-                        <div className="lg:grid lg:grid-cols-3 items-start lg:items-center border-b px-4 py-3 flex flex-col gap-1">
-                            <label className="text-sm text-gray-700 font-bold">現在のメールアドレス</label>
-                            <p className="col-span-2 text-sm text-gray-900">{userInfo.email}</p>
+                        <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
+                            <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">現在のメールアドレス</div>
+                            <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
+                                <p className="col-span-2 text-sm text-gray-900">{userInfo.email}</p>
+                            </div>
                         </div>
-                        <div className="lg:grid lg:grid-cols-3 items-start lg:items-center px-4 py-3 flex flex-col gap-1">
-                            <label htmlFor="newEmail" className="text-sm text-gray-700 font-bold">
-                                新しいメールアドレス
-                            </label>
-                            <input type="email" id="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="col-span-2 w-full rounded border border-gray-300 px-3 py-2 text-sm" placeholder="新しいメールアドレス" required />
+                        <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
+                            <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">新しいメールアドレス</div>
+                            <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
+                                <InputFieldLarge type="email" name="newEmail" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="新しいメールアドレス" />
+                            </div>
                         </div>
                     </div>
                     <p className="text-sm text-gray-600 mt-4">

@@ -206,7 +206,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="パスワード">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">**********</p>
-                            <ProfileChangeLinkButton />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/passwordChange")}/>
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="電話番号">

@@ -1,6 +1,6 @@
 import { BusinessHours } from "../store/types";
 
-type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun" | "holiday";
+export type DayKey = "sun" | "mon" | "thu" | "wed" | "tue" | "fri" | "sat" | "holiday";
 type WeekdayType = "weekday" | "weekend_holiday" | "holiday";
 interface DailyOperatingHour {
     weekdayType: WeekdayType;
@@ -18,6 +18,7 @@ export type RoomReservationInfo = {
     fllorArea?: string;
     availableStartMinute?: string;
     baseHourlyRate?: number;
+    operatingHours: OperatingHours;
 };
 
 export type RoomInfo = {

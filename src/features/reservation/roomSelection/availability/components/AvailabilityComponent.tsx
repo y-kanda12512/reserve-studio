@@ -46,8 +46,8 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
 
     return (
         <>
-            <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate}></ReservationCalendar>
-            <ReservationDetails selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom}></ReservationDetails>
+            <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} />
+            <ReservationDetails selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
             <AvailabilityReservationSubmitArea isReservable={isReservable} handleSubmit={handleSubmit} />
         </>
     );

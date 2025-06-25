@@ -1,40 +1,45 @@
 "use client";
 
-import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
 import { DatesSetArg, DayCellContentArg } from "@fullcalendar/core";
 import { useReservationContext } from "../../contexts/ReservationContext";
-import { useStoreContext } from "../../contexts/StoreContext";
+import { getWeekdayEn } from "@/utils/dateUtils";
+import { ReservationStoreInfo } from "@/features/entries/store/types";
 
 type Props = {
     selectedDate: string;
     setSelectedDate: Dispatch<SetStateAction<string>>;
+    currentStore: ReservationStoreInfo | null;
 };
 
-export const ReservationCalendar = ({ selectedDate, setSelectedDate }: Props) => {
-    const { currentStore } = useStoreContext();
+export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStore }: Props) => {
     const { setReservationData } = useReservationContext();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);
 
-    // 今日より前の日付の色を変更する
+    const holidays = useMemo(() => currentStore?.businessHours.filter(({ isClosed }) => isClosed).map(({ dayType }) => dayType) ?? [], [currentStore]);
+
+    // 今日より前の日付、定休日の色を変更する
     useEffect(() => {
         const today = new Date().toISOString().split("T")[0];
 
         // すべての data-date 要素を取得
         const allDateElements = document.querySelectorAll("[data-date]");
 
-        // 今日より前の日付の要素をフィルタリング
-        const pastDateElements = Array.from(allDateElements).filter((el) => {
-            const dateStr = el.getAttribute("data-date"); // data-date の値を取得
-            return dateStr && dateStr < today; // 今日より前の日付のみ取得
+        // 今日より前の日付の要素、定休日をフィルタリング
+        const inactiveDateElements = Array.from(allDateElements).filter((el) => {
+            const dateStr = el.getAttribute("data-date");
+            if (!dateStr) return;
+            const isHoliday = holidays.some((holiday) => holiday === getWeekdayEn(dateStr));
+            return (dateStr && dateStr < today) || isHoliday;
         });
 
         // 過去の日付に対してスタイルを適用し、クリックできないようにする
-        pastDateElements.forEach((el) => {
-            el.classList.add("past-date");
+        inactiveDateElements.forEach((el) => {
+            el.classList.add("inactive-date");
         });
     }, [currentMonth]);
 
@@ -51,6 +56,25 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate }: Props) =>
 
         if (clickedDate < today) {
             console.log("前日以降の日付は選択できません");
+            return true;
+        }
+
+        return false;
+    };
+
+    const clickDateCheckHoliday = (selectInfo: DateClickArg) => {
+        const clickedDate = new Date(selectInfo.date)
+            .toLocaleDateString("ja-JP", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            })
+            .replace(/\//g, "-");
+
+        const isHoliDay = holidays.some((holiday) => holiday === getWeekdayEn(clickedDate));
+
+        if (isHoliDay) {
+            console.log("定休日は選択できません");
             return true;
         }
 
@@ -125,6 +149,7 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate }: Props) =>
     const handleDateSelect = (selectInfo: DateClickArg) => {
         if (clickDateCheckCurrentMonth(selectInfo)) return;
         if (clickDateCheckPastDate(selectInfo)) return;
+        if (clickDateCheckHoliday(selectInfo)) return;
         if (checkCurrentDate(selectInfo)) return;
 
         setSelectedInfo(selectInfo);

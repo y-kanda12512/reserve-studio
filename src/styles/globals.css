@@ -295,7 +295,7 @@ summary::marker {
     border-radius: 4px;
 }
 
-.past-date .fc-daygrid-day-number {
+.inactive-date .fc-daygrid-day-number {
     color: #e5e5e5;
 }
 

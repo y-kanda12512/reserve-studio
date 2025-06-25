@@ -14,7 +14,8 @@ import { postEstimate } from "@/features/entries/estimate/api";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { getReservations } from "@/features/entries/reservation/api";
-import { RoomReservationInfo } from "@/features/entries/room/types";
+import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
+import { getWeekdayEn } from "@/utils/dateUtils";
 
 type Props = {
     selectedDate: string;
@@ -198,12 +199,19 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
     };
 
     useEffect(() => {
-        if (typeof currentRoom?.operatingHourStart === "number" && typeof currentRoom?.operatingHourEnd === "number") {
-            const result = convertDecimalHourToDate(currentRoom?.operatingHourStart, currentRoom?.operatingHourEnd, selectedDate);
+        const weekDay = getWeekdayEn(selectedDate) as DayKey;
+        const dailyHour = currentRoom?.operatingHours[weekDay];
 
-            setOperatingHourStartDate(result.businessStartDate);
-            setOperatingHourEndDate(result.businessEndDate);
+        if (!dailyHour) {
+            console.warn(`operatingHours に ${weekDay} の定義がありません`);
+            return;
         }
+
+        const { startTime, endTime } = dailyHour;
+        const result = convertDecimalHourToDate(startTime, endTime, selectedDate);
+
+        setOperatingHourStartDate(result.businessStartDate);
+        setOperatingHourEndDate(result.businessEndDate);
     }, [currentRoom, selectedDate]);
 
     // 終了時間セット

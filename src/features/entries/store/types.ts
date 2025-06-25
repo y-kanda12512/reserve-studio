@@ -5,6 +5,7 @@ export type ReservationStoreInfo = {
     name: string;
     hasParking: boolean;
     headerImageUrl: string;
+    businessHours: BusinessHours[];
 };
 
 export type BusinessHours = {

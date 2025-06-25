@@ -6,6 +6,14 @@ export const getWeekday = (selectedDate: string): string => {
     return dayOfWeek;
 };
 
+export const getWeekdayEn = (selectedDate: string): string => {
+    const date = new Date(selectedDate);
+    const daysOfWeek = ["sun", "mon", "thu", "wed", "tue", "fri", "sat"];
+    const dayOfWeek = daysOfWeek[date.getDay()];
+
+    return dayOfWeek;
+};
+
 export const getMonth = (selectedDate: string) => {
     const month = selectedDate.split("-")[1] || "";
     return month;

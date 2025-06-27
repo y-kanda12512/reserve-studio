@@ -9,7 +9,10 @@ export async function getUser(userId: string, qs: string = "", init?: RequestIni
     const response = await fetch(url, init);
 
     if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Failed to get user: ${response.status}`);
+
+    if (!response.ok) {
+        throw new Error(`Failed to get user: ${response.status}`);
+    }
 
     return response.json();
 }
@@ -27,6 +30,7 @@ export const postUser = async (signupUserData: SignupUserData, idToken: string) 
     if (response.status === 409) {
         throw new DuplicateUserError();
     }
+
     if (!response.ok) {
         throw new Error(await response.text());
     }

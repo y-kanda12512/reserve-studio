@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { Auth, getAdditionalUserInfo, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";

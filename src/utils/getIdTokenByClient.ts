@@ -15,7 +15,7 @@ const cookieOptions = {
  *  @returns { id_token, expires_in } 形式のレスポンス
  * ───────────────────────────────────────────────────────── */
 const refreshIdToken = async (refreshToken: string): Promise<{ id_token: string; expires_in: string }> => {
-    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${process.env.NEXT_PUBLIC_APIKEY}`, {
+    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${process.env.NEXT_PUBLIC_API_KEY}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

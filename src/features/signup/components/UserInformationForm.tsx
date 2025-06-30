@@ -14,7 +14,7 @@ import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "@/types";
 import { DuplicateUserError } from "@/errors";
-import { postUser } from "@/features/entries/user/api";
+import { getUser, postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
@@ -245,6 +245,19 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             router.push("/");
         }
     };
+
+    useEffect(() => {
+        const userDataCheck = async () => {
+            const user = auth.currentUser;
+            const idToken = await getIdTokenByClient();
+            if (!user) return;
+            const userData = await getUser(user.uid, idToken);
+
+            if (userData) router.push("/mypage/profile");
+        };
+
+        userDataCheck();
+    }, [auth]);
 
     useEffect(() => {
         if (isLoading) return;

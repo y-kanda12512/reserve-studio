@@ -1,5 +1,5 @@
 export const firebaseGetUserByEmail = async (email: string) => {
-    const response = await fetch("/api/firebase/email-exists", {
+    const response = await fetch("/api/firebase/emailExists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

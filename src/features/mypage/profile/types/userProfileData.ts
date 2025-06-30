@@ -1,5 +1,6 @@
 export type UserProfileData = {
     id: string;
+    email: string;
     firstName: string;
     lastName: string;
     firstNameKana: string;

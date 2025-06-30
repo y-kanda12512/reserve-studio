@@ -25,9 +25,7 @@ type Props = {
 export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     const auth = getAuth();
     const user = auth.currentUser;
-    const hasNonPasswordProvider = user?.providerData.some(
-        (provider) => provider.providerId !== 'password'
-    );
+    const hasNonPasswordProvider = user?.providerData.some((provider) => provider.providerId !== "password");
     const router = useRouter();
     const { setProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
@@ -46,6 +44,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         streetAddress: userInfo.streetAddress ?? "",
         building: userInfo.building ?? "",
         isNotificationEnabled: userInfo.isNotificationEnabled ?? false,
+        email: userInfo.email ?? "",
     });
     const [prefectureName, setPrefectureName] = useState<string>("");
 
@@ -82,6 +81,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         city: z.string().nonempty("市区町村を入力してください"),
         streetAddress: z.string().nonempty("番地を入力してください"),
         building: z.string().optional(),
+        email: z.string().email("有効なメールアドレスを入力してください"),
     });
 
     useEffect(() => {
@@ -89,8 +89,8 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     }, [prefectures, userInfo.prefectureCode]);
 
     useEffect(() => {
-        const { firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress } = formData;
-        const hasEmpty = [firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress].some((value) => !value);
+        const { firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email } = formData;
+        const hasEmpty = [firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email].some((value) => !value);
 
         setIsInactive(hasEmpty);
     }, [formData]);
@@ -168,6 +168,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             streetAddress: formData.streetAddress,
             building: formData.building,
             isNotificationEnabled: formData.isNotificationEnabled,
+            email: formData.email,
         });
 
         localStorage.setItem(
@@ -186,6 +187,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                 streetAddress: formData.streetAddress,
                 building: formData.building,
                 isNotificationEnabled: formData.isNotificationEnabled,
+                email: formData.email,
             })
         );
 
@@ -200,13 +202,13 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.email}</p>
-                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/mailChange")} disabled={hasNonPasswordProvider}/>
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/mailChange")} disabled={hasNonPasswordProvider} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="パスワード">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">**********</p>
-                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/passwordChange")}/>
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/passwordChange")} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="電話番号">
@@ -353,6 +355,9 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     </ProfileInfoRow>
                     <ProfileInfoRow label="建物名">
                         <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
+                    </ProfileInfoRow>
+                    <ProfileInfoRow label="配信用メールアドレス">
+                        <InputField type="email" name="email" value={formData.email} onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))} placeholder="gio@blastout.com" error={errors.email} />
                     </ProfileInfoRow>
                 </div>
             </div>

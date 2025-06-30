@@ -1,15 +1,15 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { ReservationStoreInfo } from "@/features/entries/store/types";
+import { StoreReservationInfo } from "@/features/entries/store/types";
 
 type StoreContextType = {
-    currentStore: ReservationStoreInfo | null;
+    currentStore: StoreReservationInfo | null;
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-export const StoreProvider = ({ children, currentStore }: { children: React.ReactNode; currentStore: ReservationStoreInfo | null }) => {
+export const StoreProvider = ({ children, currentStore }: { children: React.ReactNode; currentStore: StoreReservationInfo | null }) => {
     return <StoreContext.Provider value={{ currentStore }}>{children}</StoreContext.Provider>;
 };
 

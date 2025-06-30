@@ -4,8 +4,6 @@ import { SignupUserData } from "../../signup/types/signupUserData";
 export async function getUser(userId: string, qs: string = "", init?: RequestInit & { next?: NextFetchRequestConfig }) {
     const url = typeof window === "undefined" ? `${process.env.API_URL}/users/${userId}${qs ? `?${qs}` : ""}` : `/api/users/${userId}${qs ? `?${qs}` : ""}`;
 
-    console.log("urlの中身：", url);
-
     const response = await fetch(url, init);
 
     if (response.status === 404) return null;

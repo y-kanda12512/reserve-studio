@@ -10,7 +10,7 @@ export const getIdToken = async () => {
     if (idToken && now <= expiredDate) return idToken;
 
     const refreshToken = cookieStore.get("refreshToken")?.value;
-    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${process.env.NEXT_PUBLIC_APIKEY}`, {
+    const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${process.env.NEXT_PUBLIC_API_KEY}`, {
         method: "post",
         headers: {
             "Content-Type": "application/json",

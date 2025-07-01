@@ -9,10 +9,9 @@ export default async function MailChangePage() {
     const userId = cookieStore.get("userId")?.value;
     if (!userId) return;
     const usersQueryParams = {
-        fields: ["id", "email"],
+        fields: ["id", "email", "phoneNumber"],
     };
     const usersQueryString = buildQueryString(usersQueryParams);
-    if (!userId) return;
     const userInfo: UserBasicInfo = await getUser(userId, usersQueryString);
 
     return (

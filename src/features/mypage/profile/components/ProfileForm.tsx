@@ -212,7 +212,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="電話番号">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.phoneNumber}</p>
-                            <ProfileChangeLinkButton />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/phoneNumberChange")}/>
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="2段階認証">

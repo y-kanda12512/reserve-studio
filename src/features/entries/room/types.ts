@@ -19,6 +19,7 @@ export type RoomReservationInfo = {
     availableStartMinute?: string;
     baseHourlyRate?: number;
     operatingHours: OperatingHours;
+    reservationReleaseDateTime: string;
 };
 
 export type RoomInfo = {

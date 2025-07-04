@@ -9,9 +9,9 @@ export const ChangeSuccessComponent = ({ label }: { label: string }) => {
             <h1 className="text-lg font-semibold mb-4">
                 {label}の更新が完了しました。
             </h1>
-            <Link href="/mypage/profile">
+            <Link href="/login">
                 <span className="text-blue-600 hover:underline text-sm">
-                    会員情報へ戻る
+                    ログインへ戻る
                 </span>
             </Link>
         </div>

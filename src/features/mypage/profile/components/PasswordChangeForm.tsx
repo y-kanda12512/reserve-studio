@@ -9,12 +9,19 @@ import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";
 import { updatePassword } from "firebase/auth";
+import { TwoFactorForm } from "./TwoFactorForm";
+import { UserBasicInfo } from "@/features/entries/user/types";
 
-export const PasswordChangeForm = () => {
+type Props = {
+    userInfo: UserBasicInfo;
+};
+
+export const PasswordChangeForm = ({ userInfo }: Props) => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [isReverification, setIsReverification] = useState(false);
+    const [isTwoFactor, setIsTwoFactor] = useState(false);
     const [newPassword, setNewPassword] = useState("");
     const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
     const [error, setError] = useState("");
@@ -63,7 +70,14 @@ export const PasswordChangeForm = () => {
 
     return (
         <div>
-            {isReverification ? (
+            {!isReverification ? (
+                <InputReverification label="パスワード" setIsReverification={setIsReverification} />
+            ) : !isTwoFactor ? (
+                <TwoFactorForm
+                    userInfo={userInfo}
+                    onSuccess={() => setIsTwoFactor(true)}
+                />
+            ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">パスワードの変更</h2>
                     <div className="border rounded-md">
@@ -91,8 +105,6 @@ export const PasswordChangeForm = () => {
                         </Button>
                     </div>
                 </form>
-            ) : (
-                <InputReverification label="パスワード" setIsReverification={setIsReverification} />
             )}
         </div>
     );

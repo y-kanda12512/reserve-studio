@@ -25,7 +25,7 @@ type Props = {
 export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     const auth = getAuth();
     const user = auth.currentUser;
-    const hasNonPasswordProvider = user?.providerData.some((provider) => provider.providerId !== "password");
+    const hasProvider = user?.providerData.some((provider) => provider.providerId !== "password" && provider.providerId !== "phone");
     const router = useRouter();
     const { setProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
@@ -202,25 +202,25 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.email}</p>
-                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/mailChange")} disabled={hasNonPasswordProvider} />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/mailChange")} disabled={hasProvider} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="パスワード">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">**********</p>
-                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/passwordChange")} />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/passwordChange")} disabled={hasProvider} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="電話番号">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.phoneNumber}</p>
-                            <ProfileChangeLinkButton />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/phoneNumberChange")} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="2段階認証">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{userInfo.isTwoFactorEnabled ? "認証済み" : "未認証"}</p>
-                            <ProfileChangeLinkButton />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/twoFactorSetting")} disabled={userInfo.isTwoFactorEnabled} />
                         </div>
                     </ProfileInfoRow>
                 </div>

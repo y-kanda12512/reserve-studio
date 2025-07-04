@@ -242,9 +242,9 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <BlockingModalDialog>
                         <CheckoutForm
                             onComplete={() => {
-                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+                                router.push(`/reservation/thanks`);
                             }}
-                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
+                            redirectPath={`/reservation/thanks`}
                         />
                     </BlockingModalDialog>
                 </Elements>

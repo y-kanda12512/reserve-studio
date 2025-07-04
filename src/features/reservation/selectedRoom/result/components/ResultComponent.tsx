@@ -15,7 +15,6 @@ import { ReservationUserInfo } from "@/features/entries/user/types";
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { postReservation } from "@/features/entries/reservation/api";
 import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
-import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripeClient";
@@ -23,6 +22,7 @@ import CheckoutForm from "@/features/stripe/components/CheckOutForm";
 import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";
+import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { useRoomContext } from "../../contexts/RoomContext";
 
 type Props = {
@@ -242,9 +242,9 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <BlockingModalDialog>
                         <CheckoutForm
                             onComplete={() => {
-                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+                                router.push(`/reservation/thanks`);
                             }}
-                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
+                            redirectPath={`/reservation/thanks`}
                         />
                     </BlockingModalDialog>
                 </Elements>

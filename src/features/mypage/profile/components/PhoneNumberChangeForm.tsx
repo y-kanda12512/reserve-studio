@@ -43,7 +43,7 @@ export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
             setError(parsedPhoneNumber.error.issues[0].message);
         } else {
             setError("");
-        };
+        }
 
         const idToken = await getIdTokenByClient();
 
@@ -71,7 +71,7 @@ export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
             await updatePhoneNumber(auth.currentUser!, cred);
 
             await patchUser(userInfo.id, { phoneNumber: newPhoneNumber }, idToken);
-            router.push("/mypage/phoneNumberChange/success");
+            router.push("/mypage/profile/phoneNumberChange/success");
         } catch (err: any) {
             if (err.code === "auth/credential-already-in-use") {
                 setError("その電話番号は別のアカウントで使用されています。");
@@ -80,10 +80,10 @@ export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
             } else {
                 console.error(err);
                 setError("電話番号の更新に失敗しました。");
-            };
+            }
         } finally {
             setIsLoading(false);
-        };
+        }
     };
 
     useEffect(() => {

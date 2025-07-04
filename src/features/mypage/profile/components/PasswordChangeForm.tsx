@@ -54,7 +54,7 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
         setIsLoading(true);
         try {
             await updatePassword(auth.currentUser, newPassword);
-            router.push("/mypage/passwordChange/success");
+            router.push("/mypage/profile/passwordChange/success");
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error("パスワード更新エラー:", error);
@@ -73,10 +73,7 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
             {!isReverification ? (
                 <InputReverification label="パスワード" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
-                <TwoFactorForm
-                    userInfo={userInfo}
-                    onSuccess={() => setIsTwoFactor(true)}
-                />
+                <TwoFactorForm userInfo={userInfo} onSuccess={() => setIsTwoFactor(true)} />
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">パスワードの変更</h2>

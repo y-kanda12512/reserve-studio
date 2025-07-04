@@ -16,7 +16,7 @@ export default async function PhoneNumberChangePage() {
 
     return (
         <div className="text-darkGray1 text-sm">
-            <PhoneNumberChangeForm userInfo={userInfo}/>
+            <PhoneNumberChangeForm userInfo={userInfo} />
         </div>
     );
-};
+}

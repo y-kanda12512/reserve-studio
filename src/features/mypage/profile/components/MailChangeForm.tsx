@@ -79,6 +79,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                     {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
                     <div className="mt-6 flex justify-center gap-4">
                         <Button
+                            intent="cancel"
                             isDisabled={isLoading}
                             onClick={handleCancelButton}
                         >

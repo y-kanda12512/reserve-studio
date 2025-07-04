@@ -2,21 +2,21 @@
 
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ConfirmationResult, getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
+import { useEffect, useState } from "react";
+import { ConfirmationResult, getAuth, reauthenticateWithPhoneNumber, RecaptchaVerifier } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { InputFieldLarge } from "@/components/elements/form";
-import { z } from "zod";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import Link from "next/link";
-import { toE164Japan } from "@/utils/toE164";
+import { z } from "zod";
+import { buildRecaptcha } from "@/utils/buildRecaptcha";
 
 declare global {
     interface Window {
         recaptchaVerifier?: RecaptchaVerifier;
         FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean;
     }
-};
+}
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -30,80 +30,86 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
     const [authCode, setAuthCode] = useState("");
     const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
     const [error, setError] = useState("");
-    const { phoneNumber } = userInfo;
+    console.log("ログインしているユーザーの電話番号：", auth.currentUser?.phoneNumber);
+
+    const phoneNumber = auth.currentUser?.phoneNumber;
+    const [cooldown, setCooldown] = useState(0);
+    const codeSchema = z.string().regex(/^\d{6}$/, "6桁の数字を入力してください。");
 
     const handleCancelButton = () => {
         router.push("/mypage/profile");
     };
 
     const sendVerificationCode = async () => {
-        setError("");
-        const verifier = window.recaptchaVerifier;
-        if (!verifier) {
-            setError("reCAPTCHA が正しく初期化されていません。");
+        if (!phoneNumber) {
+            setError("2段階認証に使用する電話番号が登録されていません。");
             return;
         };
+
+        if (cooldown > 0) return;
         try {
-            const result = await signInWithPhoneNumber(auth, toE164Japan(phoneNumber), verifier);
+            setIsLoading(true);
+            setError("");
+            const verifier = await buildRecaptcha(auth, "recaptcha-container-stepup");
+            const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber, verifier);
             setConfirmationResult(result);
             alert("認証コードを送信しました。");
-        } catch (error) {
-            console.error("SMS送信エラー:", error);
-            setError("SMSの送信に失敗しました。しばらくしてから再試行してください。");
-        };
+            setCooldown(60);
+        } catch (error: any) {
+            if (error.code === "auth/too-many-requests") {
+                setCooldown(180);
+                setError("しばらく時間をおいて再試行してください。");
+            } else if (error.code === "auth/invalid-app-credential") {
+                setError("2段階認証に使用する電話番号を設定してください。");
+            } else {
+                console.error("SMS送信エラー:", error);
+                setError("SMSの送信に失敗しました。しばらくしてから再試行してください。");
+            }
+        } finally {
+            setIsLoading(false);
+        }
     };
+
+    useEffect(() => {
+        if (cooldown === 0) return;
+        const id = setInterval(() => setCooldown((c) => c - 1), 1000);
+        return () => clearInterval(id);
+    }, [cooldown]);
 
     const reSend = () => {
         sendVerificationCode();
     };
 
     useEffect(() => {
-        const setupRecaptcha = async () => {
-            if (!window.recaptchaVerifier) {
-                const verifier = new RecaptchaVerifier(
-                    auth,
-                    "recaptcha-container",
-                    {
-                        size: "invisible",
-                        callback: (token: any) => {
-                            console.log("reCAPTCHA solved, token:", token);
-                        },
-                        "expired-callback": () => {
-                            alert("reCAPTCHA 認証が満了になりました。");
-                        },
-                    }
-                );
-                window.recaptchaVerifier = verifier;
-                try {
-                    await verifier.render();
-                    console.log("reCAPTCHA rendered and ready");
-                    await sendVerificationCode();
-                } catch (err) {
-                    console.error("reCAPTCHA render error:", err);
-                    setError("reCAPTCHA 失敗しました。");
-                };
-            } else {
-                await sendVerificationCode();
-            };
+        sendVerificationCode();
+
+        return () => {
+            window.recaptchaVerifier?.clear();
+            delete window.recaptchaVerifier;
         };
-        setupRecaptcha();
     }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
-        if (!auth.currentUser) return;
-        if (!confirmationResult) return;
+
+        const parsed = codeSchema.safeParse(authCode);
+        if (!parsed.success) {
+            setError(parsed.error.issues[0].message);
+            return;
+        }
+
+        if (!auth.currentUser || !confirmationResult) return;
 
         try {
-            const result = await confirmationResult.confirm(authCode);
+            const result = await confirmationResult.confirm(parsed.data);
             const user = result.user;
             console.log("認証成功:", user);
             alert("認証成功");
             onSuccess();
-        } catch (error) {
+        } catch (error: any) {
             setError("認証コードを確認してください。");
-        };
+        }
     };
 
     return (
@@ -120,32 +126,23 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                     <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
                         <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">認証コード</div>
                         <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
-                            <InputFieldLarge type="string" name="phoneNumber" value={authCode} onChange={(e) => setAuthCode(e.target.value)} placeholder="6桁の半角英数" />
+                            <InputFieldLarge type="tel" name="phoneNumber" value={authCode} onChange={(e) => setAuthCode(e.target.value)} placeholder="6桁の半角英数" />
                         </div>
                     </div>
                 </div>
-                <p className="text-sm text-gray-600 mt-4">
-                    認証コードは取得後１０分で無効になります。
-                </p>
+                <p className="text-sm text-gray-600 mt-4">認証コードは取得後１０分で無効になります。</p>
                 {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
-                    <Button
-                        intent="cancel"
-                        isDisabled={isLoading}
-                        onClick={handleCancelButton}
-                    >
+                    <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                         戻る
                     </Button>
-                    <Button
-                        type="submit"
-                        isDisabled={isLoading}
-                    >
+                    <Button type="submit" isDisabled={isLoading}>
                         認証する
                     </Button>
                 </div>
                 <div className="flex justify-center mt-4">
-                    <Button className="text-sm text-accent hover:opacity-70" onClick={reSend}>
-                        認証コードを再送信する
+                    <Button className="text-sm text-accent hover:opacity-70" onClick={reSend} isDisabled={cooldown > 0 || isLoading}>
+                        {cooldown > 0 ? `${cooldown} 秒後に再送可` : "認証コードを再送信する"}
                     </Button>
                 </div>
                 <div className="flex justify-center mt-4">
@@ -154,7 +151,7 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                     </Link>
                 </div>
             </form>
-            <div id="recaptcha-container"></div>
+            <div id="recaptcha-container-stepup"></div>
         </div>
     );
 };

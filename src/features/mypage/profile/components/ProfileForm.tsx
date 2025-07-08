@@ -139,8 +139,6 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         e.preventDefault();
 
         const result = schema.safeParse(formData);
-        console.log("parse結果確認", result);
-        console.log("formDataの確認をする：", formData);
 
         if (!result.success) {
             const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
@@ -201,7 +199,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                 <div className="flex flex-col gap-y-6 lg:border lg:border-lightGray4 lg:gap-y-0">
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
-                            <p className="text-sm">{userInfo.email}</p>
+                            <p className="text-sm">{user?.email}</p>
                             <ProfileChangeLinkButton onClick={() => router.push("/mypage/profile/mailChange")} disabled={hasProvider} />
                         </div>
                     </ProfileInfoRow>

@@ -172,10 +172,10 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
                     <div className="flex flex-col border border-lightGray4">
                         <DetailInfoRow label="名前" isBold={false}>
-                            {currentUser?.firstName} {currentUser?.lastName}
+                            {currentUser?.lastName} {currentUser?.firstName}
                         </DetailInfoRow>
                         <DetailInfoRow label="名前(カナ)" isBold={false}>
-                            {currentUser?.firstNameKana} {currentUser?.lastNameKana}
+                            {currentUser?.lastNameKana} {currentUser?.firstNameKana}
                         </DetailInfoRow>
                         <DetailInfoRow label="住所" isBold={false}>
                             {currentUser?.prefectureName}

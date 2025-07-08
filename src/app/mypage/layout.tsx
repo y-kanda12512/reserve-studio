@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/elements/breadcrumbs/Breadcrumbs";
 import { getUser } from "@/features/entries/user/api";
 import { MypageUserName } from "@/features/entries/user/types";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
@@ -5,6 +6,19 @@ import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+
+const mypageBreadcrumbMap: Record<string, string> = {
+    "/mypage": "マイページ",
+    "/mypage/profile": "会員情報",
+    "/mypage/profile/mailChange": "メールアドレス変更",
+    "/mypage/profile/passwordChange": "パスワード変更",
+    "/mypage/profile/passwordChange/success": "変更完了",
+    "/mypage/profile/phoneNumberChange": "電話番号変更",
+    "/mypage/profile/phoneNumberChange/success": "変更完了",
+    "/mypage/profile/twoFactorSetting": "2段階認証",
+    "/mypage/profile/twoFactorSetting/verify": "検証",
+    "/mypage/profile/confirm": "更新確認",
+};
 
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {
     const cookieStore = await cookies();
@@ -19,6 +33,7 @@ export default async function MypageLayout({ children }: { children: React.React
 
     return (
         <>
+            <Breadcrumbs breadcrumbMap={mypageBreadcrumbMap} />
             <div className="flex flex-col lg:flex-row justify-between items-start gap-y-8 mt-6 lg:gap-x-8">
                 <div className="w-full lg:w-[calc(800/1200*100%)]">
                     <h1 className="text-lg font-semibold text-center lg:text-2xl">

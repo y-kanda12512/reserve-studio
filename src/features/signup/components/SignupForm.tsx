@@ -10,7 +10,7 @@ import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignu
 import { FirebaseError } from "firebase/app";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { firebaseGetUserByEmail } from "../utils/firebaseGetUserByEmail";
+import { firebaseGetUserByEmail } from "../../../libs/firebaseGetUserByEmail";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
@@ -45,7 +45,7 @@ export const SignupForm = () => {
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (exists) {
-                alert("このメールアドレスは既に登録されています。");
+                setErrorMessageEmail("このメールアドレスは既に登録されています。");
                 return;
             }
 

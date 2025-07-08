@@ -8,6 +8,7 @@ import Script from "next/script";
 import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { destroyCookie } from "nookies";
+import { toast } from "react-toastify";
 
 export const Header = () => {
     const auth = getAuth(app);
@@ -37,7 +38,7 @@ export const Header = () => {
             await signOut(auth);
 
             router.replace("/login");
-            alert("ログアウトしました。");
+            toast.success("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);
         }

@@ -4,6 +4,7 @@ import { Header } from "@/components/layouts/Header";
 import { Footer } from "@/components/layouts/Footer";
 import { AuthProvider } from "@/contexts/AuthProvider";
 import NextTopLoader from 'nextjs-toploader';
+import { Notification } from "@/components/elements/toast/ToastProvider";
 
 export default function ClientLayout({
     children,
@@ -26,6 +27,7 @@ export default function ClientLayout({
             <Header />
             <main className="min-h-screen">
                 <div className="py-[74px] lg:py-[80px]">
+                    <Notification />
                     <div className="mx-auto px-[14px] md:px-[14px] lg:px-[20px] max-w-[calc(402px+28px)] md:max-w-[calc(640px+28px)] lg:max-w-[calc(1200px+40px)]">
                         {children}
                     </div>

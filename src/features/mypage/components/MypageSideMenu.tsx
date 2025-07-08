@@ -5,6 +5,7 @@ import { getAuth, signOut } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { destroyCookie } from "nookies";
+import { toast } from "react-toastify";
 
 export const MypageSideMenu = () => {
     const auth = getAuth(app);
@@ -22,7 +23,7 @@ export const MypageSideMenu = () => {
             await signOut(auth);
 
             router.replace("/login");
-            alert("ログアウトしました。");
+            toast.success("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);
         }

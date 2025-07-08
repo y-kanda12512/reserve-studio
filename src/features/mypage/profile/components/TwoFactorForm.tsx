@@ -41,7 +41,6 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
             const verifier = await buildRecaptcha(auth, "recaptcha-container-stepup");
             const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
             setConfirmationResult(result);
-            alert("認証コードを送信しました。");
             setCooldown(60);
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
@@ -101,7 +100,7 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
 
         try {
             await confirmationResult.confirm(parsed.data);
-            alert("認証成功");
+            alert("認証が完了しました。");
             onSuccess();
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
@@ -143,7 +142,12 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                         </div>
                     </div>
                 </div>
-                <p className="mt-2">認証コードの有効期限は10分です。</p>
+                <p className="mt-2">
+                    認証コードを送信しました。
+                    <br />
+                    認証コードの有効期限は10分です。
+                </p>
+                <p></p>
                 {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
                     <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>

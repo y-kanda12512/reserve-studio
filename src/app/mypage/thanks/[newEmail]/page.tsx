@@ -9,9 +9,7 @@ export default async function MailThanksPage({ params }: MailThanksPageProps) {
 
     return (
         <>
-            <p className="text-center mt-[24px] text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">
-                メールをご確認ください
-            </p>
+            <p className="text-center mt-[24px] text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">メールをご確認ください</p>
             <div className="mt-[14px] lg:mt-[24px]">
                 <p className="text-center text-[14px] font-semibold lg:text-[24px]">{email}</p>
                 <div className="mt-[24px] flex flex-col items-center text-center text-[14px] gap-y-[24px] lg:mt-[40px] lg:text-[16px] lg:gap-y-[40px]">
@@ -31,4 +29,4 @@ export default async function MailThanksPage({ params }: MailThanksPageProps) {
             </div>
         </>
     );
-};
+}

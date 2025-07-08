@@ -97,7 +97,11 @@ export const PhoneNumberChangeVerifyForm = ({ userInfo, verificationId, phoneNum
                     </div>
                 </div>
             </div>
-            <p className="mt-2">認証コードの有効期限は10分です。</p>
+            <p className="mt-2">
+                認証コードを送信しました。
+                <br />
+                認証コードの有効期限は10分です。
+            </p>
             {error && <p className="text-red-500 text-sm my-2">{error}</p>}
             <div className="mt-6 flex justify-center gap-4">
                 <Button type="submit" isDisabled={isLoading}>

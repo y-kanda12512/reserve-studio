@@ -67,7 +67,8 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
             destroyCookie(null, "refreshToken");
             await signOut(auth);
 
-            router.push("/mypage/profile/passwordChange/success");
+            alert("パスワード更新が完了しました。\n再度ログインしてください。");
+            router.replace("/login");
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error("パスワード更新エラー:", error);

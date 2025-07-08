@@ -67,6 +67,10 @@ export const getUserReservations = async (userId: string, qs: string, idToken: s
             },
         });
 
+        if (res.status === 404) {
+            return [];
+        }
+
         if (!res.ok) {
             throw new Error(`Failed to fetch reserved reservations: ${res.status}`);
         }

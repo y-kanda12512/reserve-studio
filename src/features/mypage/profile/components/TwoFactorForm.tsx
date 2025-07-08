@@ -3,20 +3,14 @@
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ConfirmationResult, getAuth, reauthenticateWithPhoneNumber, RecaptchaVerifier } from "firebase/auth";
+import { ConfirmationResult, getAuth, reauthenticateWithPhoneNumber } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { InputFieldLarge } from "@/components/elements/form";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import Link from "next/link";
 import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
-
-declare global {
-    interface Window {
-        recaptchaVerifier?: RecaptchaVerifier;
-        FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean;
-    }
-}
+import { FirebaseError } from "firebase/app";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -30,8 +24,6 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
     const [authCode, setAuthCode] = useState("");
     const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
     const [error, setError] = useState("");
-    console.log("ログインしているユーザーの電話番号：", auth.currentUser?.phoneNumber);
-
     const phoneNumber = auth.currentUser?.phoneNumber;
     const [cooldown, setCooldown] = useState(0);
     const codeSchema = z.string().regex(/^\d{6}$/, "6桁の数字を入力してください。");
@@ -41,29 +33,35 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
     };
 
     const sendVerificationCode = async () => {
-        if (!phoneNumber) {
-            setError("2段階認証に使用する電話番号が登録されていません。");
-            return;
-        };
-
         if (cooldown > 0) return;
+
         try {
             setIsLoading(true);
             setError("");
             const verifier = await buildRecaptcha(auth, "recaptcha-container-stepup");
-            const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber, verifier);
+            const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
             setConfirmationResult(result);
             alert("認証コードを送信しました。");
             setCooldown(60);
-        } catch (error: any) {
-            if (error.code === "auth/too-many-requests") {
-                setCooldown(180);
-                setError("しばらく時間をおいて再試行してください。");
-            } else if (error.code === "auth/invalid-app-credential") {
-                setError("2段階認証に使用する電話番号を設定してください。");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                switch (error.code) {
+                    case "auth/too-many-requests":
+                        setError("リクエストが多すぎます。しばらく待って再試行してください。");
+                        break;
+                    case "auth/invalid-app-credential":
+                        setError("reCAPTCHA 検証に失敗しました。設定を確認してください。");
+                        break;
+                    case "auth/invalid-phone-number":
+                        setError("電話番号の形式が正しくありません。");
+                        break;
+                    default:
+                        console.error("[FirebaseError: sendVerificationCode]", error);
+                        setError("SMS の送信に失敗しました。時間をおいて再試行してください。");
+                }
             } else {
-                console.error("SMS送信エラー:", error);
-                setError("SMSの送信に失敗しました。しばらくしてから再試行してください。");
+                console.error("[Unknown error: sendVerificationCode]", error);
+                setError("予期しないエラーが発生しました。");
             }
         } finally {
             setIsLoading(false);
@@ -102,18 +100,33 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
         if (!auth.currentUser || !confirmationResult) return;
 
         try {
-            const result = await confirmationResult.confirm(parsed.data);
-            const user = result.user;
-            console.log("認証成功:", user);
+            await confirmationResult.confirm(parsed.data);
             alert("認証成功");
             onSuccess();
-        } catch (error: any) {
-            setError("認証コードを確認してください。");
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                switch (error.code) {
+                    case "auth/invalid-verification-code":
+                        setError("認証コードが正しくありません。");
+                        break;
+                    case "auth/code-expired":
+                        setError("認証コードの有効期限が切れています。再送信してください。");
+                        break;
+                    default:
+                        console.error("[FirebaseError: confirm]", error);
+                        setError("認証に失敗しました。もう一度お試しください。");
+                }
+            } else {
+                console.error("[Unknown error: confirm]", error);
+                setError("予期しないエラーが発生しました。");
+            }
+        } finally {
+            setIsLoading(false);
         }
     };
 
     return (
-        <div>
+        <>
             <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                 <h2 className="text-lg font-semibold mb-6">本人確認 認証コード入力</h2>
                 <div className="border rounded-md">
@@ -126,12 +139,12 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                     <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
                         <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">認証コード</div>
                         <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
-                            <InputFieldLarge type="tel" name="phoneNumber" value={authCode} onChange={(e) => setAuthCode(e.target.value)} placeholder="6桁の半角英数" />
+                            <InputFieldLarge value={authCode} onChange={(e) => setAuthCode(e.target.value)} placeholder="123456" />
                         </div>
                     </div>
                 </div>
-                <p className="text-sm text-gray-600 mt-4">認証コードは取得後１０分で無効になります。</p>
-                {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+                <p className="mt-2">認証コードの有効期限は10分です。</p>
+                {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
                     <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                         戻る
@@ -152,6 +165,6 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                 </div>
             </form>
             <div id="recaptcha-container-stepup"></div>
-        </div>
+        </>
     );
 };

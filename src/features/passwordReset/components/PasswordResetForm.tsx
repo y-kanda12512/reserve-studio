@@ -9,6 +9,7 @@ import { triggerPasswordResetEmail } from "@/features/passwordReset/utils/fireba
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
+import { firebaseGetUserByEmail } from "@/libs/firebaseGetUserByEmail";
 
 export const PasswordResetForm = () => {
     const auth = getAuth(app);
@@ -32,7 +33,12 @@ export const PasswordResetForm = () => {
         }
 
         try {
-            console.log("入力したメールはこちら", email);
+            const exists = await firebaseGetUserByEmail(email);
+            if (!exists) {
+                setErrorMessageEmail("入力したメールアドレスは登録されていません。");
+                return;
+            }
+
             await triggerPasswordResetEmail(email, auth);
             router.push("/passwordReset/thanks");
         } catch (error: unknown) {

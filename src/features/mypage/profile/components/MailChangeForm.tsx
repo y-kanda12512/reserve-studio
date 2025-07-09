@@ -9,6 +9,8 @@ import { app } from "@/libs/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { TwoFactorForm } from "./TwoFactorForm";
+import { useAuthContext } from "@/contexts/AuthProvider";
+import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -22,6 +24,8 @@ export const MailChangeForm = ({ userInfo }: Props) => {
     const [isTwoFactor, setIsTwoFactor] = useState(false);
     const [newEmail, setNewEmail] = useState("");
     const [error, setError] = useState("");
+    const { user } = useAuthContext();
+    useRequirePhoneFactor(user, auth);
 
     const handleCancelButton = () => {
         router.push("/mypage/profile");

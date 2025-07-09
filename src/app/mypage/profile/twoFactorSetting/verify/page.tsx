@@ -1,16 +1,11 @@
 import { getUser } from "@/features/entries/user/api";
 import { UserBasicInfo } from "@/features/entries/user/types";
-import { TwoFactorPhoneNumberVerifyForm } from "@/features/mypage/profile/components/TwoFactorPhoneNumberChangeForm";
+import { TwoFactorSettingVerifyForm } from "@/features/mypage/profile/components/TwoFactorSettingVerifyForm";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { cookies } from "next/headers";
 
-export default async function TwoFactorVerifyPage({
-    searchParams,
-}: {
-    searchParams: { vid: string; phone: string };
-}) {
-    const vid = searchParams.vid;
-    const phone = searchParams.phone;
+export default async function TwoFactorSettingVerifyPage({ searchParams }: { searchParams: Promise<{ verificationId: string; phoneNumber: string }> }) {
+    const { verificationId, phoneNumber } = await searchParams;
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
     if (!userId) return;
@@ -22,7 +17,7 @@ export default async function TwoFactorVerifyPage({
 
     return (
         <div>
-            <TwoFactorPhoneNumberVerifyForm userInfo={userInfo} vid={vid} phoneRaw={phone} />
+            <TwoFactorSettingVerifyForm userInfo={userInfo} verificationId={verificationId} phoneNumber={phoneNumber} />
         </div>
     );
-};
+}

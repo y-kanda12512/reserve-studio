@@ -16,7 +16,7 @@ export default async function MailChangePage() {
 
     return (
         <div className="text-darkGray1 text-sm">
-            <MailChangeForm userInfo={userInfo}/>
+            <MailChangeForm userInfo={userInfo} />
         </div>
     );
-};
+}

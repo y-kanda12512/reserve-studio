@@ -13,6 +13,7 @@ import { getUser, patchUser } from "@/features/entries/user/api";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
+import { toast } from "react-toastify";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -106,31 +107,30 @@ export const LoginForm = () => {
                     console.error("user unknown error:", error);
                 }
             }
-
-            alert("ログインに成功しました。");
+            toast.success("ログインに成功しました。");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
                 const firebaseErr = error as FirebaseError;
 
                 switch (firebaseErr.code) {
                     case "auth/invalid-credential":
-                        alert("メールアドレス、またはパスワードが間違ってます。");
+                        toast.error("メールアドレス、またはパスワードが間違ってます。");
                         break;
                     case "auth/user-not-found":
-                        alert("ユーザーが見つかりません。");
+                        toast.error("ユーザーが見つかりません。");
                         break;
                     case "auth/wrong-password":
-                        alert("パスワードが正しくありません。");
+                        toast.error("パスワードが正しくありません。");
                         break;
                     default:
-                        alert("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        toast.error("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
                 console.error("Error:", error.message);
-                alert("エラーが発生しました: " + error.message);
+                toast.error("エラーが発生しました: " + error.message);
             } else {
                 console.error("予期せぬエラー:", error);
-                alert("予期せぬエラーが発生しました。");
+                toast.error("予期せぬエラーが発生しました。");
             }
         }
     };

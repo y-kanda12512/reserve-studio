@@ -7,6 +7,7 @@ import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
+import { toast } from "react-toastify";
 
 type Props = {
     auth: Auth;
@@ -57,12 +58,12 @@ export const GoogleAuthButton = ({ auth }: Props) => {
                     }
                 }
 
-                alert("ログインしました。");
+                toast.success("ログインしました。");
             }
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
                 auth.currentUser?.delete();
-                alert("Googleログインに失敗しました、\nしばらく経ってからお試しください。");
+                toast.error("Googleログインに失敗しました、\nしばらく経ってからお試しください。");
 
                 if (pathname.startsWith("/login")) {
                     router.push("/login");

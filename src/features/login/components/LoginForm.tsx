@@ -28,6 +28,7 @@ export const LoginForm = () => {
     const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const [errorMessagePassword, setErrorMessagePassword] = useState<string>("");
+    const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
 
     useEffect(() => {
@@ -67,7 +68,6 @@ export const LoginForm = () => {
                 return;
             }
 
-            // ログイン後、Cookieのリフレッシュトークンを登録する
             const user = userCredential.user;
             const refreshToken = user.refreshToken;
             Cookies.set("refreshToken", refreshToken, cookieOptions);
@@ -85,12 +85,12 @@ export const LoginForm = () => {
                 try {
                     if (idToken && data.email && data.email !== user.email) {
                         await patchUser(user.uid, { email: user.email }, idToken);
-                    };
+                    }
                 } catch (error: unknown) {
                     if (error instanceof Error) {
                         console.error("user error:", error.message);
-                    };
-                };
+                    }
+                }
 
                 const currentReservationUrl = localStorage.getItem("currentReservationUrl");
 
@@ -114,23 +114,23 @@ export const LoginForm = () => {
 
                 switch (firebaseErr.code) {
                     case "auth/invalid-credential":
-                        toast.error("メールアドレス、またはパスワードが間違ってます。");
+                        setErrorMessage("メールアドレス、またはパスワードが間違ってます。");
                         break;
                     case "auth/user-not-found":
-                        toast.error("ユーザーが見つかりません。");
+                        setErrorMessage("ユーザーが見つかりません。");
                         break;
                     case "auth/wrong-password":
-                        toast.error("パスワードが正しくありません。");
+                        setErrorMessage("パスワードが正しくありません。");
                         break;
                     default:
-                        toast.error("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
                 console.error("Error:", error.message);
-                toast.error("エラーが発生しました: " + error.message);
+                setErrorMessage("エラーが発生しました: " + error.message);
             } else {
                 console.error("予期せぬエラー:", error);
-                toast.error("予期せぬエラーが発生しました。");
+                setErrorMessage("予期せぬエラーが発生しました。");
             }
         }
     };
@@ -157,6 +157,7 @@ export const LoginForm = () => {
                                 <InputFieldLarge type="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="パスワードを入力" error={errorMessagePassword} />
                             </div>
                         </div>
+                        <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
                             <Button type="submit" isAuthPage={true}>
                                 次へ

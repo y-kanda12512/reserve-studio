@@ -17,6 +17,7 @@ export const PasswordResetForm = () => {
     const [email, setEmail] = useState("");
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
     const [errorMessageEmail, setErrorMessageEmail] = useState("");
+    const [errorMessage, setErrorMessage] = useState<string>("");
 
     const handlePasswordResetSendEmail = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -35,7 +36,7 @@ export const PasswordResetForm = () => {
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (!exists) {
-                setErrorMessageEmail("入力したメールアドレスは登録されていません。");
+                setErrorMessage("入力したメールアドレスは登録されていません。");
                 return;
             }
 
@@ -47,21 +48,20 @@ export const PasswordResetForm = () => {
 
                 switch (firebaseErr.code) {
                     case "auth/invalid-email":
-                        alert("無効なメールアドレスです。");
+                        setErrorMessage("無効なメールアドレスです。");
                         break;
                     case "auth/user-not-found":
-                        alert("該当するユーザーが見つかりません。");
+                        setErrorMessage("該当するユーザーが見つかりません。");
                         break;
                     default:
-                        console.error(firebaseErr);
-                        alert("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
                 console.error("Error:", error.message);
-                alert("エラーが発生しました: " + error.message);
+                setErrorMessage("エラーが発生しました: " + error.message);
             } else {
                 console.error("予期せぬエラー:", error);
-                alert("予期せぬエラーが発生しました。");
+                setErrorMessage("予期せぬエラーが発生しました。");
             }
         }
     };
@@ -77,6 +77,7 @@ export const PasswordResetForm = () => {
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
                             </div>
                         </div>
+                        <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
                             <Button type="submit" isAuthPage={true}>
                                 メールを送信する

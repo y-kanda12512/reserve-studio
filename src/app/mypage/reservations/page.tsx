@@ -14,8 +14,10 @@ export default async function MypageReservationsPage() {
     const idToken = await getIdToken();
     const reservationsQueryParams = {
         status: "confirmed,completed,cancelled",
+        includeStats: false,
         fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"],
     };
+
     const reservationsQueryString = buildQueryString(reservationsQueryParams);
     const reservations: UserReservation[] = await getUserReservations(userId, reservationsQueryString, idToken);
 

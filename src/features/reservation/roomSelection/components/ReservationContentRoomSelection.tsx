@@ -6,18 +6,18 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationStepsHeader } from "@/features/reservation/common/components/ReservationStepsHeader";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useRoom } from "../contexts/RoomContext";
+import { useRoomContext } from "../contexts/RoomContext";
 
 export const ReservationContentRoomSelection = ({ children }: { children: React.ReactNode }) => {
     const pathname = usePathname();
-    const { currentStore } = useStore();
-    const { rooms, currentRoom, setCurrentRoom } = useRoom();
-    const { reservationData, setReservationData } = useReservation();
+    const { currentStore } = useStoreContext();
+    const { rooms, currentRoom, setCurrentRoom } = useRoomContext();
+    const { reservationData, setReservationData } = useReservationContext();
     const [roomId, setRoomId] = useState<string>("");
 
     const selectRoomButton = (roomId: string) => {
@@ -81,7 +81,6 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
                                         <button type="button" className={"w-full h-full py-20 rounded-[12px] overflow-hidden bg-no-repeat bg-center bg-cover relative" + (currentRoom?.id == room.id ? " ring-[7px] ring-roomSelectBorder ring-inset" : "")} style={{ backgroundImage: `url(${room.imageUrl1})` }} onClick={() => selectRoomButton(room.id)}>
                                             <p className="flex flex-wrap items-center justify-center gap-x-3 w-full absolute top-1/2 left-0 transform -translate-y-1/2 text-center bg-[rgba(29,29,29,0.6)] text-white">
                                                 <span className="block text-center text-[22px] font-bold lg:text-[24px]">{index + 1}st</span>
-                                                <span className="block text-center text-[13px] lg:text-[16px]">{room.fllorArea}帖</span>
                                             </p>
                                         </button>
                                     </SwiperSlide>

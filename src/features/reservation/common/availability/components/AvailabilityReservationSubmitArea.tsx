@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 import { Button } from "@/components/elements/button";
 
@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }: Props) => {
-    const { reservationData } = useReservation();
+    const { reservationData } = useReservationContext();
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
     useSubmitAreaObserver();

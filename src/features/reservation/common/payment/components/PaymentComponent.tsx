@@ -1,7 +1,7 @@
 "use client";
 
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,7 +19,7 @@ type Props = {
 };
 
 export const PaymentComponent = ({ redirectPath }: Props) => {
-    const { reservationData, setReservationData } = useReservation();
+    const { reservationData, setReservationData } = useReservationContext();
     const pathname = usePathname();
     const router = useRouter();
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.WebPayment);

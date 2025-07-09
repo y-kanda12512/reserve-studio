@@ -12,12 +12,14 @@ const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage/profile": "会員情報",
     "/mypage/profile/mailChange": "メールアドレス変更",
     "/mypage/profile/passwordChange": "パスワード変更",
-    "/mypage/profile/passwordChange/success": "変更完了",
     "/mypage/profile/phoneNumberChange": "電話番号変更",
-    "/mypage/profile/phoneNumberChange/success": "変更完了",
+    "/mypage/profile/phoneNumberChange/verify": "認証コード入力",
     "/mypage/profile/twoFactorSetting": "2段階認証",
-    "/mypage/profile/twoFactorSetting/verify": "検証",
+    "/mypage/profile/twoFactorSetting/verify": "認証コード入力",
     "/mypage/profile/confirm": "更新確認",
+    "/mypage/reservations": "予約の確認",
+    "/mypage/reservations/detail": "予約詳細",
+    "/mypage/thanks": "変更メール送信",
 };
 
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {

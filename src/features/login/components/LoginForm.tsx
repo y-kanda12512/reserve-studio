@@ -9,7 +9,7 @@ import Link from "next/link";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
-import { getUser, patchUser } from "@/features/entries/user/api";
+import { getUser } from "@/features/entries/user/api";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
@@ -78,18 +78,6 @@ export const LoginForm = () => {
                 if (data === null) {
                     router.push("/signup/information");
                     return;
-                }
-
-                const idToken = await getIdTokenByClient();
-
-                try {
-                    if (idToken && data.email && data.email !== user.email) {
-                        await patchUser(user.uid, { email: user.email }, idToken);
-                    }
-                } catch (error: unknown) {
-                    if (error instanceof Error) {
-                        console.error("user error:", error.message);
-                    }
                 }
 
                 const currentReservationUrl = localStorage.getItem("currentReservationUrl");

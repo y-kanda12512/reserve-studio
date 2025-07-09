@@ -1,4 +1,4 @@
-import { ReservationPostData } from "./types";
+import { ReservationPostData, UserReservation } from "./types";
 
 export const getReservation = async (reservationId: string, qs?: string) => {
     const response = await fetch(`${process.env.API_URL}/reservations/${reservationId}${qs ? `?${qs}` : ""}`);
@@ -59,7 +59,7 @@ export const patchReservation = async (reservationId: string, idToken: string, u
 
 export const getUserReservations = async (userId: string, qs: string, idToken: string) => {
     try {
-        const res = await fetch(`${process.env.API_URL}/users/${userId}/reservations${qs ? `?${qs}` : ""}`, {
+        const response = await fetch(`${process.env.API_URL}/users/${userId}/reservations${qs ? `?${qs}` : ""}`, {
             method: "GET",
             headers: {
                 authorization: `${idToken}`,
@@ -67,12 +67,16 @@ export const getUserReservations = async (userId: string, qs: string, idToken: s
             },
         });
 
-        if (!res.ok) {
-            throw new Error(`Failed to fetch reserved reservations: ${res.status}`);
+        if (response.status === 404) {
+            return [];
         }
 
-        const data = await res.json();
-        return data;
+        if (!response.ok) {
+            throw new Error(`Failed to fetch reserved reservations: ${response.status}`);
+        }
+
+        const data: { reservations: UserReservation[] } = await response.json();
+        return data.reservations ?? [];
     } catch (error: unknown) {
         console.error("予約済みデータ取得に失敗しました:", error);
         throw error;

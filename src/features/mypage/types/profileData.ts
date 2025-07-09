@@ -12,4 +12,5 @@ export type ProfileData = {
     streetAddress: string;
     building: string;
     isNotificationEnabled: boolean;
+    email: string;
 };

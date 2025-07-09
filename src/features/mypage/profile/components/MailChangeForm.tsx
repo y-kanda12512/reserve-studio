@@ -8,6 +8,9 @@ import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
+import { TwoFactorForm } from "./TwoFactorForm";
+import { useAuthContext } from "@/contexts/AuthProvider";
+import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -18,8 +21,11 @@ export const MailChangeForm = ({ userInfo }: Props) => {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [isReverification, setIsReverification] = useState(false);
+    const [isTwoFactor, setIsTwoFactor] = useState(false);
     const [newEmail, setNewEmail] = useState("");
     const [error, setError] = useState("");
+    const { user } = useAuthContext();
+    useRequirePhoneFactor(user, auth);
 
     const handleCancelButton = () => {
         router.push("/mypage/profile");
@@ -53,7 +59,11 @@ export const MailChangeForm = ({ userInfo }: Props) => {
 
     return (
         <div>
-            {isReverification ? (
+            {!isReverification ? (
+                <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
+            ) : !isTwoFactor ? (
+                <TwoFactorForm userInfo={userInfo} onSuccess={() => setIsTwoFactor(true)} />
+            ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">メールアドレスの変更</h2>
                     <div className="border rounded-md">
@@ -85,8 +95,6 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                         </Button>
                     </div>
                 </form>
-            ) : (
-                <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
             )}
         </div>
     );

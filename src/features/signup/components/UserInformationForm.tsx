@@ -242,7 +242,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         if (currentReservationUrl) {
             router.push(currentReservationUrl);
         } else {
-            router.push("/");
+            router.push("/mypage/profile");
         }
     };
 

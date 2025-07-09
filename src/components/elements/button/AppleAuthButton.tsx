@@ -46,7 +46,7 @@ export const AppleAuthButton = ({ auth }: Props) => {
                     if (currentReservationUrl) {
                         router.push(currentReservationUrl);
                     } else {
-                        router.push("/");
+                        router.push("/mypage/profile");
                     }
                 } catch (error: unknown) {
                     if (error instanceof Error) {

@@ -52,7 +52,30 @@ export const Header = () => {
                         <Image src="/common/blastOut.png" alt="Blast Out" width={105} height={32} className="rounded-lg shadow-lg w-[105px] h-[32px] object-contain lg:w-[125px] lg:h-[38px]" />
                     </Link>
                     <nav className="hidden lg:block">
-                        {!currentUser && (
+                        {currentUser ? (
+                            <ul className="flex gap-x-[24px]">
+                                <li>
+                                    <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        ヘルプ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/mypage/reservations" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        予約確認
+                                    </Link>
+                                </li>
+                                {/* <li>
+                                    <Link href="/history" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        閲覧履歴
+                                    </Link>
+                                </li> */}
+                                <li>
+                                    <Link href="/mypage/profile" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        マイページ
+                                    </Link>
+                                </li>
+                            </ul>
+                        ) : (
                             <ul className="flex gap-x-[24px]">
                                 <li>
                                     <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
@@ -67,30 +90,6 @@ export const Header = () => {
                                 <li>
                                     <Link href="/signup" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         新規登録
-                                    </Link>
-                                </li>
-                            </ul>
-                        )}
-                        {currentUser && (
-                            <ul className="flex gap-x-[24px]">
-                                <li>
-                                    <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                        ヘルプ
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/reservation" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                        予約確認
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/history" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                        閲覧履歴
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/mypage" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                        マイページ
                                     </Link>
                                 </li>
                             </ul>
@@ -114,7 +113,39 @@ export const Header = () => {
                     </button>
                 </div>
                 <div className="drawer__body">
-                    {!currentUser && (
+                    {currentUser ? (
+                        <>
+                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                                <li>
+                                    <Link href="/mypage/profile" className="text-[18px] text-white pr-5">
+                                        マイページ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/mypage/reservations" className="text-[18px] text-white pr-5">
+                                        予約確認
+                                    </Link>
+                                </li>
+                                {/* <li>
+                                    <Link href="/history" className="text-[18px] text-white pr-5">
+                                        閲覧履歴
+                                    </Link>
+                                </li> */}
+                            </ul>
+                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                                <li>
+                                    <Link href="/help" className="text-[18px] text-white pr-5">
+                                        ヘルプ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <button onClick={handleLogout} className="text-[18px] text-white pr-5">
+                                        ログアウト
+                                    </button>
+                                </li>
+                            </ul>
+                        </>
+                    ) : (
                         <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
                             <li>
                                 <Link href="/login" className="text-[18px] text-white pr-5">
@@ -127,39 +158,6 @@ export const Header = () => {
                                 </Link>
                             </li>
                         </ul>
-                    )}
-                    {currentUser && (
-                        <>
-                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
-                                <li>
-                                    <Link href="/mypage" className="text-[18px] text-white pr-5">
-                                        マイページ
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/reservation" className="text-[18px] text-white pr-5">
-                                        予約確認
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/history" className="text-[18px] text-white pr-5">
-                                        閲覧履歴
-                                    </Link>
-                                </li>
-                            </ul>
-                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
-                                <li>
-                                    <Link href="/login" className="text-[18px] text-white pr-5">
-                                        ヘルプ
-                                    </Link>
-                                </li>
-                                <li>
-                                    <button onClick={handleLogout} className="text-[18px] text-white pr-5">
-                                        ログアウト
-                                    </button>
-                                </li>
-                            </ul>
-                        </>
                     )}
                 </div>
             </div>

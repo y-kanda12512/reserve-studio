@@ -14,8 +14,8 @@ export default function ErrorPage() {
                         時間を置いて再度お試しください。
                     </p>
                 </div>
-                <Link href="/" className="text-accent w-full text-center inline-block">
-                    トップページへ戻る
+                <Link href="/mypage/profile" className="text-accent w-full text-center inline-block">
+                    マイページへ戻る
                 </Link>
             </div>
         </main>

@@ -1,10 +1,11 @@
 import { RoomInfo } from "../room/types";
 
-export type ReservationStoreInfo = {
+export type StoreReservationInfo = {
     id: string;
     name: string;
     hasParking: boolean;
     headerImageUrl: string;
+    businessHours: BusinessHours[];
 };
 
 export type BusinessHours = {

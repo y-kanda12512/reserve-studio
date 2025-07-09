@@ -10,7 +10,7 @@ import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignu
 import { FirebaseError } from "firebase/app";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { firebaseGetUserByEmail } from "../utils/firebaseGetUserByEmail";
+import { firebaseGetUserByEmail } from "../../../libs/firebaseGetUserByEmail";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
@@ -18,6 +18,7 @@ export const SignupForm = () => {
 
     const [email, setEmail] = useState<string>("");
     const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
+    const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
 
     useEffect(() => {
@@ -45,7 +46,7 @@ export const SignupForm = () => {
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (exists) {
-                alert("このメールアドレスは既に登録されています。");
+                setErrorMessage("このメールアドレスは既に登録されています。");
                 return;
             }
 
@@ -57,24 +58,21 @@ export const SignupForm = () => {
                 auth.currentUser?.delete();
 
                 switch (firebaseErr.code) {
-                    case "auth/email-already-in-use":
-                        alert("このメールアドレスは既に登録されています。");
-                        break;
                     case "auth/invalid-email":
-                        alert("無効なメールアドレスです。");
+                        setErrorMessage("無効なメールアドレスです。");
                         break;
                     case "auth/weak-password":
-                        alert("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
+                        setErrorMessage("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
                         break;
                     default:
-                        alert("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
                 console.error("Error:", error.message);
-                alert("エラーが発生しました: " + error.message);
+                setErrorMessage("エラーが発生しました: " + error.message);
             } else {
                 console.error("予期せぬエラー:", error);
-                alert("予期せぬエラーが発生しました。");
+                setErrorMessage("予期せぬエラーが発生しました。");
             }
         }
     };
@@ -95,6 +93,7 @@ export const SignupForm = () => {
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
                             </div>
                         </div>
+                        <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
                             <Button type="submit" isAuthPage={true}>
                                 次へ

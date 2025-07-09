@@ -13,10 +13,10 @@ export const RoomProvider = ({ children, currentRoom }: { children: React.ReactN
     return <RoomContext.Provider value={{ currentRoom }}>{children}</RoomContext.Provider>;
 };
 
-export const useRoom = () => {
+export const useRoomContext = () => {
     const context = useContext(RoomContext);
     if (!context) {
-        throw new Error("useRoom must be used within a RoomProvider");
+        throw new Error("useRoomContext must be used within a RoomProvider");
     }
     return context;
 };

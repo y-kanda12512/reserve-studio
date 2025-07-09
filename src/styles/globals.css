@@ -295,7 +295,7 @@ summary::marker {
     border-radius: 4px;
 }
 
-.past-date .fc-daygrid-day-number {
+.inactive-date .fc-daygrid-day-number {
     color: #e5e5e5;
 }
 
@@ -363,4 +363,26 @@ input[type="number"].appearance-none {
 
 .splide__slide.is-active {
     border-color: #3c5ada !important;
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+    transition: opacity 0.3s ease;
+}
+.swiper-button-prev:hover,
+.swiper-button-next:hover {
+    opacity: 0.7;
+}
+.swiper-button-prev::after {
+    content: "" !important;
+    background: url(/common/slider-arrow.png) no-repeat center center / contain;
+    width: 28px;
+    height: 28px;
+    rotate: -180deg;
+}
+.swiper-button-next::after {
+    content: "" !important;
+    background: url(/common/slider-arrow.png) no-repeat center center / contain;
+    width: 28px;
+    height: 28px;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { ReservationOptionsList } from "@/features/reservation/common/options/components/ReservationOptionsList";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
@@ -19,7 +19,7 @@ type Props = {
 };
 
 export const OptionsComponent = ({ redirectPath, instruments }: Props) => {
-    const { reservationData } = useReservation();
+    const { reservationData } = useReservationContext();
     const pathname = usePathname();
     const router = useRouter();
 

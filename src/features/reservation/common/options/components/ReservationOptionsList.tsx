@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
-import { useReservation } from "../../contexts/ReservationContext";
+import { useReservationContext } from "../../contexts/ReservationContext";
 import { groupInstrumentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
 import { InstrumentSelection } from "../types/instrumentSelection";
@@ -13,7 +13,7 @@ type Props = {
 };
 
 export const ReservationOptionsList = ({ instruments }: Props) => {
-    const { reservationData, setReservationData } = useReservation();
+    const { reservationData, setReservationData } = useReservationContext();
     const [selectedInstruments, setSelectedInstruments] = useState<Record<string, InstrumentSelection>>({});
 
     // カテゴリごとにグループ化

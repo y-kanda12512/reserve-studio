@@ -100,4 +100,4 @@ export const ReservationProvider = ({ children }: { children: ReactNode }) => {
     return <ReservationContext.Provider value={{ reservationData, defaultData, setReservationData, ready: hydrated }}>{children}</ReservationContext.Provider>;
 };
 
-export const useReservation = () => useContext(ReservationContext);
+export const useReservationContext = () => useContext(ReservationContext);

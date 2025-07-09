@@ -1,8 +1,8 @@
 "use client";
 
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,7 +15,6 @@ import { ReservationUserInfo } from "@/features/entries/user/types";
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { postReservation } from "@/features/entries/reservation/api";
 import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
-import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripeClient";
@@ -23,16 +22,17 @@ import CheckoutForm from "@/features/stripe/components/CheckOutForm";
 import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";
-import { useRoom } from "../../contexts/RoomContext";
+import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
+import { useRoomContext } from "../../contexts/RoomContext";
 
 type Props = {
     currentUser: ReservationUserInfo | null;
 };
 
 export const ResultComponent = ({ currentUser }: Props) => {
-    const { currentStore } = useStore();
-    const { currentRoom } = useRoom();
-    const { reservationData } = useReservation();
+    const { currentStore } = useStoreContext();
+    const { currentRoom } = useRoomContext();
+    const { reservationData } = useReservationContext();
     const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
@@ -172,10 +172,10 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
                     <div className="flex flex-col border border-lightGray4">
                         <DetailInfoRow label="名前" isBold={false}>
-                            {currentUser?.firstName} {currentUser?.lastName}
+                            {currentUser?.lastName} {currentUser?.firstName}
                         </DetailInfoRow>
                         <DetailInfoRow label="名前(カナ)" isBold={false}>
-                            {currentUser?.firstNameKana} {currentUser?.lastNameKana}
+                            {currentUser?.lastNameKana} {currentUser?.firstNameKana}
                         </DetailInfoRow>
                         <DetailInfoRow label="住所" isBold={false}>
                             {currentUser?.prefectureName}
@@ -242,9 +242,9 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <BlockingModalDialog>
                         <CheckoutForm
                             onComplete={() => {
-                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
+                                router.push(`/reservation/thanks`);
                             }}
-                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
+                            redirectPath={`/reservation/thanks`}
                         />
                     </BlockingModalDialog>
                 </Elements>

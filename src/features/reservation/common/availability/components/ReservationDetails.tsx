@@ -7,14 +7,15 @@ import { createReservationTimeString } from "@/features/reservation/common/avail
 import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
-import { useReservation } from "@/features/reservation/common/contexts/ReservationContext";
-import { useStore } from "@/features/reservation/common/contexts/StoreContext";
+import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
+import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { Estimate } from "@/features/entries/estimate/types";
 import { postEstimate } from "@/features/entries/estimate/api";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { getReservations } from "@/features/entries/reservation/api";
-import { RoomReservationInfo } from "@/features/entries/room/types";
+import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
+import { getWeekdayEn } from "@/utils/dateUtils";
 
 type Props = {
     selectedDate: string;
@@ -24,8 +25,8 @@ type Props = {
 };
 
 export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable, currentRoom }: Props) => {
-    const { setReservationData } = useReservation();
-    const { currentStore } = useStore();
+    const { setReservationData } = useReservationContext();
+    const { currentStore } = useStoreContext();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [isLoadingReservations, setIsLoadingReservations] = useState(true);
     const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
@@ -198,12 +199,19 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
     };
 
     useEffect(() => {
-        if (typeof currentRoom?.operatingHourStart === "number" && typeof currentRoom?.operatingHourEnd === "number") {
-            const result = convertDecimalHourToDate(currentRoom?.operatingHourStart, currentRoom?.operatingHourEnd, selectedDate);
+        const weekDay = getWeekdayEn(selectedDate) as DayKey;
+        const dailyHour = currentRoom?.operatingHours[weekDay];
 
-            setOperatingHourStartDate(result.businessStartDate);
-            setOperatingHourEndDate(result.businessEndDate);
+        if (!dailyHour) {
+            console.warn(`operatingHours に ${weekDay} の定義がありません`);
+            return;
         }
+
+        const { startTime, endTime } = dailyHour;
+        const result = convertDecimalHourToDate(startTime, endTime, selectedDate);
+
+        setOperatingHourStartDate(result.businessStartDate);
+        setOperatingHourEndDate(result.businessEndDate);
     }, [currentRoom, selectedDate]);
 
     // 終了時間セット

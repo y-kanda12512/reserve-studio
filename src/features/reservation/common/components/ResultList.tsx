@@ -1,10 +1,10 @@
 import { ResultRecordCommon } from "@/features/reservation/common/components/ResultRecordCommon";
 import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
-import { useReservation } from "../contexts/ReservationContext";
+import { useReservationContext } from "../contexts/ReservationContext";
 import { ResultRecordOptionItem } from "./ResultRecordOptionItem";
 
 export const ResultList = () => {
-    const { reservationData } = useReservation();
+    const { reservationData } = useReservationContext();
 
     return (
         <div className="mt-[60px] lg:mt-[80px]">

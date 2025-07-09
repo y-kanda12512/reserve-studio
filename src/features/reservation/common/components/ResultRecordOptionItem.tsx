@@ -1,7 +1,7 @@
-import { useReservation } from "../contexts/ReservationContext";
+import { useReservationContext } from "../contexts/ReservationContext";
 
 export const ResultRecordOptionItem = () => {
-    const { reservationData } = useReservation();
+    const { reservationData } = useReservationContext();
 
     return (
         <div className="flex flex-col gap-y-1 pb-3 border-b border-lightGray4">

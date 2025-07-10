@@ -40,6 +40,8 @@ export type UserReservation = {
 export type UserReservationDetail = {
     id: string;
     reservationNumber: string;
+    storePostalCode: string;
+    storeAddress: string;
     storeName: string;
     roomName: string;
     status: string;

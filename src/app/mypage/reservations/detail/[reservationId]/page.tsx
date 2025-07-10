@@ -10,6 +10,8 @@ export default async function MypageReservationDetailPage({ params }: { params: 
             "id",
             "reservationNumber",
             "storeName",
+            "storePostalCode",
+            "storeAddress",
             "roomName",
             "status",
             "startTime",

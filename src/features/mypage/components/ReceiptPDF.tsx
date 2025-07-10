@@ -157,8 +157,8 @@ export const ReceiptPDF = ({ profileData, reservation }: Props) => {
                     </View>
                     <View style={styles.companyInfo}>
                         <Text>{reservation.storeName}</Text>
-                        <Text>株式会社GIOテクノロジーズ</Text>
-                        <Text>東京都新宿区西新宿3丁目7-30 フロンティアグラン西新宿 7F</Text>
+                        <Text>{reservation.storePostalCode}</Text>
+                        <Text>{reservation.storeAddress}</Text>
                         <Image src="/common/BlastOut-black-logo.png" style={styles.image} />
                     </View>
                 </View>

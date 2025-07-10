@@ -4,6 +4,7 @@ import { Button } from "@/components/elements/button";
 import { DetailInfoRow } from "@/components/elements/table";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { getWeekday } from "@/utils/dateUtils";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -14,6 +15,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
     const [reservationDate, setReservationDate] = useState<string>("");
     const [reservationStartTime, setReservationStartTime] = useState<string>("");
     const [reservationEndTime, setReservationEndTime] = useState<string>("");
+    const router = useRouter();
 
     useEffect(() => {
         if (!reservation) return;
@@ -30,8 +32,8 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                 予約取り消しボタンを押すまではキャンセルされません。
             </div>
 
-            <div className="mt-4">
-                <h2 className="pb-[14px] text-[18px] font-semibold">予約者情報</h2>
+            <div>
+                <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
                 <div className="flex flex-col border border-lightGray4">
                     <DetailInfoRow label="店舗名" isBold={true}>
                         {reservation?.storeName}
@@ -54,7 +56,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                     <DetailInfoRow label="プラン" isBold={false}>
                         <div className="flex justify-between gap-[20px]">
                             <span>{reservation?.reservationPackName ?? "通常料金"}</span>
-                            <span className="font-semibold">¥{reservation?.baseRoomAmount}</span>
+                            <span className="font-semibold">¥{reservation?.discountRoomAmount ?? 0}</span>
                         </div>
                     </DetailInfoRow>
                     <DetailInfoRow label="オプション" isBold={false}>
@@ -63,7 +65,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                                 {reservation.equipments.map((equipment) => (
                                     <div key={equipment.id} className="flex justify-between gap-[20px]">
                                         <p>{equipment.name}</p>
-                                        <p className="font-semibold">¥{equipment.rentalFee}</p>
+                                        <p className="font-semibold">¥{equipment.rentalFee ?? 0}</p>
                                     </div>
                                 ))}
                             </div>
@@ -74,7 +76,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                     <DetailInfoRow label="合計" isBold={false}>
                         <div className="flex justify-end">
                             <div className="flex justify-end">
-                                <div className="font-semibold">¥{reservation?.totalAmount}</div>
+                                <div className="font-semibold">¥{reservation?.totalAmount ?? 0}</div>
                             </div>
                         </div>
                     </DetailInfoRow>
@@ -145,7 +147,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
 
             <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
                 <div className="w-full lg:max-w-[300px]">
-                    <Button intent="cancel" onClick={() => window.history.back()}>
+                    <Button intent="cancel" onClick={() => router.push(`/mypage/reservations/detail/${reservation.id}`)}>
                         戻る
                     </Button>
                 </div>

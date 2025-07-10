@@ -5,6 +5,7 @@ import { DetailInfoRow } from "@/components/elements/table";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { getWeekday } from "@/utils/dateUtils";
 import { useEffect, useState } from "react";
+import { ReceiptIssueButton } from "../../components/ReceiptIssueButton";
 
 type Props = {
     reservation: UserReservationDetail;
@@ -127,7 +128,10 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                 </div>
             </div>
 
-            <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+            <div className="flex flex-col items-start mt-4 gap-y-4 lg:flex-row lg:items-center lg:justify-center lg:gap-x-4 lg:mt-8">
+                <div className="w-full max-w-[200px] lg:w-[32%]">
+                    <ReceiptIssueButton reservation={reservation} />
+                </div>
                 <div className="w-full lg:max-w-[300px]">
                     <Button intent="cancel" onClick={() => window.history.back()}>
                         戻る

@@ -6,7 +6,34 @@ import { buildQueryString } from "@/utils/buildQueryString";
 export default async function MypageReservationDetailPage({ params }: { params: Promise<{ reservationId: string }> }) {
     const { reservationId } = await params;
     const reservationQueryParams = {
-        fields: ["id", "storeName", "roomName", "status", "startTime", "endTime", "participantCount", "storeHasParking", "reservationPackName", "equipmentId", "equipmentName", "equipmentQuantity", "equipmentRentalFee", "baseRoomAmount", "taxAmount", "totalAmount", "paymentMethodName", "userName", "userNameKana", "userPostalCode", "userAddress", "userPhoneNumber"],
+        fields: [
+            "id",
+            "reservationNumber",
+            "storeName",
+            "roomName",
+            "status",
+            "startTime",
+            "endTime",
+            "participantCount",
+            "storeHasParking",
+            "reservationPackName",
+            "equipmentId",
+            "equipmentName",
+            "equipmentQuantity",
+            "equipmentRentalFee",
+            "baseRoomAmount",
+            "taxRate",
+            "taxAmount",
+            "subtotalAmount",
+            "totalAmount",
+            "paymentMethodName",
+            "userName",
+            "userNameKana",
+            "userPostalCode",
+            "userAddress",
+            "userPhoneNumber",
+            "isReceiptIssued",
+        ],
     };
     const reservationQueryString = buildQueryString(reservationQueryParams);
 

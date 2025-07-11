@@ -4,7 +4,7 @@ import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { useState } from "react";
-import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
+import { fetchSignInMethodsForEmail, getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
@@ -13,6 +13,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { patchUser } from "@/features/entries/user/api";
+import { firebaseGetUserByEmail } from "@/libs/firebaseGetUserByEmail";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -42,6 +43,17 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             handleCodeInApp: true,
         };
 
+        if (newEmail === userInfo.email) {
+            setError("現在のメールアドレスと同じです。別のメールアドレスを入力してください。");
+            return;
+        };
+
+        const exists = await firebaseGetUserByEmail(newEmail);
+        if (exists) {
+            setError("このメールアドレスは既に登録されています。");
+            return;
+        };
+
         const idToken = await getIdTokenByClient();
         if (!idToken) return;
 
@@ -55,7 +67,6 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                 console.error("メール変更エラー:", error);
                 setError(error.message);
             } else {
-                console.error("予期しないエラー:", error);
                 setError("メールの送信に失敗しました。");
             }
         } finally {

@@ -3,15 +3,12 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
-import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
+import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, signOut, updatePassword } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
 import { Prefecture } from "@/features/entries/prefecture/types";
 import { SignupUserFormData } from "../types/signupUserFormData";
-import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import Cookies from "js-cookie";
-import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "@/types";
 import { DuplicateUserError } from "@/errors";
 import { getUser, postUser } from "@/features/entries/user/api";
@@ -19,6 +16,10 @@ import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
+import { sendVerificationEmail } from "../utils/firebaseSendSignupEmail";
+import { useAuthContext } from "@/contexts/AuthProvider";
+import { toast } from "react-toastify";
+import { destroyCookie } from "nookies";
 
 type Props = {
     prefectures: Prefecture[];
@@ -26,6 +27,7 @@ type Props = {
 
 export const UserInformationForm = ({ prefectures }: Props) => {
     const auth = getAuth(app);
+    const { user } = useAuthContext();
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(true);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
@@ -184,17 +186,13 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setErrorMessage(null);
-        console.log("handleSubmit処理実行中");
 
-        const idToken = await getIdTokenByClient();
+        const idToken = await auth.currentUser?.getIdToken();
         if (!idToken) {
-            console.warn("ID トークンが取得できませんでした");
+            console.warn("IDトークンが取得できませんでした");
             return;
         }
-
         const result = currentSchema.safeParse(formData);
-
-        console.log("parse結果確認", result);
 
         if (!result.success) {
             const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
@@ -208,22 +206,40 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         }
         setErrors({});
 
-        if (!socialLoginFlag && auth.currentUser) {
-            await updatePassword(auth.currentUser, formData.password);
+        try {
+            if (!socialLoginFlag && auth.currentUser) {
+                await updatePassword(auth.currentUser, formData.password);
+            }
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                if (error.code === "auth/requires-recent-login") {
+                    alert("リンクの有効期限が切れています。もう一度メールを送信します。");
+                    try {
+                        await sendVerificationEmail(auth.currentUser!.email!, auth);
+                    } finally {
+                        await signOut(auth);
+                        destroyCookie(null, "userId");
+                        destroyCookie(null, "idToken");
+                        destroyCookie(null, "tokenExpired");
+                        destroyCookie(null, "refreshToken");
+                        setIsLoading(false);
+                        router.push("/signup/thanks");
+                    }
+                    return;
+                }
+            } else {
+                console.error(error);
+                setErrorMessage("予期せぬエラーが発生しました。");
+            }
         }
 
-        // formDataの中からパスワードを除外する
         const { password: _password, ...signupUserData } = formData;
 
-        console.log("formDataの処理を確認", signupUserData);
-
-        if (!idToken) {
-            console.log("存在していない場合はhandleSubmit処理中断");
-            return;
-        }
+        if (!idToken) return;
 
         try {
             await postUser(signupUserData, idToken);
+            localStorage.removeItem("emailForSignIn");
         } catch (err: unknown) {
             if (err instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
@@ -248,12 +264,14 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         const userDataCheck = async () => {
-            const user = auth.currentUser;
-            const idToken = await getIdTokenByClient();
-            if (!user) return;
-            const userData = await getUser(user.uid, idToken);
+            const idToken = await auth.currentUser?.getIdToken();
+            if (!auth.currentUser) return;
+            const userData = await getUser(auth.currentUser.uid, idToken);
 
-            if (userData) router.push("/mypage/profile");
+            if (userData) {
+                alert("このユーザーは登録済みです。");
+                router.push("/mypage/profile");
+            }
         };
 
         userDataCheck();
@@ -261,9 +279,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         if (isLoading) return;
-
-        const user = auth.currentUser;
-
         if (!user) {
             router.push("/signup");
             return;
@@ -283,41 +298,39 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             await setPersistence(auth, browserLocalPersistence);
             const currentUrl = window.location.href;
 
+            if (auth.currentUser) {
+                setIsLoading(false);
+                return;
+            }
+
             if (isSignInWithEmailLink(auth, currentUrl)) {
                 setSocialLoginFlag(false);
-                let email = window.localStorage.getItem("emailForSignIn");
+                const email = localStorage.getItem("emailForSignIn");
 
                 if (!email) {
-                    email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
-                    if (email.trim() === "") {
-                        alert("メールアドレスが入力されていません。再度登録してください。");
-                        router.push("/signup");
-                        return;
-                    }
+                    setIsLoading(false);
+                    return;
                 }
 
                 try {
-                    if (email) {
-                        await signInWithEmailLink(auth, email, currentUrl);
-                        window.localStorage.removeItem("emailForSignIn");
-                        alert("認証が完了しました。");
+                    await signInWithEmailLink(auth, email, currentUrl);
+                    window.history.replaceState(null, "", "/signup/information");
 
-                        const user = auth.currentUser!;
-                        Cookies.set("refreshToken", user.refreshToken, cookieOptions);
-                    }
+                    toast.success("認証が完了しました。");
                 } catch (error: unknown) {
-                    if (error instanceof FirebaseError) {
-                        const firebaseErr = error as FirebaseError;
-
-                        switch (firebaseErr.code) {
-                            case "auth/invalid-action-code":
-                                alert("認証リンクが無効です。再度メールをご確認ください。");
-                                break;
-                            default:
-                                alert("認証に失敗しました。再度お試しください。");
+                    if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
+                        alert("リンクの有効期限が切れています。もう一度メールを送信します。");
+                        try {
+                            await sendVerificationEmail(auth.currentUser!.email!, auth);
+                        } finally {
+                            await signOut(auth);
+                            destroyCookie(null, "userId");
+                            destroyCookie(null, "idToken");
+                            destroyCookie(null, "tokenExpired");
+                            destroyCookie(null, "refreshToken");
+                            setIsLoading(false);
+                            router.push("/signup/thanks");
                         }
-
-                        router.push("/signup");
                         return;
                     } else if (error instanceof Error) {
                         console.error("Error:", error.message);
@@ -326,22 +339,23 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         console.error("予期せぬエラー:", error);
                         alert("予期せぬエラーが発生しました。");
                     }
+                } finally {
+                    setIsLoading(false);
                 }
             } else {
                 setSocialLoginFlag(true);
 
-                if (!auth.currentUser) {
+                if (!user) {
                     router.push("/signup");
                     return;
                 }
             }
-            setIsLoading(false);
         };
 
         completeSignIn();
     }, [auth, router]);
 
-    if (isLoading) return <p>認証中…</p>;
+    if (isLoading) return <p>認証中...</p>;
 
     return (
         <>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
@@ -20,14 +20,6 @@ export const SignupForm = () => {
     const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
-
-    useEffect(() => {
-        const storedEmail = window.localStorage.getItem("emailForSignIn");
-
-        if (storedEmail) {
-            window.localStorage.removeItem("emailForSignIn");
-        }
-    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

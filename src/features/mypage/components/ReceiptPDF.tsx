@@ -146,7 +146,7 @@ export const ReceiptPDF = ({ profileData, reservation }: Props) => {
                 </View>
 
                 {/* 但し書き */}
-                <Text style={styles.note}>但 スタジオ利用料として</Text>
+                <Text style={styles.note}>但 利用料として</Text>
                 <Text style={styles.note}>{issuedDate} 上記正に領収いたしました。</Text>
 
                 {/* 収入印紙 + 店舗名 */}

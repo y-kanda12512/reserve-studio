@@ -114,7 +114,7 @@ export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
                         <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                             戻る
                         </Button>
-                        <Button type="submit" isDisabled={isLoading}>
+                        <Button type="submit" isDisabled={isLoading || newPhoneNumber === ""}>
                             変更する
                         </Button>
                     </div>

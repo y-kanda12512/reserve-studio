@@ -11,6 +11,8 @@ import { InputFieldLarge } from "@/components/elements/form";
 import { TwoFactorForm } from "./TwoFactorForm";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
+import { patchUser } from "@/features/entries/user/api";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -40,9 +42,13 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             handleCodeInApp: true,
         };
 
+        const idToken = await getIdTokenByClient();
+        if (!idToken) return;
+
         setIsLoading(true);
         try {
             await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
+            await patchUser(userInfo.id, { email: newEmail }, idToken);
             router.push(`/mypage/thanks/${encodeURIComponent(newEmail)}`);
         } catch (error: unknown) {
             if (error instanceof Error) {
@@ -90,7 +96,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                         <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
                             戻る
                         </Button>
-                        <Button type="submit" isDisabled={isLoading}>
+                        <Button type="submit" isDisabled={isLoading || newEmail === ""}>
                             メールを送信
                         </Button>
                     </div>

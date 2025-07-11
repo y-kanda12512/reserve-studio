@@ -7,5 +7,5 @@ const actionCodeSettings = {
 
 export const sendVerificationEmail = async (email: string, auth: Auth) => {
     await sendSignInLinkToEmail(auth, email, actionCodeSettings);
-    window.localStorage.setItem("emailForSignIn", email);
+    localStorage.setItem("emailForSignIn", email);
 };

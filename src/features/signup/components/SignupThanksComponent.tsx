@@ -13,7 +13,7 @@ export default function SignupThanksComponent() {
 
         if (!storedEmail) {
             router.push("/signup");
-            alert("メールアドレス、パスワードを入力してください。");
+            alert("メールアドレスを入力して新規登録を行なってください。");
         } else {
             setEmail(storedEmail);
         }

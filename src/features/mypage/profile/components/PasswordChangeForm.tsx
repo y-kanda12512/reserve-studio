@@ -47,7 +47,8 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
 
         const parsedPassword = passwordSchema.safeParse(newPassword);
         if (!parsedPassword.success) {
-            setError(parsedPassword.error.issues[0].message);
+            setError("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
+            return;
         } else {
             setError("");
         }

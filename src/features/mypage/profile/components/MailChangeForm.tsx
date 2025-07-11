@@ -41,7 +41,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             handleCodeInApp: true,
         };
 
-        if (newEmail === userInfo.email) {
+        if (newEmail === user?.email) {
             setError("現在のメールアドレスと同じです。別のメールアドレスを入力してください。");
             return;
         };

@@ -4,15 +4,13 @@ import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { useState } from "react";
-import { fetchSignInMethodsForEmail, getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
+import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { TwoFactorForm } from "./TwoFactorForm";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
-import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import { patchUser } from "@/features/entries/user/api";
 import { firebaseGetUserByEmail } from "@/libs/firebaseGetUserByEmail";
 
 type Props = {
@@ -54,13 +52,9 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             return;
         };
 
-        const idToken = await getIdTokenByClient();
-        if (!idToken) return;
-
         setIsLoading(true);
         try {
             await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
-            await patchUser(userInfo.id, { email: newEmail }, idToken);
             router.push(`/mypage/thanks/${encodeURIComponent(newEmail)}`);
         } catch (error: unknown) {
             if (error instanceof Error) {
@@ -87,7 +81,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
                         <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
                             <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">現在のメールアドレス</div>
                             <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
-                                <p className="col-span-2 text-sm text-gray-900">{userInfo.email}</p>
+                                <p className="col-span-2 text-sm text-gray-900">{user?.email}</p>
                             </div>
                         </div>
                         <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">

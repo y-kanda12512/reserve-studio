@@ -49,16 +49,26 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     const [prefectureName, setPrefectureName] = useState<string>("");
 
     const schema = z.object({
-        firstName: z.string().nonempty("名を入力してください"),
-        lastName: z.string().nonempty("姓を入力してください"),
-        firstNameKana: z
+        lastName: z
             .string()
-            .nonempty("メイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "姓を入力してください。")
+            .max(30, "姓は30字以内で入力してください。"),
+        firstName: z
+            .string()
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "名を入力してください。")
+            .max(30, "名は30字以内で入力してください。"),
         lastNameKana: z
             .string()
-            .nonempty("セイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "姓(カナ)を入力してください。")
+            .max(30, "姓(カナ)は30字以内で入力してください。"),
+        firstNameKana: z
+            .string()
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "名(カナ)を入力してください。")
+            .max(30, "名(カナ)は30字以内で入力してください。"),
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
@@ -78,9 +88,9 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         }),
         postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
-        city: z.string().nonempty("市区町村を入力してください"),
-        streetAddress: z.string().nonempty("番地を入力してください"),
-        building: z.string().optional(),
+        city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
+        streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
+        building: z.string().max(40, "建物名は40字以内で入力してください。").nullable().or(z.undefined()),
         email: z.string().email("有効なメールアドレスを入力してください"),
     });
 
@@ -228,15 +238,15 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                 <div className="flex flex-col gap-y-6 lg:border lg:border-lightGray4 lg:gap-y-0">
                     <ProfileInfoRow label="お名前">
                         <div className="flex flex-col justify-between gap-y-2 w-full lg:flex-row lg:gap-x-4 lg:justify-start lg:flex-row">
-                            <div>
-                                <div className="flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-4">
+                            <div className="w-full">
+                                <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">姓</p>
                                     <InputField type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="田中" />
+                                    {errors.lastName && <p className="text-textAttention text-xs mt-1">{errors.lastName}</p>}
                                 </div>
-                                {errors.lastName && <p className="text-textAttention text-xs mt-1">{errors.lastName}</p>}
                             </div>
-                            <div>
-                                <div className="flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-4">
+                            <div className="w-full">
+                                <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">名</p>
                                     <InputField type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="太郎" />
                                 </div>
@@ -246,15 +256,15 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     </ProfileInfoRow>
                     <ProfileInfoRow label="フリガナ">
                         <div className="flex flex-col justify-between gap-y-2 w-full lg:flex-row lg:gap-x-4 lg:justify-start lg:flex-row">
-                            <div>
-                                <div className="flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-4">
+                            <div className="w-full">
+                                <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">セイ</p>
                                     <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" />
                                 </div>
                                 {errors.lastNameKana && <p className="text-textAttention text-xs mt-1">{errors.lastNameKana}</p>}
                             </div>
-                            <div>
-                                <div className="flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-4">
+                            <div className="w-full">
+                                <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">メイ</p>
                                     <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" />
                                 </div>
@@ -362,14 +372,11 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             <div>
                 <h2 className="pb-[14px] text-[18px] font-semibold">メールマガジン</h2>
                 <div className="border border-lightGray4 p-3">
-                    <div className="flex items-center justify-between gap-x-2">
-                        <label htmlFor="notification" className="cursor-pointer">
-                            <input type="checkbox" name="isNotificationEnabled" id="notification" className="peer sr-only" onChange={handleChange} checked={formData.isNotificationEnabled} />
-                            <span className="relative pl-8 text-[14px] cursor-pointer before:content-[''] before:absolute before:w-6 before:h-6 before:top-1/2 before:left-0 before:-translate-y-1/2 before:bg-[url('/common/checkboxUnchecked.png')] before:bg-center before:bg-no-repeat before:bg-contain after:content-['']  after:absolute  after:w-6  after:h-6  after:top-1/2  after:left-0  after:-translate-y-1/2 after:bg-[url('/common/checkboxChecked.png')]  after:bg-center  after:bg-no-repeat  after:bg-contain after:opacity-0 peer-checked:after:opacity-100 peer-checked:before:opacity-0">
-                                キャンペーンやお知らせなど、会員様限定のお知らせメールをお届けします。
-                            </span>
-                        </label>
-                    </div>
+                    <label htmlFor="notification" className="flex items-center gap-2 cursor-pointer select-none">
+                        <input id="notification" name="isNotificationEnabled" type="checkbox" className="peer sr-only" onChange={handleChange} checked={formData.isNotificationEnabled} />
+                        <span aria-hidden className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
+                        <p className="text-[14px] leading-relaxed">キャンペーンやお知らせなど、会員様限定のお知らせメールをお届けします。</p>
+                    </label>
                 </div>
             </div>
             <p>下記に記載のプライバシーポリシー・規約に同意のうえ以下の「確認画面へ」を押してください。</p>

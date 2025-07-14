@@ -76,16 +76,26 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     }, [formData.postalCode]);
 
     const emailSchema = z.object({
-        firstName: z.string().nonempty("名を入力してください"),
-        lastName: z.string().nonempty("姓を入力してください"),
-        firstNameKana: z
+        lastName: z
             .string()
-            .nonempty("メイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "姓を入力してください。")
+            .max(30, "姓は30字以内で入力してください。"),
+        firstName: z
+            .string()
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "名を入力してください。")
+            .max(30, "名は30字以内で入力してください。"),
         lastNameKana: z
             .string()
-            .nonempty("セイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "姓(カナ)を入力してください。")
+            .max(30, "姓(カナ)は30字以内で入力してください。"),
+        firstNameKana: z
+            .string()
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "名(カナ)を入力してください。")
+            .max(30, "名(カナ)は30字以内で入力してください。"),
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
@@ -105,10 +115,10 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         }),
         postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
-        city: z.string().nonempty("市区町村を入力してください"),
-        streetAddress: z.string().nonempty("番地を入力してください"),
-        building: z.string().optional(),
-        phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
+        city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
+        streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
+        building: z.string().max(40, "建物名は40字以内で入力してください。").nullable().or(z.undefined()),
+        phoneNumber: z.string().regex(/^0\d{9,10}$/, "市外局番を含む10〜11桁の数字で入力してください"),
         password: z
             .string()
             .min(8, "パスワードは8文字以上で入力してください")
@@ -116,16 +126,26 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     });
 
     const socialSchema = z.object({
-        firstName: z.string().nonempty("名を入力してください"),
-        lastName: z.string().nonempty("姓を入力してください"),
-        firstNameKana: z
+        lastName: z
             .string()
-            .nonempty("メイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "姓を入力してください。")
+            .max(30, "姓は30字以内で入力してください。"),
+        firstName: z
+            .string()
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "名を入力してください。")
+            .max(30, "名は30字以内で入力してください。"),
         lastNameKana: z
             .string()
-            .nonempty("セイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "姓(カナ)を入力してください。")
+            .max(30, "姓(カナ)は30字以内で入力してください。"),
+        firstNameKana: z
+            .string()
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "名(カナ)を入力してください。")
+            .max(30, "名(カナ)は30字以内で入力してください。"),
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
@@ -145,10 +165,10 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         }),
         postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
-        city: z.string().nonempty("市区町村を入力してください"),
-        streetAddress: z.string().nonempty("番地を入力してください"),
-        building: z.string().optional(),
-        phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
+        city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
+        streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
+        building: z.string().max(40, "建物名は40字以内で入力してください。").nullable().or(z.undefined()),
+        phoneNumber: z.string().regex(/^0\d{9,10}$/, "市外局番を含む10〜11桁の数字で入力してください"),
     });
 
     const currentSchema = socialLoginFlag ? socialSchema : emailSchema;
@@ -361,17 +381,17 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         <>
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">新規ユーザー登録</p>
             <p className="mt-[14px] text-center text-[14px] lg:mt-[8px]">必要事項を入力してください</p>
-            <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>
+            {errorMessage && <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>}
             <form onSubmit={handleSubmit} className="mt-[38px]">
                 <div className="flex flex-col gap-y-[14px] lg:gap-y-0 lg:border lg:border-lightGray4">
                     {/* お名前 */}
                     <SignupProfileRecord label="お名前">
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">姓</div>
                                 <InputField type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="田中" error={errors.lastName} />
                             </div>
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">名</div>
                                 <InputField type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="太郎" error={errors.firstName} />
                             </div>
@@ -381,11 +401,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     {/* フリガナ */}
                     <SignupProfileRecord label="フリガナ">
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">姓</div>
                                 <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" error={errors.lastNameKana} />
                             </div>
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">名</div>
                                 <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" error={errors.firstNameKana} />
                             </div>

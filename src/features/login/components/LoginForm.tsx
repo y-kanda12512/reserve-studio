@@ -12,7 +12,6 @@ import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { toast } from "react-toastify";
 
 export const LoginForm = () => {

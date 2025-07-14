@@ -520,11 +520,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     </SignupProfileRecord>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
-                    <Link href="/terms" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/terms" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         利用規約
                     </Link>
                     と
-                    <Link href="/privacy" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/privacy" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         プライバシーポリシー
                     </Link>
                     をご確認の上、登録手続きを進めてください。

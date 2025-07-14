@@ -12,6 +12,7 @@ import { UserBasicInfo } from "@/features/entries/user/types";
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
+import Link from "next/link";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -104,6 +105,13 @@ export const TwoFactorSettingVerifyForm = ({ userInfo, verificationId, phoneNumb
                     認証する
                 </Button>
             </div>
+            <p className="mt-4 text-center">
+                認証コードが届かない場合は
+                <Link href="/contact" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    こちら
+                </Link>
+                からお問い合わせください。
+            </p>
         </form>
     );
 };

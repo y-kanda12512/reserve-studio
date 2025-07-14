@@ -48,11 +48,11 @@ export const Header = () => {
                     <nav className="hidden lg:block">
                         {currentUser ? (
                             <ul className="flex gap-x-[24px]">
-                                <li>
+                                {/* <li>
                                     <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ヘルプ
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <Link href="/mypage/reservations" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         予約確認
@@ -71,11 +71,11 @@ export const Header = () => {
                             </ul>
                         ) : (
                             <ul className="flex gap-x-[24px]">
-                                <li>
+                                {/* <li>
                                     <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ヘルプ
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <Link href="/login" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ログイン
@@ -127,11 +127,11 @@ export const Header = () => {
                                 </li> */}
                             </ul>
                             <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
-                                <li>
+                                {/* <li>
                                     <Link href="/help" className="text-[18px] text-white pr-5">
                                         ヘルプ
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <button onClick={handleLogout} className="text-[18px] text-white pr-5">
                                         ログアウト

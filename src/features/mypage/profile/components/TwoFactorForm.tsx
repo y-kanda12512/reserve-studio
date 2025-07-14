@@ -148,7 +148,6 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                     <br />
                     認証コードの有効期限は10分です。
                 </p>
-                <p></p>
                 {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
                     <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
@@ -159,15 +158,17 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                     </Button>
                 </div>
                 <div className="flex justify-center mt-4">
-                    <Button className="text-sm text-accent hover:opacity-70" onClick={reSend} isDisabled={cooldown > 0 || isLoading}>
+                    <Button className="text-accent transition-opacity duration-300 cursor-pointer hover:opacity-70" onClick={reSend} isDisabled={cooldown > 0 || isLoading}>
                         {cooldown > 0 ? `${cooldown} 秒後に再送可` : "認証コードを再送信する"}
                     </Button>
                 </div>
-                <div className="flex justify-center mt-4">
-                    <Link href="/privacy" className="text-sm text-accent hover:opacity-70">
-                        認証コードが届かない場合（設定方法はこちら）
+                <p className="mt-4 text-center">
+                    認証コードが届かない場合は
+                    <Link href="/contact" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                        こちら
                     </Link>
-                </div>
+                    からお問い合わせください。
+                </p>
             </form>
             <div id="recaptcha-container-stepup"></div>
         </>

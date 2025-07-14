@@ -231,7 +231,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <input id="your-privacy" type="checkbox" className="peer sr-only" onChange={handlePrivacyCheck} />
                     <span aria-hidden="true" className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
                     <span className="text-sm leading-relaxed">
-                        <Link href="/privacy" target="_blank" className="text-accent underline hover:opacity-80">
+                        <Link href="/privacy" target="_blank" className="text-accent underline hover:opacity-70">
                             プライバシーポリシー
                         </Link>
                         に同意する

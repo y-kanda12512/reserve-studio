@@ -401,10 +401,10 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             </div>
             <p>下記に記載のプライバシーポリシー・規約に同意のうえ以下の「確認画面へ」を押してください。</p>
             <div className="flex justify-center gap-x-6">
-                <Link href="/privacy" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
+                <Link href="/privacy" target="_blank" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
                     プライバシーポリシー
                 </Link>
-                <Link href="/terms" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
+                <Link href="/terms" target="_blank" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
                     利用規約
                 </Link>
             </div>

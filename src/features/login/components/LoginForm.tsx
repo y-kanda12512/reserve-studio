@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import Link from "next/link";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
@@ -12,7 +12,6 @@ import { cookieOptions } from "@/utils/cookieOptions";
 import { getUser } from "@/features/entries/user/api";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { toast } from "react-toastify";
 
 export const LoginForm = () => {
@@ -64,7 +63,7 @@ export const LoginForm = () => {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             if (!userCredential.user.emailVerified) {
                 await signOut(auth);
-                alert("メール認証が完了していません。認証メールのリンクをクリックしてください。");
+                toast.error("メール認証が完了していません。認証メールのリンクをクリックしてください。");
                 return;
             }
 

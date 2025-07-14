@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { toE164Japan } from "@/utils/toE164";
 import { FirebaseError } from "firebase/app";

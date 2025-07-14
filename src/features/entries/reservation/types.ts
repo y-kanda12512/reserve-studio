@@ -51,6 +51,7 @@ export type UserReservationDetail = {
     storeHasParking: string;
     reservationPackName: string;
     equipments: InstrumentDetail[];
+    discountRoomAmount: number;
     baseRoomAmount: number;
     taxRate: number;
     taxAmount: number;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 export default function SignupThanksComponent() {
     const router = useRouter();
@@ -13,7 +14,7 @@ export default function SignupThanksComponent() {
 
         if (!storedEmail) {
             router.push("/signup");
-            alert("メールアドレス、パスワードを入力してください。");
+            toast.error("メールアドレスを入力して新規登録を行なってください。");
         } else {
             setEmail(storedEmail);
         }

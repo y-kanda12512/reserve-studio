@@ -4,21 +4,22 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
 import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
 import { Prefecture } from "@/features/entries/prefecture/types";
 import { SignupUserFormData } from "../types/signupUserFormData";
-import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import Cookies from "js-cookie";
-import { cookieOptions } from "@/utils/cookieOptions";
 import { Address } from "@/types";
 import { DuplicateUserError } from "@/errors";
 import { getUser, postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
-import { Button } from "@/components/elements/button";
+import { Button, PostalButton } from "@/components/elements/button";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
+import { sendVerificationEmail } from "../utils/firebaseSendSignupEmail";
+import { useAuthContext } from "@/contexts/AuthProvider";
+import { toast } from "react-toastify";
+import { logoutUser } from "@/utils/logoutUser";
 
 type Props = {
     prefectures: Prefecture[];
@@ -26,10 +27,12 @@ type Props = {
 
 export const UserInformationForm = ({ prefectures }: Props) => {
     const auth = getAuth(app);
+    const { user } = useAuthContext();
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(true);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
+    const [postalCodeError, setPostalCodeError] = useState<string>("");
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [formData, setFormData] = useState<SignupUserFormData>({
@@ -50,40 +53,27 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         password: "",
     });
 
-    useEffect(() => {
-        const loadAddress = async () => {
-            const zip = formData.postalCode;
-            if (!/^\d{7}$/.test(zip)) return;
-
-            try {
-                const addr: Address | null = await fetchAddressByPostalcode(zip);
-                if (addr) {
-                    setFormData((prev) => ({
-                        ...prev,
-                        prefectureCode: addr.prefcode,
-                        city: addr.city,
-                        streetAddress: addr.town,
-                    }));
-                }
-            } catch (e) {
-                console.error("郵便番号検索エラー:", e);
-            }
-        };
-
-        loadAddress();
-    }, [formData.postalCode]);
-
     const emailSchema = z.object({
-        firstName: z.string().nonempty("名を入力してください"),
-        lastName: z.string().nonempty("姓を入力してください"),
-        firstNameKana: z
+        lastName: z
             .string()
-            .nonempty("メイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "姓を入力してください。")
+            .max(30, "姓は30字以内で入力してください。"),
+        firstName: z
+            .string()
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "名を入力してください。")
+            .max(30, "名は30字以内で入力してください。"),
         lastNameKana: z
             .string()
-            .nonempty("セイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "姓(カナ)を入力してください。")
+            .max(30, "姓(カナ)は30字以内で入力してください。"),
+        firstNameKana: z
+            .string()
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "名(カナ)を入力してください。")
+            .max(30, "名(カナ)は30字以内で入力してください。"),
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
@@ -101,12 +91,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         gender: z.enum(["1", "2", "3"], {
             errorMap: () => ({ message: "性別を選択してください" }),
         }),
-        postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
+        postalCode: z.string().regex(/^\d{7}$/, "郵便番号は半角7桁で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
-        city: z.string().nonempty("市区町村を入力してください"),
-        streetAddress: z.string().nonempty("番地を入力してください"),
-        building: z.string().optional(),
-        phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
+        city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
+        streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
+        building: z.string().max(40, "建物名は40字以内で入力してください。").nullable().or(z.undefined()),
+        phoneNumber: z.string().regex(/^0\d{9,10}$/, "市外局番を含む10〜11桁の数字で入力してください"),
         password: z
             .string()
             .min(8, "パスワードは8文字以上で入力してください")
@@ -114,16 +104,26 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     });
 
     const socialSchema = z.object({
-        firstName: z.string().nonempty("名を入力してください"),
-        lastName: z.string().nonempty("姓を入力してください"),
-        firstNameKana: z
+        lastName: z
             .string()
-            .nonempty("メイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "メイは全角カタカナのみで入力してください"),
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "姓を入力してください。")
+            .max(30, "姓は30字以内で入力してください。"),
+        firstName: z
+            .string()
+            .regex(/^[a-zA-Zぁ-んァ-ヴ一-龥]*$/, "漢字、半角英字、ひらがな、全角カタカナで入力してください。")
+            .min(1, "名を入力してください。")
+            .max(30, "名は30字以内で入力してください。"),
         lastNameKana: z
             .string()
-            .nonempty("セイを入力してください")
-            .regex(/^[ァ-ヶー]+$/, "セイは全角カタカナのみで入力してください"),
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "姓(カナ)を入力してください。")
+            .max(30, "姓(カナ)は30字以内で入力してください。"),
+        firstNameKana: z
+            .string()
+            .regex(/^[ァ-ヴー]*$/, "全角カタカナで入力してください。")
+            .min(1, "名(カナ)を入力してください。")
+            .max(30, "名(カナ)は30字以内で入力してください。"),
         dateOfBirth: z
             .string()
             .refine((val) => /^\d{4}-\d{2}-\d{2}$/.test(val), {
@@ -141,12 +141,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         gender: z.enum(["1", "2", "3"], {
             errorMap: () => ({ message: "性別を選択してください" }),
         }),
-        postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
+        postalCode: z.string().regex(/^\d{7}$/, "郵便番号は半角7桁で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
-        city: z.string().nonempty("市区町村を入力してください"),
-        streetAddress: z.string().nonempty("番地を入力してください"),
-        building: z.string().optional(),
-        phoneNumber: z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください"),
+        city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
+        streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
+        building: z.string().max(40, "建物名は40字以内で入力してください。").nullable().or(z.undefined()),
+        phoneNumber: z.string().regex(/^0\d{9,10}$/, "市外局番を含む10〜11桁の数字で入力してください"),
     });
 
     const currentSchema = socialLoginFlag ? socialSchema : emailSchema;
@@ -181,20 +181,54 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         setFormData({ ...formData, dateOfBirth: newDob });
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setErrorMessage(null);
-        console.log("handleSubmit処理実行中");
+    const handlePostalInput: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+        setPostalCodeError("");
 
-        const idToken = await getIdTokenByClient();
-        if (!idToken) {
-            console.warn("ID トークンが取得できませんでした");
+        const val = e.target.value
+            .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+            .replace(/[^0-9]/g, "")
+            .slice(0, 7);
+
+        setFormData((prev) => ({ ...prev, postalCode: val }));
+    };
+
+    const handlePostalSearch = async () => {
+        const zip = formData.postalCode;
+
+        if (zip.length !== 7) {
+            setPostalCodeError("郵便番号は半角7桁で入力してください。");
             return;
         }
 
-        const result = currentSchema.safeParse(formData);
+        try {
+            setPostalCodeError("");
+            const addr: Address | null = await fetchAddressByPostalcode(zip);
+            if (addr) {
+                setFormData((prev) => ({
+                    ...prev,
+                    prefectureCode: addr.prefcode,
+                    city: addr.city,
+                    streetAddress: addr.town,
+                }));
+            } else {
+                setPostalCodeError("該当する住所が見つかりませんでした");
+            }
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
+            setPostalCodeError(msg);
+        }
+    };
 
-        console.log("parse結果確認", result);
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setErrorMessage(null);
+
+        const idToken = await auth.currentUser?.getIdToken();
+        if (!idToken) {
+            console.warn("IDトークンが取得できませんでした");
+            return;
+        }
+        const result = currentSchema.safeParse(formData);
 
         if (!result.success) {
             const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
@@ -208,22 +242,35 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         }
         setErrors({});
 
-        if (!socialLoginFlag && auth.currentUser) {
-            await updatePassword(auth.currentUser, formData.password);
+        try {
+            if (!socialLoginFlag && auth.currentUser) {
+                await updatePassword(auth.currentUser, formData.password);
+            }
+        } catch (error: unknown) {
+            if (error instanceof FirebaseError) {
+                if (error.code === "auth/requires-recent-login") {
+                    toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
+                    try {
+                        await sendVerificationEmail(auth.currentUser!.email!, auth);
+                    } finally {
+                        await logoutUser(auth, router, "/signup/thanks");
+                        setIsLoading(false);
+                    }
+                    return;
+                }
+            } else {
+                console.error(error);
+                setErrorMessage("予期せぬエラーが発生しました。");
+            }
         }
 
-        // formDataの中からパスワードを除外する
         const { password: _password, ...signupUserData } = formData;
 
-        console.log("formDataの処理を確認", signupUserData);
-
-        if (!idToken) {
-            console.log("存在していない場合はhandleSubmit処理中断");
-            return;
-        }
+        if (!idToken) return;
 
         try {
             await postUser(signupUserData, idToken);
+            localStorage.removeItem("emailForSignIn");
         } catch (err: unknown) {
             if (err instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
@@ -236,7 +283,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             return;
         }
 
-        alert("ユーザーの登録が完了しました。");
+        toast.success("ユーザーの登録が完了しました。");
         const currentReservationUrl = localStorage.getItem("currentReservationUrl");
 
         if (currentReservationUrl) {
@@ -248,12 +295,14 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         const userDataCheck = async () => {
-            const user = auth.currentUser;
-            const idToken = await getIdTokenByClient();
-            if (!user) return;
-            const userData = await getUser(user.uid, idToken);
+            const idToken = await auth.currentUser?.getIdToken();
+            if (!auth.currentUser) return;
+            const userData = await getUser(auth.currentUser.uid, idToken);
 
-            if (userData) router.push("/mypage/profile");
+            if (userData) {
+                toast.info("このユーザーは登録済みです。");
+                router.push("/mypage/profile");
+            }
         };
 
         userDataCheck();
@@ -261,9 +310,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         if (isLoading) return;
-
-        const user = auth.currentUser;
-
         if (!user) {
             router.push("/signup");
             return;
@@ -283,81 +329,71 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             await setPersistence(auth, browserLocalPersistence);
             const currentUrl = window.location.href;
 
+            if (auth.currentUser) {
+                setIsLoading(false);
+                return;
+            }
+
             if (isSignInWithEmailLink(auth, currentUrl)) {
                 setSocialLoginFlag(false);
-                let email = window.localStorage.getItem("emailForSignIn");
+                const email = localStorage.getItem("emailForSignIn");
 
                 if (!email) {
-                    email = window.prompt("登録に使用したemailアドレスを入力してください。") || "";
-                    if (email.trim() === "") {
-                        alert("メールアドレスが入力されていません。再度登録してください。");
-                        router.push("/signup");
-                        return;
-                    }
+                    setIsLoading(false);
+                    return;
                 }
 
                 try {
-                    if (email) {
-                        await signInWithEmailLink(auth, email, currentUrl);
-                        window.localStorage.removeItem("emailForSignIn");
-                        alert("認証が完了しました。");
+                    await signInWithEmailLink(auth, email, currentUrl);
+                    window.history.replaceState(null, "", "/signup/information");
 
-                        const user = auth.currentUser!;
-                        Cookies.set("refreshToken", user.refreshToken, cookieOptions);
-                    }
+                    toast.success("認証が完了しました。");
                 } catch (error: unknown) {
-                    if (error instanceof FirebaseError) {
-                        const firebaseErr = error as FirebaseError;
-
-                        switch (firebaseErr.code) {
-                            case "auth/invalid-action-code":
-                                alert("認証リンクが無効です。再度メールをご確認ください。");
-                                break;
-                            default:
-                                alert("認証に失敗しました。再度お試しください。");
+                    if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
+                        toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
+                        try {
+                            await sendVerificationEmail(auth.currentUser!.email!, auth);
+                        } finally {
+                            await logoutUser(auth, router, "/signup/thanks");
+                            setIsLoading(false);
                         }
-
-                        router.push("/signup");
                         return;
-                    } else if (error instanceof Error) {
-                        console.error("Error:", error.message);
-                        alert("エラーが発生しました: " + error.message);
                     } else {
-                        console.error("予期せぬエラー:", error);
-                        alert("予期せぬエラーが発生しました。");
+                        toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
                     }
+                } finally {
+                    setIsLoading(false);
                 }
             } else {
                 setSocialLoginFlag(true);
 
-                if (!auth.currentUser) {
+                if (!user) {
                     router.push("/signup");
                     return;
                 }
             }
-            setIsLoading(false);
         };
 
         completeSignIn();
     }, [auth, router]);
 
-    if (isLoading) return <p>認証中…</p>;
+    if (isLoading) return <p>認証中...</p>;
 
     return (
         <>
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">新規ユーザー登録</p>
             <p className="mt-[14px] text-center text-[14px] lg:mt-[8px]">必要事項を入力してください</p>
-            <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>
+            {errorMessage && <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>}
             <form onSubmit={handleSubmit} className="mt-[38px]">
                 <div className="flex flex-col gap-y-[14px] lg:gap-y-0 lg:border lg:border-lightGray4">
                     {/* お名前 */}
                     <SignupProfileRecord label="お名前">
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">姓</div>
                                 <InputField type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="田中" error={errors.lastName} />
                             </div>
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">名</div>
                                 <InputField type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="太郎" error={errors.firstName} />
                             </div>
@@ -367,11 +403,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     {/* フリガナ */}
                     <SignupProfileRecord label="フリガナ">
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">姓</div>
                                 <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" error={errors.lastNameKana} />
                             </div>
-                            <div className="w-[calc((170/354)*100%)] lg:w-auto">
+                            <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">名</div>
                                 <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" error={errors.firstNameKana} />
                             </div>
@@ -426,7 +462,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 性別 */}
                     <SignupProfileRecord label="性別">
-                        <div className="flex items-center gap-x-4 h-full">
+                        <div className="flex items-center gap-x-4">
                             <RadioField label="男性" name="gender" value="1" onChange={handleChange} />
                             <RadioField label="女性" name="gender" value="2" onChange={handleChange} />
                             <RadioField label="選択なし" name="gender" value="3" onChange={handleChange} />
@@ -436,7 +472,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 郵便番号 */}
                     <SignupProfileRecord label="郵便番号">
-                        <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="1234567" className="max-w-[180px]" error={errors.postalCode} />
+                        <div className="flex items-start gap-x-6">
+                            <div>
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
+                            </div>
+                            <PostalButton onClick={handlePostalSearch} />
+                        </div>
                     </SignupProfileRecord>
 
                     {/* 都道府県 */}
@@ -479,11 +520,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     </SignupProfileRecord>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
-                    <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/terms" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         利用規約
                     </Link>
                     と
-                    <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/privacy" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         プライバシーポリシー
                     </Link>
                     をご確認の上、登録手続きを進めてください。

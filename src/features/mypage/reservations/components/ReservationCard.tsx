@@ -2,6 +2,7 @@ import { Button } from "@/components/elements/button";
 import { getWeekday } from "@/utils/dateUtils";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 
 type Props = {
     reservationId: string;
@@ -47,7 +48,7 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
             }
         } catch (error: unknown) {
             console.error("予約のキャンセルに失敗しました:", error);
-            alert(error instanceof Error ? `キャンセルできませんでした。\n${error.message}` : "キャンセルに失敗しました。");
+            toast.error("予約のキャンセルに失敗しました。");
         }
     };
 

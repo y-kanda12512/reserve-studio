@@ -4,6 +4,7 @@ import { Button } from "@/components/elements/button";
 import { DetailInfoRow } from "@/components/elements/table";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { getWeekday } from "@/utils/dateUtils";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ReceiptIssueButton } from "../../components/ReceiptIssueButton";
 
@@ -15,6 +16,7 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
     const [reservationDate, setReservationDate] = useState<string>("");
     const [reservationStartTime, setReservationStartTime] = useState<string>("");
     const [reservationEndTime, setReservationEndTime] = useState<string>("");
+    const router = useRouter();
 
     useEffect(() => {
         if (!reservation) return;
@@ -25,53 +27,55 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
 
     return (
         <div className="flex flex-col gap-y-6 mt-6">
-            <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
-            <div className="flex flex-col border border-lightGray4">
-                <DetailInfoRow label="店舗名" isBold={true}>
-                    {reservation?.storeName}
-                </DetailInfoRow>
-                <DetailInfoRow label="スタジオ名" isBold={true}>
-                    {reservation?.roomName}
-                </DetailInfoRow>
-                <DetailInfoRow label="予約日" isBold={true}>
-                    {reservationDate.split("-")[0]}/{reservationDate.split("-")[1]}/{reservationDate.split("-")[2]}({getWeekday(reservationDate)})
-                </DetailInfoRow>
-                <DetailInfoRow label="予約時間" isBold={true}>
-                    {reservationStartTime} 〜 {reservationEndTime}
-                </DetailInfoRow>
-                <DetailInfoRow label="人数" isBold={false}>
-                    {reservation?.participantCount}名
-                </DetailInfoRow>
-                <DetailInfoRow label="駐車場" isBold={false}>
-                    {reservation?.storeHasParking ? "あり" : "なし"}
-                </DetailInfoRow>
-                <DetailInfoRow label="プラン" isBold={false}>
-                    <div className="flex justify-between gap-[20px]">
-                        <span>{reservation?.reservationPackName ?? "通常料金"}</span>
-                        <span className="font-semibold">¥{reservation?.baseRoomAmount}</span>
-                    </div>
-                </DetailInfoRow>
-                <DetailInfoRow label="オプション" isBold={false}>
-                    {reservation?.equipments && reservation.equipments.length > 0 ? (
-                        <div className="flex flex-col gap-y-[14px]">
-                            {reservation.equipments.map((equipment) => (
-                                <div key={equipment.id} className="flex justify-between gap-[20px]">
-                                    <p>{equipment.name}</p>
-                                    <p className="font-semibold">¥{equipment.rentalFee}</p>
-                                </div>
-                            ))}
+            <div>
+                <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
+                <div className="flex flex-col border border-lightGray4">
+                    <DetailInfoRow label="店舗名" isBold={true}>
+                        {reservation?.storeName}
+                    </DetailInfoRow>
+                    <DetailInfoRow label="スタジオ名" isBold={true}>
+                        {reservation?.roomName}
+                    </DetailInfoRow>
+                    <DetailInfoRow label="予約日" isBold={true}>
+                        {reservationDate.split("-")[0]}/{reservationDate.split("-")[1]}/{reservationDate.split("-")[2]}({getWeekday(reservationDate)})
+                    </DetailInfoRow>
+                    <DetailInfoRow label="予約時間" isBold={true}>
+                        {reservationStartTime} 〜 {reservationEndTime}
+                    </DetailInfoRow>
+                    <DetailInfoRow label="人数" isBold={false}>
+                        {reservation?.participantCount}名
+                    </DetailInfoRow>
+                    <DetailInfoRow label="駐車場" isBold={false}>
+                        {reservation?.storeHasParking ? "あり" : "なし"}
+                    </DetailInfoRow>
+                    <DetailInfoRow label="プラン" isBold={false}>
+                        <div className="flex justify-between gap-[20px]">
+                            <span>{reservation?.reservationPackName ?? "通常料金"}</span>
+                            <span className="font-semibold">¥{reservation?.discountRoomAmount ?? 0}</span>
                         </div>
-                    ) : (
-                        <p>オプション機材未選択</p>
-                    )}
-                </DetailInfoRow>
-                <DetailInfoRow label="合計" isBold={false}>
-                    <div className="flex justify-end">
+                    </DetailInfoRow>
+                    <DetailInfoRow label="オプション" isBold={false}>
+                        {reservation?.equipments && reservation.equipments.length > 0 ? (
+                            <div className="flex flex-col gap-y-[14px]">
+                                {reservation.equipments.map((equipment) => (
+                                    <div key={equipment.id} className="flex justify-between gap-[20px]">
+                                        <p>{equipment.name}</p>
+                                        <p className="font-semibold">¥{equipment.rentalFee ?? 0}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p>オプション機材未選択</p>
+                        )}
+                    </DetailInfoRow>
+                    <DetailInfoRow label="合計" isBold={false}>
                         <div className="flex justify-end">
-                            <div className="font-semibold">¥{reservation?.totalAmount}</div>
+                            <div className="flex justify-end">
+                                <div className="font-semibold">¥{reservation?.totalAmount ?? 0}</div>
+                            </div>
                         </div>
-                    </div>
-                </DetailInfoRow>
+                    </DetailInfoRow>
+                </div>
             </div>
 
             <div>
@@ -133,12 +137,14 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                     <ReceiptIssueButton reservation={reservation} />
                 </div>
                 <div className="w-full lg:max-w-[300px]">
-                    <Button intent="cancel" onClick={() => window.history.back()}>
+                    <Button intent="cancel" onClick={() => router.push("/mypage/reservations")}>
                         戻る
                     </Button>
                 </div>
                 <div className={`w-full lg:max-w-[300px] ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
-                    <Button intent="confirm">予約を取り消す</Button>
+                    <Button intent="confirm" onClick={() => router.push(`/mypage/reservations/detail/${reservation.id}/cancel`)}>
+                        予約を取り消す
+                    </Button>
                 </div>
             </div>
         </div>

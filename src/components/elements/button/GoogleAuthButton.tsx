@@ -72,10 +72,10 @@ export const GoogleAuthButton = ({ auth }: Props) => {
                 }
             } else if (error instanceof Error) {
                 console.error("Error:", error.message);
-                alert("エラーが発生しました: " + error.message);
+                toast.error("エラーが発生しました: " + error.message);
             } else {
                 console.error("予期せぬエラー:", error);
-                alert("予期せぬエラーが発生しました。");
+                toast.error("予期せぬエラーが発生しました。");
             }
         }
     };

@@ -26,6 +26,7 @@ export const MypageSideMenu = () => {
             toast.success("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);
+            toast.error("ログアウトしました。");
         }
     };
 
@@ -45,7 +46,7 @@ export const MypageSideMenu = () => {
                         </a>
                     </li> */}
                     <li className="border-t border-lightGray4">
-                        <Link href="" className="block p-3.5 transition-opacity duration-300 ease hover:opacity-70">
+                        <Link href="/mypage/profile" className="block p-3.5 transition-opacity duration-300 ease hover:opacity-70">
                             アカウント
                         </Link>
                     </li>

@@ -7,6 +7,7 @@ import { ReservationOption } from "../types/reservationOption";
 import { InstrumentSelection } from "../types/instrumentSelection";
 import { ResultList } from "../../components/ResultList";
 import { StoreInstrument } from "@/features/entries/equipment/types";
+import { toast } from "react-toastify";
 
 type Props = {
     instruments: StoreInstrument[];
@@ -46,7 +47,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
             if (current && current.checked) {
                 const newQty = current.quantity + 1;
                 if (newQty > instrument.stockQuantity - instrument.inUseCount) {
-                    alert("貸出可能数に到達しました");
+                    toast.info("貸出可能数に到達しました");
                     return prev;
                 }
                 return {
@@ -64,7 +65,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
             const current = prev[instrument.id];
             if (current && current.checked) {
                 if (current.quantity === 1) {
-                    alert("貸出数は1以下にできません");
+                    toast.info("貸出数は1以下にできません");
                     return prev;
                 }
                 return {
@@ -85,12 +86,12 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
         if (isNaN(value)) return;
 
         if (value < 1) {
-            alert("貸出数は1以下にできません");
+            toast.info("貸出数は1以下にできません");
             return;
         }
 
         if (value > instrument.stockQuantity - instrument.inUseCount) {
-            alert("貸出可能数に到達しました");
+            toast.info("貸出可能数に到達しました");
             return;
         }
 

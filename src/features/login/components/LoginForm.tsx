@@ -63,7 +63,7 @@ export const LoginForm = () => {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             if (!userCredential.user.emailVerified) {
                 await signOut(auth);
-                alert("メール認証が完了していません。認証メールのリンクをクリックしてください。");
+                toast.error("メール認証が完了していません。認証メールのリンクをクリックしてください。");
                 return;
             }
 

@@ -24,6 +24,7 @@ import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { useRoomContext } from "../../contexts/RoomContext";
+import { toast } from "react-toastify";
 
 type Props = {
     currentUser: ReservationUserInfo | null;
@@ -71,7 +72,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
 
     const handleSubmit = async () => {
         if (!currentUser || !currentStore || !currentRoom) {
-            alert("ログインまたは店舗情報がありません");
+            toast.error("ログインまたは店舗情報がありません");
             return;
         }
         const idToken = await getIdTokenByClient();
@@ -94,7 +95,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 router.push(`/reservation/thanks`);
             }
         } catch (error: unknown) {
-            alert("エラーが発生しました、しばらく経ってからお試しください。");
+            toast.error("エラーが発生しました、しばらく経ってからお試しください。");
             if (error instanceof Error) {
                 console.error("user error:", error.message);
                 console.error(error.stack);

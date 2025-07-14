@@ -233,7 +233,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
                 if (error.code === "auth/requires-recent-login") {
-                    alert("リンクの有効期限が切れています。もう一度メールを送信します。");
+                    toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
                     try {
                         await sendVerificationEmail(auth.currentUser!.email!, auth);
                     } finally {
@@ -272,7 +272,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             return;
         }
 
-        alert("ユーザーの登録が完了しました。");
+        toast.success("ユーザーの登録が完了しました。");
         const currentReservationUrl = localStorage.getItem("currentReservationUrl");
 
         if (currentReservationUrl) {
@@ -289,7 +289,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             const userData = await getUser(auth.currentUser.uid, idToken);
 
             if (userData) {
-                alert("このユーザーは登録済みです。");
+                toast.info("このユーザーは登録済みです。");
                 router.push("/mypage/profile");
             }
         };
@@ -339,7 +339,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     toast.success("認証が完了しました。");
                 } catch (error: unknown) {
                     if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
-                        alert("リンクの有効期限が切れています。もう一度メールを送信します。");
+                        toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
                         try {
                             await sendVerificationEmail(auth.currentUser!.email!, auth);
                         } finally {
@@ -352,12 +352,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                             router.push("/signup/thanks");
                         }
                         return;
-                    } else if (error instanceof Error) {
-                        console.error("Error:", error.message);
-                        alert("エラーが発生しました: " + error.message);
                     } else {
-                        console.error("予期せぬエラー:", error);
-                        alert("予期せぬエラーが発生しました。");
+                        toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
                     }
                 } finally {
                     setIsLoading(false);

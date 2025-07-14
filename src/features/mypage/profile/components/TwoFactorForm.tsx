@@ -11,6 +11,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
+import { toast } from "react-toastify";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -100,7 +101,7 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
 
         try {
             await confirmationResult.confirm(parsed.data);
-            alert("認証が完了しました。");
+            toast.success("認証が完了しました。");
             onSuccess();
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {

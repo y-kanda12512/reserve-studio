@@ -11,6 +11,7 @@ import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
+import { toast } from "react-toastify";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -47,7 +48,7 @@ export const TwoFactorSettingVerifyForm = ({ userInfo, verificationId, phoneNumb
             await linkWithCredential(auth.currentUser!, cred);
             await patchUser(userInfo.id, { phoneNumber: phoneNumber, isTwoFactorEnabled: true }, idToken);
 
-            alert("2段階認証の登録に成功しました。");
+            toast.success("2段階認証の登録が完了しました。");
             router.replace("/mypage/profile");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {

@@ -14,6 +14,7 @@ import { UserBasicInfo } from "@/features/entries/user/types";
 import { destroyCookie } from "nookies";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
+import { toast } from "react-toastify";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -68,7 +69,7 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
             destroyCookie(null, "refreshToken");
             await signOut(auth);
 
-            alert("パスワード更新が完了しました。\n再度ログインしてください。");
+            toast.success("パスワード更新が完了しました。\n再度ログインしてください。");
             router.replace("/login");
         } catch (error: unknown) {
             if (error instanceof Error) {

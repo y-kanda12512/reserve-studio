@@ -1,10 +1,10 @@
 "use client";
 
 import { app } from "@/libs/firebaseConfig";
-import { getAuth, signOut } from "firebase/auth";
+import { logoutUser } from "@/utils/logoutUser";
+import { getAuth } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { destroyCookie } from "nookies";
 import { toast } from "react-toastify";
 
 export const MypageSideMenu = () => {
@@ -15,18 +15,11 @@ export const MypageSideMenu = () => {
         e.preventDefault();
 
         try {
-            destroyCookie(null, "userId");
-            destroyCookie(null, "idToken");
-            destroyCookie(null, "tokenExpired");
-            destroyCookie(null, "refreshToken");
-
-            await signOut(auth);
-
-            router.replace("/login");
+            await logoutUser(auth, router);
             toast.success("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);
-            toast.error("ログアウトしました。");
+            toast.error("ログアウトに失敗しました");
         }
     };
 

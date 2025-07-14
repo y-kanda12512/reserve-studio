@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import Link from "next/link";
-import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, signOut, updatePassword } from "firebase/auth";
+import { browserLocalPersistence, getAuth, isSignInWithEmailLink, setPersistence, signInWithEmailLink, updatePassword } from "firebase/auth";
 import { app } from "@/libs/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
@@ -19,7 +19,7 @@ import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
 import { sendVerificationEmail } from "../utils/firebaseSendSignupEmail";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { toast } from "react-toastify";
-import { destroyCookie } from "nookies";
+import { logoutUser } from "@/utils/logoutUser";
 
 type Props = {
     prefectures: Prefecture[];
@@ -237,13 +237,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     try {
                         await sendVerificationEmail(auth.currentUser!.email!, auth);
                     } finally {
-                        await signOut(auth);
-                        destroyCookie(null, "userId");
-                        destroyCookie(null, "idToken");
-                        destroyCookie(null, "tokenExpired");
-                        destroyCookie(null, "refreshToken");
+                        await logoutUser(auth, router, "/signup/thanks");
                         setIsLoading(false);
-                        router.push("/signup/thanks");
                     }
                     return;
                 }
@@ -343,13 +338,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         try {
                             await sendVerificationEmail(auth.currentUser!.email!, auth);
                         } finally {
-                            await signOut(auth);
-                            destroyCookie(null, "userId");
-                            destroyCookie(null, "idToken");
-                            destroyCookie(null, "tokenExpired");
-                            destroyCookie(null, "refreshToken");
+                            await logoutUser(auth, router, "/signup/thanks");
                             setIsLoading(false);
-                            router.push("/signup/thanks");
                         }
                         return;
                     } else {

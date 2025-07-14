@@ -3,7 +3,6 @@ import { deleteSessionInfo, getSessionInfo } from "@/features/reservation/common
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { toast } from "react-toastify";
 
-// オプション選択画面にてselectedDateが選択 されていない場合、日付選択画面へ移行する
 export const checkReservationSelectedDate = (reservationData: ReservationData, redirectPath: string, router: AppRouterInstance) => {
     if (!reservationData.selectedDate || !reservationData.startTime || !reservationData.endTime) {
         deleteSessionInfo();

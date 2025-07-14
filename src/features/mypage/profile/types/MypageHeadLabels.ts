@@ -1,4 +1,4 @@
-export type MypageHeadTitles = {
+export type MypageHeadLabels = {
     reservation: string;
     profile: string;
 };

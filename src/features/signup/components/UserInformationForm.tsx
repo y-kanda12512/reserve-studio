@@ -14,7 +14,7 @@ import { DuplicateUserError } from "@/errors";
 import { getUser, postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
-import { Button } from "@/components/elements/button";
+import { Button, PostalButton } from "@/components/elements/button";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
 import { sendVerificationEmail } from "../utils/firebaseSendSignupEmail";
 import { useAuthContext } from "@/contexts/AuthProvider";
@@ -32,6 +32,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     const [isLoading, setIsLoading] = useState(true);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
+    const [postalCodeError, setPostalCodeError] = useState<string>("");
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [formData, setFormData] = useState<SignupUserFormData>({
@@ -51,29 +52,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         building: "",
         password: "",
     });
-
-    useEffect(() => {
-        const loadAddress = async () => {
-            const zip = formData.postalCode;
-            if (!/^\d{7}$/.test(zip)) return;
-
-            try {
-                const addr: Address | null = await fetchAddressByPostalcode(zip);
-                if (addr) {
-                    setFormData((prev) => ({
-                        ...prev,
-                        prefectureCode: addr.prefcode,
-                        city: addr.city,
-                        streetAddress: addr.town,
-                    }));
-                }
-            } catch (e) {
-                console.error("郵便番号検索エラー:", e);
-            }
-        };
-
-        loadAddress();
-    }, [formData.postalCode]);
 
     const emailSchema = z.object({
         lastName: z
@@ -113,7 +91,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         gender: z.enum(["1", "2", "3"], {
             errorMap: () => ({ message: "性別を選択してください" }),
         }),
-        postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
+        postalCode: z.string().regex(/^\d{7}$/, "郵便番号は半角7桁で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
         city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
         streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
@@ -163,7 +141,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         gender: z.enum(["1", "2", "3"], {
             errorMap: () => ({ message: "性別を選択してください" }),
         }),
-        postalCode: z.string().regex(/^[0-9]{7}$/, "郵便番号はハイフンなしの7桁数字で入力してください"),
+        postalCode: z.string().regex(/^\d{7}$/, "郵便番号は半角7桁で入力してください"),
         prefectureCode: z.string().regex(/^[0-9]{1,2}$/, "都道府県を選択してください"),
         city: z.string().min(1, "市区町村郡を入力してください。").max(20, "市区町村郡は20字以内で入力してください。"),
         streetAddress: z.string().min(1, "番地を入力してください。").max(20, "番地は20字以内で入力してください。"),
@@ -201,6 +179,44 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         const newDob = [year, month, day].every((v) => v === "") ? "" : `${year}-${month}-${day}`;
 
         setFormData({ ...formData, dateOfBirth: newDob });
+    };
+
+    const handlePostalInput: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+        setPostalCodeError("");
+
+        const val = e.target.value
+            .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+            .replace(/[^0-9]/g, "")
+            .slice(0, 7);
+
+        setFormData((prev) => ({ ...prev, postalCode: val }));
+    };
+
+    const handlePostalSearch = async () => {
+        const zip = formData.postalCode;
+
+        if (zip.length !== 7) {
+            setPostalCodeError("郵便番号は半角7桁で入力してください。");
+            return;
+        }
+
+        try {
+            setPostalCodeError("");
+            const addr: Address | null = await fetchAddressByPostalcode(zip);
+            if (addr) {
+                setFormData((prev) => ({
+                    ...prev,
+                    prefectureCode: addr.prefcode,
+                    city: addr.city,
+                    streetAddress: addr.town,
+                }));
+            } else {
+                setPostalCodeError("該当する住所が見つかりませんでした");
+            }
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
+            setPostalCodeError(msg);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -446,7 +462,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 性別 */}
                     <SignupProfileRecord label="性別">
-                        <div className="flex items-center gap-x-4 h-full">
+                        <div className="flex items-center gap-x-4">
                             <RadioField label="男性" name="gender" value="1" onChange={handleChange} />
                             <RadioField label="女性" name="gender" value="2" onChange={handleChange} />
                             <RadioField label="選択なし" name="gender" value="3" onChange={handleChange} />
@@ -456,7 +472,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 郵便番号 */}
                     <SignupProfileRecord label="郵便番号">
-                        <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="1234567" className="max-w-[180px]" error={errors.postalCode} />
+                        <div className="flex items-start gap-x-6">
+                            <div>
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
+                            </div>
+                            <PostalButton onClick={handlePostalSearch} />
+                        </div>
                     </SignupProfileRecord>
 
                     {/* 都道府県 */}
@@ -499,11 +520,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     </SignupProfileRecord>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
-                    <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/terms" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         利用規約
                     </Link>
                     と
-                    <Link href="" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/privacy" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         プライバシーポリシー
                     </Link>
                     をご確認の上、登録手続きを進めてください。

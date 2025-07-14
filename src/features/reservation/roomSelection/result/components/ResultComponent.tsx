@@ -226,10 +226,11 @@ export const ResultComponent = ({ currentUser }: Props) => {
             </div>
 
             <div className="mt-[24px] lg:mt-[40px]">
-                <label htmlFor="your-privacy" className="cursor-pointer">
-                    <input type="checkbox" id="your-privacy" className="sr-only" onChange={handlePrivacyCheck} />
-                    <span className="reservation-privacy__label-text">
-                        <Link className="text-accent" target="_blank" href="#">
+                <label htmlFor="your-privacy" className="flex items-start gap-2 cursor-pointer select-none">
+                    <input id="your-privacy" type="checkbox" className="peer sr-only" onChange={handlePrivacyCheck} />
+                    <span aria-hidden="true" className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
+                    <span className="text-sm leading-relaxed">
+                        <Link href="/privacy" target="_blank" className="text-accent underline hover:opacity-80">
                             プライバシーポリシー
                         </Link>
                         に同意する

@@ -46,7 +46,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
             if (current && current.checked) {
                 const newQty = current.quantity + 1;
                 if (newQty > instrument.stockQuantity - instrument.inUseCount) {
-                    alert("貸出可能数を超えることはできません");
+                    alert("貸出可能数に到達しました");
                     return prev;
                 }
                 return {
@@ -90,7 +90,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
         }
 
         if (value > instrument.stockQuantity - instrument.inUseCount) {
-            alert("貸出可能数を超えることはできません");
+            alert("貸出可能数に到達しました");
             return;
         }
 
@@ -166,16 +166,13 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
 
                         return (
                             <div key={instrument.id} className={`flex justify-between py-[7px] px-[14px] gap-y-2 items-center border border-lightGray4 ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
-                                <label className="pl-8 flex items-center cursor-pointer" htmlFor={instrument.id}>
-                                    {/* チェックボックスと機材名 */}
-                                    <div>
-                                        <input type="checkbox" id={instrument.id} checked={selection.checked} onChange={() => handleCheckboxChange(instrument.id)} className="option-checkbox-input h-4 w-4" disabled={isDisabled} />
-                                        <p className="option-checkbox-icon relative"></p>
-                                    </div>
+                                <label htmlFor={instrument.id} className="flex items-start gap-2 cursor-pointer select-none">
+                                    <input id={instrument.id} type="checkbox" checked={selection.checked} onChange={() => handleCheckboxChange(instrument.id)} disabled={isDisabled} className="peer sr-only" />
+                                    <span aria-hidden className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
                                     <div>
                                         <span className="relative">{instrument.equipmentName}</span>
                                         <div className="flex items-center gap-1 text-xs lg:hidden">
-                                            <span className="text-sm ">¥{instrument.rentalFee} </span>
+                                            <span className="text-sm">¥{instrument.rentalFee}</span>
                                             <span className="font-semibold">/1時間</span>
                                         </div>
                                     </div>

@@ -5,7 +5,7 @@ import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";

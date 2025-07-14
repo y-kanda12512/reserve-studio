@@ -1,6 +1,6 @@
 "use client";
 
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { logoutUser } from "@/utils/logoutUser";
 import { getAuth } from "firebase/auth";
 import Link from "next/link";

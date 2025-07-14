@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getAuth, PhoneAuthProvider, linkWithCredential } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { Button } from "@/components/elements/button/Button";
 import { z } from "zod";
 import { patchUser } from "@/features/entries/user/api";

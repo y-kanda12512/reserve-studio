@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { useState } from "react";
 import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { TwoFactorForm } from "./TwoFactorForm";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
-import { firebaseGetUserByEmail } from "@/libs/firebaseGetUserByEmail";
+import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -44,13 +44,13 @@ export const MailChangeForm = ({ userInfo }: Props) => {
         if (newEmail === user?.email) {
             setError("現在のメールアドレスと同じです。別のメールアドレスを入力してください。");
             return;
-        };
+        }
 
         const exists = await firebaseGetUserByEmail(newEmail);
         if (exists) {
             setError("このメールアドレスは既に登録されています。");
             return;
-        };
+        }
 
         setIsLoading(true);
         try {

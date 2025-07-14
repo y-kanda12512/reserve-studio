@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import Link from "next/link";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";

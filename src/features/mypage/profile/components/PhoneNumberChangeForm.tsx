@@ -4,7 +4,7 @@ import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getAuth, PhoneAuthProvider } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";

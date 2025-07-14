@@ -5,7 +5,7 @@ import { User } from "@firebase/auth";
 import { getAuth, onAuthStateChanged } from "@firebase/auth";
 import { destroyCookie, setCookie } from "nookies";
 import { getIdToken } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 
 export type GlobalAuthState = {
     user: User | null | undefined;

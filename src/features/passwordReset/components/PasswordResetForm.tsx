@@ -4,12 +4,12 @@ import { getAuth } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { useState } from "react";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { triggerPasswordResetEmail } from "@/features/passwordReset/utils/firebaseResetPassword";
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
-import { firebaseGetUserByEmail } from "@/libs/firebaseGetUserByEmail";
+import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
 
 export const PasswordResetForm = () => {
     const auth = getAuth(app);

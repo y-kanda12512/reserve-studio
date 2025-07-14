@@ -4,7 +4,7 @@ import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ConfirmationResult, getAuth, reauthenticateWithPhoneNumber } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { InputFieldLarge } from "@/components/elements/form";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import Link from "next/link";

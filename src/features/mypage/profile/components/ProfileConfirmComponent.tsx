@@ -34,8 +34,6 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
         alert("会員情報の更新が完了しました。");
     };
 
-    console.log("profileDataの確認：", profileData);
-
     return (
         <>
             <p className="mb-4 text-center lg:mb-6">下記の内容で会員情報を更新します。</p>

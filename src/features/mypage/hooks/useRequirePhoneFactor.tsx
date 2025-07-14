@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Auth, User } from "firebase/auth";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 
 /**
  * 2 段階認証（電話プロバイダ）が紐付いていないユーザーを
@@ -25,7 +26,7 @@ export const useRequirePhoneFactor = (user: User | null | undefined, auth: Auth,
             const hasPhone = !!refreshed?.phoneNumber || refreshed?.providerData.some((p) => p.providerId === "phone");
 
             if (!hasPhone) {
-                alert("2段階認証が登録されていません。");
+                toast.error("2段階認証が登録されていません。");
                 router.replace(redirectTo);
             }
         })();

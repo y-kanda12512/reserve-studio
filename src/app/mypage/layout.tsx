@@ -3,6 +3,8 @@ import { getUser } from "@/features/entries/user/api";
 import { MypageUserName } from "@/features/entries/user/types";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
+import { MypageHeadTitleComponent } from "@/features/mypage/profile/components/MypageHeadTitle";
+import { MypageHeadTitles } from "@/features/mypage/profile/types/MypageHeadTitles";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -20,6 +22,11 @@ const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage/reservations": "予約の確認",
     "/mypage/reservations/detail": "予約詳細",
     "/mypage/thanks": "変更メール送信",
+};
+
+const mypageHeadTitles: MypageHeadTitles = {
+    reservation: "予約情報",
+    profile: "会員情報",
 };
 
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {
@@ -43,7 +50,10 @@ export default async function MypageLayout({ children }: { children: React.React
                             {currentUserInfo?.lastName}
                             {currentUserInfo?.firstName}
                         </span>
-                        <span>さんの予約情報</span>
+                        <span>
+                            さんの
+                            <MypageHeadTitleComponent mypageHeadTitles={mypageHeadTitles} />
+                        </span>
                     </h1>
                     <div className="mt-6">
                         <MypageProvider>{children}</MypageProvider>

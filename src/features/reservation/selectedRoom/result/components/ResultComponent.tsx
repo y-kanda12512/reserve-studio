@@ -17,13 +17,14 @@ import { postReservation } from "@/features/entries/reservation/api";
 import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
-import { stripePromise } from "@/libs/stripeClient";
+import { stripePromise } from "@/libs/stripe/stripeClient";
 import CheckoutForm from "@/features/stripe/components/CheckOutForm";
 import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { useRoomContext } from "../../contexts/RoomContext";
+import { toast } from "react-toastify";
 
 type Props = {
     currentUser: ReservationUserInfo | null;
@@ -71,7 +72,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
 
     const handleSubmit = async () => {
         if (!currentUser || !currentStore || !currentRoom) {
-            alert("ログインまたは店舗情報がありません");
+            toast.error("ログインまたは店舗情報がありません");
             return;
         }
         const idToken = await getIdTokenByClient();
@@ -94,7 +95,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 router.push(`/reservation/thanks`);
             }
         } catch (error: unknown) {
-            alert("エラーが発生しました、しばらく経ってからお試しください。");
+            toast.error("エラーが発生しました、しばらく経ってからお試しください。");
             if (error instanceof Error) {
                 console.error("user error:", error.message);
                 console.error(error.stack);
@@ -226,10 +227,11 @@ export const ResultComponent = ({ currentUser }: Props) => {
             </div>
 
             <div className="mt-[24px] lg:mt-[40px]">
-                <label htmlFor="your-privacy" className="cursor-pointer">
-                    <input type="checkbox" id="your-privacy" className="sr-only" onChange={handlePrivacyCheck} />
-                    <span className="reservation-privacy__label-text">
-                        <Link className="text-accent" target="_blank" href="#">
+                <label htmlFor="your-privacy" className="flex items-start gap-2 cursor-pointer select-none">
+                    <input id="your-privacy" type="checkbox" className="peer sr-only" onChange={handlePrivacyCheck} />
+                    <span aria-hidden="true" className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
+                    <span className="text-sm leading-relaxed">
+                        <Link href="/privacy" target="_blank" className="text-accent underline hover:opacity-80">
                             プライバシーポリシー
                         </Link>
                         に同意する

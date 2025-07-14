@@ -34,43 +34,6 @@ summary::-webkit-details-marker {
 summary::marker {
     content: "";
 }
-.option-checkbox-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip: rect(0, 0, 0, 0);
-    overflow: hidden;
-}
-.option-checkbox-input:checked + .option-checkbox-icon::before {
-    opacity: 0;
-}
-.option-checkbox-input:checked + .option-checkbox-icon::after {
-    opacity: 1;
-}
-.option-checkbox-icon::before {
-    content: "";
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    top: 50%;
-    left: -32px;
-    translate: 0 -50%;
-    background: url(/common/checkboxUnchecked.png) no-repeat center center / contain;
-    z-index: 10;
-    opacity: 1;
-}
-.option-checkbox-icon::after {
-    content: "";
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    top: 50%;
-    left: -32px;
-    translate: 0 -50%;
-    background: url(/common/checkboxChecked.png) no-repeat center center / contain;
-    z-index: 10;
-    opacity: 0;
-}
 
 /* 予約最終画面チェックボックス */
 .sr-only:checked + span::before {
@@ -78,37 +41,6 @@ summary::marker {
 }
 .sr-only:checked + span::after {
     opacity: 1;
-}
-.reservation-privacy__label-text {
-    width: fit-content;
-    padding-left: 32px;
-    position: relative;
-    font-size: 14px;
-    cursor: pointer;
-}
-.reservation-privacy__label-text::before {
-    content: "";
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    top: 50%;
-    left: 0;
-    transform: translate(0, -50%);
-    background: url(/common/checkboxUnchecked.png) no-repeat center center / contain;
-    z-index: 10;
-    opacity: 1;
-}
-.reservation-privacy__label-text::after {
-    content: "";
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    top: 50%;
-    left: 0;
-    transform: translate(0, -50%);
-    background: url(/common/checkboxChecked.png) no-repeat center center / contain;
-    z-index: 10;
-    opacity: 0;
 }
 
 /*

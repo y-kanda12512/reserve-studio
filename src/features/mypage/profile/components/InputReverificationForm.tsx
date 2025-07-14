@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { getAuth, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { Button } from "@/components/elements/button";
 import { InputField } from "@/components/elements/form";

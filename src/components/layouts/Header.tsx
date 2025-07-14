@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAuth, onAuthStateChanged, signOut, User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { useRouter } from "next/navigation";
-import { destroyCookie } from "nookies";
+import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
 
 export const Header = () => {
@@ -30,14 +30,7 @@ export const Header = () => {
         e.preventDefault();
 
         try {
-            destroyCookie(null, "userId");
-            destroyCookie(null, "idToken");
-            destroyCookie(null, "tokenExpired");
-            destroyCookie(null, "refreshToken");
-
-            await signOut(auth);
-
-            router.replace("/login");
+            await logoutUser(auth, router);
             toast.success("ログアウトしました。");
         } catch (error) {
             console.error("ログアウトに失敗しました:", error);

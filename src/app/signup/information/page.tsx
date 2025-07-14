@@ -13,7 +13,7 @@ export default async function SignupInformationPage() {
 
     return (
         <AuthLayout>
-            <div className="w-full mx-auto px-[24px] max-w-[calc(480px+40px)] lg:px-[20px] lg:max-w-[calc(840px+40px)]">
+            <div className="w-full mx-auto max-w-[calc(480px+40px)] lg:max-w-[calc(840px+40px)]">
                 <UserInformationForm prefectures={prefectures}></UserInformationForm>
             </div>
         </AuthLayout>

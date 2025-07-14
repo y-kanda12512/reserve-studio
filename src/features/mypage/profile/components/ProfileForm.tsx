@@ -4,7 +4,7 @@ import { z } from "zod";
 import { ProfileInfoRow } from "@/components/elements/table";
 import { ProfileChangeLinkButton } from "./ProfileChangeLinkButton";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
-import { PostalButton } from "./PostalButton";
+import { PostalButton } from "../../../../components/elements/button/PostalButton";
 import { Prefecture } from "@/features/entries/prefecture/types";
 import { useEffect, useState } from "react";
 import { UserBasicInfo } from "@/features/entries/user/types";
@@ -30,6 +30,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     const { setProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
+    const [postalCodeError, setPostalCodeError] = useState<string>("");
     const [formData, setFormData] = useState<UserProfileData>({
         id: userInfo.id,
         firstName: userInfo.firstName ?? "",
@@ -126,11 +127,27 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         setFormData({ ...formData, dateOfBirth: newDob });
     };
 
+    const handlePostalInput: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+        setPostalCodeError("");
+
+        const val = e.target.value
+            .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+            .replace(/[^0-9]/g, "")
+            .slice(0, 7);
+
+        setFormData((prev) => ({ ...prev, postalCode: val }));
+    };
+
     const handlePostalSearch = async () => {
         const zip = formData.postalCode;
-        if (!/^\d{7}$/.test(zip)) return;
+
+        if (zip.length !== 7) {
+            setPostalCodeError("郵便番号は半角7桁で入力してください。");
+            return;
+        }
 
         try {
+            setPostalCodeError("");
             const addr: Address | null = await fetchAddressByPostalcode(zip);
             if (addr) {
                 setFormData((prev) => ({
@@ -139,9 +156,12 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     city: addr.city,
                     streetAddress: addr.town,
                 }));
+            } else {
+                setPostalCodeError("該当する住所が見つかりませんでした");
             }
         } catch (e) {
-            console.error("郵便番号検索エラー:", e);
+            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
+            setPostalCodeError(msg);
         }
     };
 
@@ -327,9 +347,9 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="郵便番号">
-                        <div className="flex items-center gap-x-6">
+                        <div className="flex items-start gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="1234567" className="max-w-[180px]" error={errors.postalCode} />
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
                             </div>
                             <PostalButton onClick={handlePostalSearch} />
                         </div>

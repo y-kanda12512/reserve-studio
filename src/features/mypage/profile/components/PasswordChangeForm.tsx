@@ -3,17 +3,18 @@
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getAuth, signOut } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { getAuth } from "firebase/auth";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";
 import { updatePassword } from "firebase/auth";
 import { TwoFactorForm } from "./TwoFactorForm";
 import { UserBasicInfo } from "@/features/entries/user/types";
-import { destroyCookie } from "nookies";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
+import { logoutUser } from "@/utils/logoutUser";
+import { toast } from "react-toastify";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -61,15 +62,8 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
         setIsLoading(true);
         try {
             await updatePassword(auth.currentUser, newPassword);
-
-            destroyCookie(null, "userId");
-            destroyCookie(null, "idToken");
-            destroyCookie(null, "tokenExpired");
-            destroyCookie(null, "refreshToken");
-            await signOut(auth);
-
-            alert("パスワード更新が完了しました。\n再度ログインしてください。");
-            router.replace("/login");
+            await logoutUser(auth, router);
+            toast.success("パスワードを更新しました。\n再度ログインしてください。");
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error("パスワード更新エラー:", error);

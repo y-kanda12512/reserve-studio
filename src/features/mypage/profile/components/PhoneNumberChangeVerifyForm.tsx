@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getAuth, PhoneAuthProvider, updatePhoneNumber } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import { Button } from "@/components/elements/button/Button";
 import { z } from "zod";
 import { patchUser } from "@/features/entries/user/api";
@@ -11,6 +11,7 @@ import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { UserBasicInfo } from "@/features/entries/user/types";
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
+import { toast } from "react-toastify";
 
 type Props = {
     userInfo: UserBasicInfo;
@@ -46,7 +47,7 @@ export const PhoneNumberChangeVerifyForm = ({ userInfo, verificationId, phoneNum
             await updatePhoneNumber(auth.currentUser!, cred);
             await patchUser(userInfo.id, { phoneNumber: phoneNumber }, idToken);
 
-            alert("電話番号を変更しました。");
+            toast.success("電話番号を変更しました。");
             router.replace("/mypage/profile");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {

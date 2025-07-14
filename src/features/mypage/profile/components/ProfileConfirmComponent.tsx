@@ -6,6 +6,7 @@ import { Button } from "@/components/elements/button";
 import { patchUser } from "@/features/entries/user/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 
 type Props = {
     userId: string;
@@ -31,10 +32,8 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
         localStorage.removeItem("patchProfileData");
         router.push("/mypage/profile");
 
-        alert("会員情報の更新が完了しました。");
+        toast.success("会員情報の更新が完了しました。");
     };
-
-    console.log("profileDataの確認：", profileData);
 
     return (
         <>

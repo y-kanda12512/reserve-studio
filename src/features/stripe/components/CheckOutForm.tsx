@@ -2,6 +2,7 @@
 
 import { useStripe, useElements, PaymentElement } from "@stripe/react-stripe-js";
 import { useState } from "react";
+import { toast } from "react-toastify";
 
 type Props = {
     onComplete: () => void;
@@ -19,7 +20,8 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
 
         const { error: submitError } = await elements.submit();
         if (submitError) {
-            alert(submitError.message);
+            console.log("stripeError:", submitError.message);
+            toast.error("入力内容に誤りがあります。\nご確認ください。");
             setLoading(false);
             return;
         }
@@ -34,7 +36,8 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
 
         setLoading(false);
         if (error) {
-            alert(error.message);
+            console.log("stripeError:", error.message);
+            toast.error("決済に失敗しました。\n時間をおいて再度お試しください。");
             return;
         }
 

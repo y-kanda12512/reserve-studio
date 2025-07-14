@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 export const PasswordResetThanksComponent = () => {
     const router = useRouter();
@@ -13,7 +14,7 @@ export const PasswordResetThanksComponent = () => {
 
         if (!storedEmail) {
             router.push("/passwordReset");
-            alert("パスワードリセットメールを確認してください。");
+            toast.error("パスワードリセットメールを確認してください。");
         } else {
             setEmail(storedEmail);
         }

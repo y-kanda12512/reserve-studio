@@ -1,4 +1,4 @@
-import { adminAuth } from "@/libs/firebaseAdmin";
+import { adminAuth } from "@/libs/firebase/firebaseAdmin";
 import { FirebaseAuthError } from "firebase-admin/auth";
 import { NextRequest, NextResponse } from "next/server";
 

@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
 import { getAuth } from "firebase/auth";
-import { app } from "@/libs/firebaseConfig";
+import { app } from "@/libs/firebase/firebaseConfig";
 import Link from "next/link";
 import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignupEmail";
 import { FirebaseError } from "firebase/app";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { firebaseGetUserByEmail } from "../../../libs/firebaseGetUserByEmail";
+import { firebaseGetUserByEmail } from "../../../libs/firebase/utils/firebaseGetUserByEmail";
 
 export const SignupForm = () => {
     const auth = getAuth(app);

@@ -43,6 +43,7 @@ export type UserReservationDetail = {
     storePostalCode: string;
     storeAddress: string;
     storeName: string;
+    companyInvoiceRegistrationNumber: string;
     roomName: string;
     status: string;
     startTime: string;

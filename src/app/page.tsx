@@ -1,10 +1,4 @@
-import { Metadata } from "next";
 // import Image from "next/image";
-
-export const metadata: Metadata = {
-    title: "BlastOut",
-    description: "スタジオ予約サービス「BlastOut」",
-};
 
 export default function Home() {
     // const areaButtons = [

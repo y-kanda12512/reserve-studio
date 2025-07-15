@@ -1,11 +1,21 @@
+import { Meta } from "@/utils/Meta";
+import { Metadata } from "next";
 import Link from "next/link";
 
-type MailThanksPageProps = {
-    params: { newEmail: string };
+export const generateMetadata = async ({ params }: { params: Promise<{ newEmail: string }> }): Promise<Metadata> => {
+    const { newEmail } = await params;
+
+    return Meta({
+        title: `メールアドレス変更 メール送信`,
+        description: "メールアドレス変更 メール送信 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        url: `/mypage/profile/mailChange/thanks/${newEmail}`,
+    });
 };
 
-export default async function MailThanksPage({ params }: MailThanksPageProps) {
-    const email = decodeURIComponent(params.newEmail);
+export default async function MailThanksPage({ params }: { params: Promise<{ newEmail: string }> }) {
+    const { newEmail } = await params;
+
+    const email = decodeURIComponent(newEmail);
 
     return (
         <>

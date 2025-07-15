@@ -55,7 +55,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
         setIsLoading(true);
         try {
             await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
-            router.push(`/mypage/thanks/${encodeURIComponent(newEmail)}`);
+            router.push(`/mypage/profile/mailChange/thanks/${encodeURIComponent(newEmail)}`);
         } catch (error: unknown) {
             if (error instanceof Error) {
                 console.error("メール変更エラー:", error);

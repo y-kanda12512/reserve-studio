@@ -5,8 +5,8 @@ import { TabButton } from "@/components/elements/tabs/TabButton";
 import { Tabs } from "@/components/elements/tabs/Tabs";
 import { UserReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/reservations/components/ReservationCard";
-import { PeriodOption } from "@/features/mypage/types/periodOption";
-import { TabKey } from "@/features/mypage/types/tabKey";
+import { PeriodOption } from "@/features/mypage/reservations/types/periodOption";
+import { TabKey } from "@/features/mypage/reservations/types/tabKey";
 import { useMemo, useState } from "react";
 
 type Props = {
@@ -21,12 +21,21 @@ const periodList = [
     { value: "12", text: "1年間" },
 ];
 
+const reservationStatusLabels = {
+    confirmed: "予約中",
+    completed: "利用済み",
+    cancelled: "キャンセル済み",
+};
+
 export default function ReservationList({ reservations }: Props) {
     const [currentTab, setCurrentTab] = useState<TabKey>("confirmed");
     const [currentPeriod, setCurrentPeriod] = useState<PeriodOption>("all");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
+    function getStatusLabel(labels: Record<TabKey, string>, key: TabKey): string {
+        return labels[key] || "";
+    }
     const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
         setCurrentTab(e.currentTarget.value as TabKey);
     };
@@ -40,7 +49,6 @@ export default function ReservationList({ reservations }: Props) {
 
         if (currentPeriod === "all") return reservations;
 
-        // 何か月を数値に直す
         const months = parseInt(currentPeriod, 10);
         const now = new Date();
         const pastLimit = new Date(now);
@@ -98,13 +106,13 @@ export default function ReservationList({ reservations }: Props) {
             <div className="mt-4">
                 <Tabs>
                     <TabButton value="confirmed" onClick={handleChangeTab} isActive={currentTab === "confirmed"} position="first">
-                        予約中
+                        {reservationStatusLabels.confirmed}
                     </TabButton>
                     <TabButton value="completed" onClick={handleChangeTab} isActive={currentTab === "completed"} position="middle">
-                        利用済み
+                        {reservationStatusLabels.completed}
                     </TabButton>
                     <TabButton value="cancelled" onClick={handleChangeTab} isActive={currentTab === "cancelled"} position="last">
-                        キャンセル済み
+                        {reservationStatusLabels.cancelled}
                     </TabButton>
                 </Tabs>
 
@@ -133,7 +141,7 @@ export default function ReservationList({ reservations }: Props) {
                         ))}
                     </ul>
                 ) : (
-                    <p className="mt-6 font-base font-semibold font-bold text-center lg:mt-8 lg:font-xl">現在予約中のスタジオはありません</p>
+                    <p className="mt-6 font-base font-semibold font-bold text-center lg:mt-8 lg:font-xl">現在{getStatusLabel(reservationStatusLabels, currentTab)}のスタジオはありません</p>
                 )}
 
                 {statusFilterdRervations ? <Pagination totalItems={statusFilterdRervations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" /> : <></>}

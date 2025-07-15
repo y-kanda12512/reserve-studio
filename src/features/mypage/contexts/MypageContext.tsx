@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useEffect } from "react";
-import { ProfileData } from "../types/profileData";
+import { ProfileData } from "../profile/types/profileData";
 
 type MypageContextType = {
     profileData: ProfileData | null;

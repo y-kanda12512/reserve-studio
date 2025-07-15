@@ -4,7 +4,7 @@ import { MypageUserName } from "@/features/entries/user/types";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
 import { MypageHeadTitleComponent } from "@/features/mypage/profile/components/MypageHeadTitleComponent";
-import { MypageHeadLabels } from "@/features/mypage/profile/types/MypageHeadLabels";
+import { MypageHeadLabels } from "@/features/mypage/profile/types/mypageHeadLabels";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";

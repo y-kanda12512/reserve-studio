@@ -3,8 +3,17 @@ import { UserReservation } from "@/features/entries/reservation/types";
 import ReservationList from "@/features/mypage/reservations/components/ReservationList";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { getIdToken } from "@/utils/getIdToken";
+import { Meta } from "@/utils/Meta";
+import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+
+export const generateMetadata = async (): Promise<Metadata> =>
+    Meta({
+        title: "予約の確認",
+        description: "予約の確認 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        url: "/mypage/reservations",
+    });
 
 export default async function MypageReservationsPage() {
     const cookieStore = await cookies();

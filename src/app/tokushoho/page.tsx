@@ -1,4 +1,14 @@
 import { TokushohoComponent } from "@/features/tokushoho/components/TokushohoComponent";
+import { Meta } from "@/utils/Meta";
+import { Metadata } from "next";
+
+export const generateMetadata = async (): Promise<Metadata> => {
+    return Meta({
+        title: "特定商取引",
+        description: "特定商取引 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        url: `/tokushoho`,
+    });
+};
 
 export default function TokushohoPage() {
     return (
@@ -9,4 +19,4 @@ export default function TokushohoPage() {
             </div>
         </div>
     );
-};
+}

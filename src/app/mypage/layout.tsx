@@ -13,6 +13,7 @@ const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage": "マイページ",
     "/mypage/profile": "会員情報",
     "/mypage/profile/mailChange": "メールアドレス変更",
+    "/mypage/profile/mailChange/thanks": "メール送信",
     "/mypage/profile/passwordChange": "パスワード変更",
     "/mypage/profile/phoneNumberChange": "電話番号変更",
     "/mypage/profile/phoneNumberChange/verify": "認証コード入力",
@@ -21,7 +22,6 @@ const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage/profile/confirm": "更新確認",
     "/mypage/reservations": "予約の確認",
     "/mypage/reservations/detail": "予約詳細",
-    "/mypage/thanks": "変更メール送信",
 };
 
 const mypageHeadLabels: MypageHeadLabels = {

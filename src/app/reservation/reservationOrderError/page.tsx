@@ -1,8 +1,18 @@
 "use client";
 
 import { removeReservationUrlPath } from "@/features/reservation/common/utils/reservaionLocalStorageUtils";
+import { Meta } from "@/utils/Meta";
+import { Metadata } from "next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
+export const generateMetadata = async (): Promise<Metadata> => {
+    return Meta({
+        title: "予約順エラー",
+        description: "予約順エラー | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        url: `/reservation/reservationOrderError`,
+    });
+};
 
 export default function ReservationOrderErrorPage() {
     const [reservationPath, setReservationPath] = useState<string | null>(null);

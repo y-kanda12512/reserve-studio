@@ -64,13 +64,7 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
                                         spaceBetween: 14,
                                     },
                                 }}
-                                onSwiper={(swiper) => {
-                                    console.log("現在のインデックス:", swiper.activeIndex);
-                                }}
                                 onSlideChange={(swiper) => {
-                                    console.log("スライド変更:", swiper.activeIndex);
-
-                                    // スマホ表示の時、スタジオは1画面なので表示したタイミングでcurrentRoomがセットされる
                                     if (window.innerWidth <= 479) {
                                         setRoomId(rooms[swiper.activeIndex].id);
                                     }
@@ -126,7 +120,7 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
                             <div className="flex flex-col lg:gap-y-[10px] lg:flex-row lg:items-center lg:gap-x-[14px]">
                                 <div className="text-[11px] w-[44px]">料金</div>
                                 <div>
-                                    <span className="text-[12px] font-semibold md:text-[18px]">¥{currentRoom?.baseHourlyRate ? currentRoom.baseHourlyRate.toLocaleString() : "0"}〜</span>
+                                    <span className="text-[12px] font-semibold md:text-[18px]">¥{(currentRoom?.baseHourlyRate ?? 0).toLocaleString()}〜</span>
                                     <span className="text-[12px]">/時間</span>
                                 </div>
                             </div>

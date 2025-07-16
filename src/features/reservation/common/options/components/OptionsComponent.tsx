@@ -11,14 +11,14 @@ import { checkReservationSelectedDate } from "@/features/reservation/common/util
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { OptionsReservationSubmitArea } from "@/features/reservation/common/options/components/OptionsReservationSubmitArea";
-import { StoreInstrument } from "@/features/entries/equipment/types";
+import { StoreEquipment } from "@/features/entries/equipment/types";
 
 type Props = {
     redirectPath: string;
-    instruments: StoreInstrument[];
+    equipments: StoreEquipment[];
 };
 
-export const OptionsComponent = ({ redirectPath, instruments }: Props) => {
+export const OptionsComponent = ({ redirectPath, equipments }: Props) => {
     const { reservationData } = useReservationContext();
     const pathname = usePathname();
     const router = useRouter();
@@ -63,7 +63,7 @@ export const OptionsComponent = ({ redirectPath, instruments }: Props) => {
 
     return (
         <>
-            <ReservationOptionsList instruments={instruments} />
+            <ReservationOptionsList equipments={equipments} />
             <OptionsReservationSubmitArea handleSubmit={handleSubmit} />
         </>
     );

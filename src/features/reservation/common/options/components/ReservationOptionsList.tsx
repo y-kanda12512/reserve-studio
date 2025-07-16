@@ -2,57 +2,57 @@
 
 import { useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useReservationContext } from "../../contexts/ReservationContext";
-import { groupInstrumentsByCategory } from "../utils/optionFunctions";
+import { groupEquipmentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
-import { InstrumentSelection } from "../types/instrumentSelection";
+import { EquipmentSelection } from "../types/equipmentSelection";
 import { ResultList } from "../../components/ResultList";
-import { StoreInstrument } from "@/features/entries/equipment/types";
+import { StoreEquipment } from "@/features/entries/equipment/types";
 import { toast } from "react-toastify";
 
 type Props = {
-    instruments: StoreInstrument[];
+    equipments: StoreEquipment[];
 };
 
-export const ReservationOptionsList = ({ instruments }: Props) => {
+export const ReservationOptionsList = ({ equipments }: Props) => {
     const { reservationData, setReservationData } = useReservationContext();
-    const [selectedInstruments, setSelectedInstruments] = useState<Record<string, InstrumentSelection>>({});
+    const [selectedEquipments, setSelectedEquipments] = useState<Record<string, EquipmentSelection>>({});
 
     // カテゴリごとにグループ化
-    const instrumentsByCategory = useMemo(() => groupInstrumentsByCategory(instruments), [instruments]);
+    const equipmentsByCategory = useMemo(() => groupEquipmentsByCategory(equipments), [equipments]);
 
-    // チェックボックス変更時のハンドラー
-    const handleCheckboxChange = (instrumentId: string) => {
-        setSelectedInstruments((prev) => {
-            const current = prev[instrumentId];
+    // チェックボックス変更時のハンドラー1
+    const handleCheckboxChange = (equipmentId: string) => {
+        setSelectedEquipments((prev) => {
+            const current = prev[equipmentId];
             // チェックが入っていなければチェックを入れ、数量は1に初期化
             if (!current || !current.checked) {
                 return {
                     ...prev,
-                    [instrumentId]: { checked: true, quantity: 1 },
+                    [equipmentId]: { checked: true, quantity: 1 },
                 };
             } else {
                 // すでにチェック済みならチェックを外し、状態をクリア
                 return {
                     ...prev,
-                    [instrumentId]: { checked: false, quantity: 0 },
+                    [equipmentId]: { checked: false, quantity: 0 },
                 };
             }
         });
     };
 
     // 数量を増やす
-    const handleIncrement = (instrument: StoreInstrument) => {
-        setSelectedInstruments((prev) => {
-            const current = prev[instrument.id];
+    const handleIncrement = (equipment: StoreEquipment) => {
+        setSelectedEquipments((prev) => {
+            const current = prev[equipment.id];
             if (current && current.checked) {
                 const newQty = current.quantity + 1;
-                if (newQty > instrument.stockQuantity - instrument.inUseCount) {
+                if (newQty > equipment.stockQuantity - equipment.inUseCount) {
                     toast.info("貸出可能数に到達しました");
                     return prev;
                 }
                 return {
                     ...prev,
-                    [instrument.id]: { ...current, quantity: newQty },
+                    [equipment.id]: { ...current, quantity: newQty },
                 };
             }
             return prev;
@@ -60,9 +60,9 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
     };
 
     // 数量を減らす
-    const handleDecrement = (instrument: StoreInstrument) => {
-        setSelectedInstruments((prev) => {
-            const current = prev[instrument.id];
+    const handleDecrement = (equipment: StoreEquipment) => {
+        setSelectedEquipments((prev) => {
+            const current = prev[equipment.id];
             if (current && current.checked) {
                 if (current.quantity === 1) {
                     toast.info("貸出数は1以下にできません");
@@ -70,7 +70,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
                 }
                 return {
                     ...prev,
-                    [instrument.id]: {
+                    [equipment.id]: {
                         ...current,
                         quantity: current.quantity - 1,
                     },
@@ -81,7 +81,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
     };
 
     // 数量入力の直接編集
-    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, instrument: StoreInstrument) => {
+    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, equipment: StoreEquipment) => {
         const value = Number(e.target.value);
         if (isNaN(value)) return;
 
@@ -90,33 +90,33 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
             return;
         }
 
-        if (value > instrument.stockQuantity - instrument.inUseCount) {
+        if (value > equipment.stockQuantity - equipment.inUseCount) {
             toast.info("貸出可能数に到達しました");
             return;
         }
 
         // 条件に合致していれば、状態を更新
-        setSelectedInstruments((prev) => {
-            const current = prev[instrument.id] || {
+        setSelectedEquipments((prev) => {
+            const current = prev[equipment.id] || {
                 checked: false,
                 quantity: 0,
             };
             return {
                 ...prev,
-                [instrument.id]: { ...current, quantity: value, checked: true },
+                [equipment.id]: { ...current, quantity: value, checked: true },
             };
         });
     };
 
     // オプション機材合計金額を計算
     const equipmentRentalAmount = useMemo(() => {
-        return Object.entries(selectedInstruments)
+        return Object.entries(selectedEquipments)
             .filter(([, selection]) => selection.checked)
             .reduce((sum, [id, selection]) => {
-                const instrument = instruments.find((inst) => inst.id === id);
-                return instrument ? sum + instrument.rentalFee * selection.quantity : sum;
+                const equipment = equipments.find((inst) => inst.id === id);
+                return equipment ? sum + equipment.rentalFee * selection.quantity : sum;
             }, 0);
-    }, [selectedInstruments, instruments]);
+    }, [selectedEquipments, equipments]);
 
     // スタジオ料金 + オプション料金
     const totalAmount = useMemo(() => {
@@ -124,15 +124,15 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
     }, [equipmentRentalAmount, reservationData.rentalAmount]);
 
     useEffect(() => {
-        const updatedOptions: ReservationOption[] = Object.entries(selectedInstruments)
+        const updatedOptions: ReservationOption[] = Object.entries(selectedEquipments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {
-                const instrument = instruments.find((inst) => inst.id === id);
-                return instrument
+                const equipment = equipments.find((equipment) => equipment.id === id);
+                return equipment
                     ? {
-                          id: instrument.id,
-                          name: instrument.equipmentName,
-                          rentalFee: instrument.rentalFee * selection.quantity,
+                          id: equipment.id,
+                          name: equipment.equipmentName,
+                          rentalFee: equipment.rentalFee * selection.quantity,
                           count: selection.quantity,
                       }
                     : null;
@@ -144,7 +144,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
         setReservationData({
             options: updatedOptions,
         });
-    }, [selectedInstruments, equipmentRentalAmount, totalAmount]);
+    }, [selectedEquipments, equipmentRentalAmount, totalAmount]);
 
     useEffect(() => {
         setReservationData({
@@ -156,24 +156,24 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
     return (
         <>
             <h2 className="text-base font-bold mb-3 lg:text-lg">オプション機材</h2>
-            {Object.keys(instrumentsByCategory).map((category) => (
+            {Object.keys(equipmentsByCategory).map((category) => (
                 <details key={category} className="js-details">
                     <summary className="js-summary res-info-form__option-title text-sm pt-[10px] pr-[12px] pb-[9px] pl-[12px] font-semibold border border-darkGray9 bg-lightGray4 relative before:content-[''] before:absolute before:origin-center before:right-[14px] before:top-1/2 before:-translate-y-1/2 before:w-[12px] before:h-[16px] before:rotate-[90deg] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:transition-transform before:duration-300">
                         {category}
                     </summary>
-                    {instrumentsByCategory[category].map((instrument: StoreInstrument) => {
-                        const selection = selectedInstruments[instrument.id] || { checked: false, quantity: 0 };
-                        const isDisabled = instrument.stockQuantity - instrument.inUseCount <= 0;
+                    {equipmentsByCategory[category].map((equipment: StoreEquipment) => {
+                        const selection = selectedEquipments[equipment.id] || { checked: false, quantity: 0 };
+                        const isDisabled = equipment.stockQuantity - equipment.inUseCount <= 0;
 
                         return (
-                            <div key={instrument.id} className={`flex justify-between py-[7px] px-[14px] gap-y-2 items-center border border-lightGray4 ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
-                                <label htmlFor={instrument.id} className="flex items-start gap-2 cursor-pointer select-none">
-                                    <input id={instrument.id} type="checkbox" checked={selection.checked} onChange={() => handleCheckboxChange(instrument.id)} disabled={isDisabled} className="peer sr-only" />
+                            <div key={equipment.id} className={`flex justify-between py-[7px] px-[14px] gap-y-2 items-center border border-lightGray4 ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}>
+                                <label htmlFor={equipment.id} className="flex items-start gap-2 cursor-pointer select-none">
+                                    <input id={equipment.id} type="checkbox" checked={selection.checked} onChange={() => handleCheckboxChange(equipment.id)} disabled={isDisabled} className="peer sr-only" />
                                     <span aria-hidden className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
                                     <div>
-                                        <span className="relative">{instrument.equipmentName}</span>
+                                        <span className="relative">{equipment.equipmentName}</span>
                                         <div className="flex items-center gap-1 text-xs lg:hidden">
-                                            <span className="text-sm">¥{instrument.rentalFee}</span>
+                                            <span className="text-sm">¥{equipment.rentalFee}</span>
                                             <span className="font-semibold">/1時間</span>
                                         </div>
                                     </div>
@@ -186,17 +186,17 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
                                             {/* マイナスボタン */}
                                             <button
                                                 type="button"
-                                                onClick={() => handleDecrement(instrument)}
+                                                onClick={() => handleDecrement(equipment)}
                                                 className="w-6 h-6 flex items-center justify-center bg-darkGray5 text-white rounded hover:opacity-[0.7] relative before:content-[''] before:absolute before:w-[14px] before:h-[2px] before:bg-white before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 lg:before:w-[16px] lg:before:h-[2px] lg:before:w-[12px] lg:before:h-[2px]"
                                             ></button>
 
                                             {/* 数量入力 */}
-                                            <input type="number" value={selection.quantity} onChange={(e) => handleQuantityChange(e, instrument)} min={1} max={instrument.stockQuantity - instrument.inUseCount} disabled={!selection.checked} className="w-10 h-6 text-center border border-darkGray5 rounded focus:outline-none appearance-none" />
+                                            <input type="number" value={selection.quantity} onChange={(e) => handleQuantityChange(e, equipment)} min={1} max={equipment.stockQuantity - equipment.inUseCount} disabled={!selection.checked} className="w-10 h-6 text-center border border-darkGray5 rounded focus:outline-none appearance-none" />
 
                                             {/* プラスボタン */}
                                             <button
                                                 type="button"
-                                                onClick={() => handleIncrement(instrument)}
+                                                onClick={() => handleIncrement(equipment)}
                                                 className="w-6 h-6 flex items-center justify-center bg-white text-accent border border-accent rounded hover:opacity-[0.7] relative before:content-[''] before:absolute before:w-[10px] before:h-[1px] before:bg-accent before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rotate-[90deg] after:content-[''] after:absolute after:w-[10px] after:h-[1px] after:bg-accent after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2"
                                             ></button>
                                         </div>
@@ -205,7 +205,7 @@ export const ReservationOptionsList = ({ instruments }: Props) => {
                                     {/* 料金表示 */}
                                     <div className="hidden items-center gap-1 flex-shrink-0 lg:flex">
                                         <span className="text-xs">
-                                            <span className="text-sm ">¥{instrument.rentalFee} </span>
+                                            <span className="text-sm ">¥{equipment.rentalFee} </span>
                                             <span className="font-semibold">/1時間</span>
                                         </span>
                                     </div>

@@ -1,4 +1,4 @@
-import { InstrumentDetail } from "../equipment/types";
+import { EquipmentDetail } from "../equipment/types";
 
 export type ReservationUnavailableTimes = {
     startTime: string;
@@ -48,7 +48,7 @@ export type UserReservationDetail = {
     participantCount: number;
     storeHasParking: string;
     reservationPackName: string;
-    equipments: InstrumentDetail[];
+    equipments: EquipmentDetail[];
     discountRoomAmount: number;
     baseRoomAmount: number;
     taxAmount: number;

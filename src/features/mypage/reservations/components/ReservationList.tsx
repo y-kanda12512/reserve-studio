@@ -84,12 +84,19 @@ export default function ReservationList({ reservations }: Props) {
         return periodFilteredReservations.filter((reservation) => reservation.status === currentTab);
     }, [currentTab, periodFilteredReservations]);
 
-    const paginated = useMemo(() => {
-        const start = (currentPage - 1) * itemsPerPage;
+    const sortedReservations = useMemo(() => {
         if (!statusFilterdRervations) return;
+        return [...statusFilterdRervations].sort((a, b) => {
+            return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
+        });
+    }, [statusFilterdRervations]);
 
-        return statusFilterdRervations.slice(start, start + itemsPerPage);
-    }, [statusFilterdRervations, currentPage]);
+    const paginated = useMemo(() => {
+        if (!sortedReservations) return;
+        const start = (currentPage - 1) * itemsPerPage;
+
+        return sortedReservations.slice(start, start + itemsPerPage);
+    }, [sortedReservations, currentPage]);
 
     return (
         <>

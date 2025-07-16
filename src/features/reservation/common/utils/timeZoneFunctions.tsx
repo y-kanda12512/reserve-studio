@@ -68,19 +68,6 @@ export const reservationTimeCalculation = (reservationStartHour: string, reserva
     return { hours: hours.toString(), minutes: minutes.toString(), totalMinutes: differenceInMinutes.toString() };
 };
 
-// 合計金額を算出する関数
-// export const totalAmountCalculation = (totalReservationCalcMinute: string, baseHourlyRate: number): number => {
-//     // 分単位の文字列を数値に変換
-//     const minutes = parseInt(totalReservationCalcMinute, 10);
-
-//     // 単位あたりの分数に応じた計算
-//     const factor = minutes / 60;
-
-//     const total = baseHourlyRate * factor;
-
-//     return total;
-// };
-
 // HH:MM形式の時間を分単位で計算する
 export const parseTimeToMinutes = (timeStr: string): number => {
     const [hourStr, minuteStr] = timeStr.split(":");

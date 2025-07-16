@@ -18,7 +18,7 @@ export const Footer = () => {
         { text: "運営会社", href: "/" },
         { text: "約款", href: "/" },
         { text: "特定商取引法に基づく表示", href: "/tokushoho" },
-        { text: "ヘルプ", href: "/" },
+        // { text: "ヘルプ", href: "/" },
     ];
 
     if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {

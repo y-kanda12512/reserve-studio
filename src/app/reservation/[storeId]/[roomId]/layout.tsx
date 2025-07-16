@@ -7,7 +7,7 @@ import { RoomReservationInfo } from "@/features/entries/room/types";
 export default async function ReservationContentLayout({ children, params }: { children: React.ReactNode; params: Promise<{ roomId: string }> }) {
     const { roomId } = await params;
     const roomQueryParams = {
-        fields: ["id", "name", "imageUrl1", "operatingHourStart", "operatingHourEnd", "fllorArea", "availableStartMinute", "amount"],
+        fields: ["id", "name", "imageUrl1", "availableStartMinute", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime"],
     };
     const roomQueryString = buildQueryString(roomQueryParams);
     const currentRoom: RoomReservationInfo = await getRoom(roomId, roomQueryString);

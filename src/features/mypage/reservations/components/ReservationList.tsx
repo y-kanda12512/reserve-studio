@@ -7,7 +7,7 @@ import { UserReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/reservations/components/ReservationCard";
 import { PeriodOption } from "@/features/mypage/reservations/types/periodOption";
 import { TabKey } from "@/features/mypage/reservations/types/tabKey";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Props = {
     reservations: UserReservation[];
@@ -44,6 +44,10 @@ export default function ReservationList({ reservations }: Props) {
     const handleChangePeriod = (e: React.ChangeEvent<HTMLSelectElement>) => {
         setCurrentPeriod(e.currentTarget.value as PeriodOption);
     };
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [currentPeriod]);
 
     const periodFilteredReservations = useMemo(() => {
         if (!reservations) return;
@@ -83,7 +87,6 @@ export default function ReservationList({ reservations }: Props) {
     const paginated = useMemo(() => {
         const start = (currentPage - 1) * itemsPerPage;
         if (!statusFilterdRervations) return;
-        setCurrentPage(1);
 
         return statusFilterdRervations.slice(start, start + itemsPerPage);
     }, [statusFilterdRervations, currentPage]);

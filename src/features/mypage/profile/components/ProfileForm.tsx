@@ -149,8 +149,15 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         setFormData({ ...formData, dateOfBirth: newDob });
     };
 
+    const clearZodPostalError = () =>
+        setErrors((prev) => {
+            const { postalCode: _postalCode, ...rest } = prev;
+            return rest;
+        });
+
     const handlePostalInput: React.ChangeEventHandler<HTMLInputElement> = (e) => {
         setPostalCodeError("");
+        clearZodPostalError();
 
         const val = e.target.value
             .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
@@ -204,6 +211,16 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         }
 
         setErrors({});
+
+        try {
+            await fetchAddressByPostalcode(formData.postalCode);
+        } catch (error) {
+            clearZodPostalError();
+            const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
+            setPostalCodeError(msg);
+            return;
+        }
+
         setProfileData({
             firstName: formData.firstName,
             lastName: formData.lastName,
@@ -371,7 +388,9 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="郵便番号">
                         <div className="flex items-start gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
+                                <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
+                                <p className="text-textAttention text-xs mt-1">{errors.postalCode}</p>
                             </div>
                             <PostalButton onClick={handlePostalSearch} />
                         </div>

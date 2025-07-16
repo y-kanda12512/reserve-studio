@@ -193,8 +193,15 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         setFormData((prev) => ({ ...prev, postalCode: val }));
     };
 
+    const clearZodPostalError = () =>
+        setErrors((prev) => {
+            const { postalCode: _postalCode, ...rest } = prev;
+            return rest;
+        });
+
     const handlePostalSearch = async () => {
         const zip = formData.postalCode;
+        clearZodPostalError();
 
         if (zip.length !== 7) {
             setPostalCodeError("郵便番号は半角7桁で入力してください。");
@@ -241,7 +248,16 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             setErrors(fieldErrors);
             return;
         }
+
         setErrors({});
+
+        try {
+            await fetchAddressByPostalcode(formData.postalCode);
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
+            setPostalCodeError(msg);
+            return;
+        }
 
         try {
             if (!socialLoginFlag && auth.currentUser) {
@@ -477,7 +493,9 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     <SignupProfileRecord label="郵便番号">
                         <div className="flex items-start gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
+                                <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
+                                <p className="text-textAttention text-xs mt-1">{errors.postalCode}</p>
                             </div>
                             <PostalButton onClick={handlePostalSearch} />
                         </div>

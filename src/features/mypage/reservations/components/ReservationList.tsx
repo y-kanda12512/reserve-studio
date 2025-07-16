@@ -47,7 +47,7 @@ export default function ReservationList({ reservations }: Props) {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [currentPeriod]);
+    }, [currentPeriod, currentTab]);
 
     const periodFilteredReservations = useMemo(() => {
         if (!reservations) return;

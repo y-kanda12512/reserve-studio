@@ -3,7 +3,7 @@ export type MypageUserName = {
     lastName: string;
 };
 
-export type ReservationUserInfo = {
+export type ReservedUserInfo = {
     id: string;
     firstName: string;
     lastName: string;

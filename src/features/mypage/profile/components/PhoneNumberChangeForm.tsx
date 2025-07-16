@@ -8,7 +8,6 @@ import { app } from "@/libs/firebase/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";
-import { UserBasicInfo } from "@/features/entries/user/types";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { TwoFactorForm } from "./TwoFactorForm";
 import { toE164Japan } from "@/utils/toE164";
@@ -17,11 +16,7 @@ import { FirebaseError } from "firebase/app";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 
-type Props = {
-    userInfo: UserBasicInfo;
-};
-
-export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
+export const PhoneNumberChangeForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -91,7 +86,7 @@ export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
             {!isReverification ? (
                 <InputReverification label="電話番号" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
-                <TwoFactorForm userInfo={userInfo} onSuccess={() => setIsTwoFactor(true)} />
+                <TwoFactorForm onSuccess={() => setIsTwoFactor(true)} />
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">電話番号の変更</h2>
@@ -99,7 +94,7 @@ export const PhoneNumberChangeForm = ({ userInfo }: Props) => {
                         <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
                             <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">現在の電話番号</div>
                             <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
-                                <p className="col-span-2 text-sm">{userInfo.phoneNumber}</p>
+                                <p className="col-span-2 text-sm">{auth.currentUser?.phoneNumber?.replace(/^\+81/, "0")}</p>
                             </div>
                         </div>
                         <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">

@@ -1,9 +1,6 @@
 import { getPrefectures } from "@/features/entries/prefecture/api";
-import { Prefecture } from "@/features/entries/prefecture/types";
-import { getUser } from "@/features/entries/user/api";
-import { UserBasicInfo } from "@/features/entries/user/types";
+import { getUserBasicInfo } from "@/features/entries/user/api";
 import { ProfileForm } from "@/features/mypage/profile/components/ProfileForm";
-import { buildQueryString } from "@/utils/buildQueryString";
 import { Meta } from "@/utils/Meta";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -18,17 +15,9 @@ export const generateMetadata = async (): Promise<Metadata> =>
 export default async function MypageProfilePage() {
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
-    const usersQueryParams = {
-        fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "gender", "dateOfBirth", "postalCode", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "isTwoFactorEnabled", "isNotificationEnabled"],
-    };
-    const usersQueryString = buildQueryString(usersQueryParams);
     if (!userId) return;
-    const userInfo: UserBasicInfo = await getUser(userId, usersQueryString);
+    const userInfo = await getUserBasicInfo(userId);
 
-    const prefecturesQueryParams = {
-        fields: ["code", "name"],
-    };
-    const prefecturesQueryString = buildQueryString(prefecturesQueryParams);
-    const prefectures: Prefecture[] = await getPrefectures(prefecturesQueryString);
+    const prefectures = await getPrefectures();
     return <ProfileForm userInfo={userInfo} prefectures={prefectures} />;
 }

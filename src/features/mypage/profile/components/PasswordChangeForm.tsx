@@ -10,17 +10,12 @@ import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";
 import { updatePassword } from "firebase/auth";
 import { TwoFactorForm } from "./TwoFactorForm";
-import { UserBasicInfo } from "@/features/entries/user/types";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
 
-type Props = {
-    userInfo: UserBasicInfo;
-};
-
-export const PasswordChangeForm = ({ userInfo }: Props) => {
+export const PasswordChangeForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -82,7 +77,7 @@ export const PasswordChangeForm = ({ userInfo }: Props) => {
             {!isReverification ? (
                 <InputReverification label="パスワード" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
-                <TwoFactorForm userInfo={userInfo} onSuccess={() => setIsTwoFactor(true)} />
+                <TwoFactorForm onSuccess={() => setIsTwoFactor(true)} />
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">パスワードの変更</h2>

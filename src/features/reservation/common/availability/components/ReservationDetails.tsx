@@ -12,8 +12,7 @@ import { useStoreContext } from "@/features/reservation/common/contexts/StoreCon
 import { Estimate } from "@/features/entries/estimate/types";
 import { postEstimate } from "@/features/entries/estimate/api";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
-import { buildQueryString } from "@/utils/buildQueryString";
-import { getReservations } from "@/features/entries/reservation/api";
+import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
 import { getWeekdayEn } from "@/utils/dateUtils";
 
@@ -242,14 +241,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                 setIsLoadingReservations(true);
 
                 try {
-                    const initialQueryParams = {
-                        date: selectedDate,
-                        fields: ["startTime", "endTime"],
-                    };
-
-                    const qs = buildQueryString(initialQueryParams);
-
-                    const data: ReservationUnavailableTimes[] = await getReservations(currentRoom.id, qs);
+                    const data = await getReservationUnavailableTimes(currentRoom.id, selectedDate);
 
                     if (data) {
                         setReservations(data);
@@ -375,7 +367,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
             };
 
             try {
-                const data: Estimate = await postEstimate(estimateRequestBody);
+                const data = await postEstimate(estimateRequestBody);
 
                 console.log("見積もりAPI取得結果", data);
 

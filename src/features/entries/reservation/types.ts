@@ -5,17 +5,25 @@ export type ReservationUnavailableTimes = {
     endTime: string;
 };
 
+export type EquipmentList = {
+    storeEquipmentId: string;
+    quantity: number;
+    rentalFee: number;
+};
+
 export type ReservationPostData = {
     userId: string;
     startTime: string | undefined;
     endTime: string | undefined;
     participantCount: number;
+    storeId: string;
     totalAmount: number;
     equipmentRentalAmount: number;
     rentalAmount: number;
     reservationPackId: string | null;
     regularAmount: number;
-    storeId: string;
+    paymentMethodCode: string;
+    equipments: EquipmentList[];
 };
 
 export type UserReservation = {
@@ -61,7 +69,7 @@ export type UserReservationDetail = {
     userPhoneNumber: string;
 };
 
-export type PostReservationRes = {
+export type PostReservationResponse = {
     id: string;
     message: string;
     paymentIntentId: string;

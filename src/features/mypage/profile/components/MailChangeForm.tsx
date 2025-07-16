@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/elements/button/Button";
 import { useRouter } from "next/navigation";
-import { UserBasicInfo } from "@/features/entries/user/types";
 import { useState } from "react";
 import { getAuth, verifyBeforeUpdateEmail } from "firebase/auth";
 import { app } from "@/libs/firebase/firebaseConfig";
@@ -13,11 +12,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
 
-type Props = {
-    userInfo: UserBasicInfo;
-};
-
-export const MailChangeForm = ({ userInfo }: Props) => {
+export const MailChangeForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -73,7 +68,7 @@ export const MailChangeForm = ({ userInfo }: Props) => {
             {!isReverification ? (
                 <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
-                <TwoFactorForm userInfo={userInfo} onSuccess={() => setIsTwoFactor(true)} />
+                <TwoFactorForm onSuccess={() => setIsTwoFactor(true)} />
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">
                     <h2 className="text-lg font-semibold mb-6">メールアドレスの変更</h2>

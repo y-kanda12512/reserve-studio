@@ -11,7 +11,7 @@ import { Prefecture } from "@/features/entries/prefecture/types";
 import { SignupUserFormData } from "../types/signupUserFormData";
 import { Address } from "@/types";
 import { DuplicateUserError } from "@/errors";
-import { getUser, postUser } from "@/features/entries/user/api";
+import { getUserExists, postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
 import { Button, PostalButton } from "@/components/elements/button";
@@ -20,6 +20,7 @@ import { sendVerificationEmail } from "../utils/firebaseSendSignupEmail";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { toast } from "react-toastify";
 import { logoutUser } from "@/utils/logoutUser";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 
 type Props = {
     prefectures: Prefecture[];
@@ -295,9 +296,10 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         const userDataCheck = async () => {
-            const idToken = await auth.currentUser?.getIdToken();
             if (!auth.currentUser) return;
-            const userData = await getUser(auth.currentUser.uid, idToken);
+            const idToken = await getIdTokenByClient();
+            if (!idToken) return;
+            const userData = await getUserExists(auth.currentUser.uid, idToken);
 
             if (userData) {
                 toast.info("このユーザーは登録済みです。");
@@ -350,7 +352,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     toast.success("認証が完了しました。");
                 } catch (error: unknown) {
                     if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
-                        toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
+                        toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
+
                         try {
                             await sendVerificationEmail(auth.currentUser!.email!, auth);
                         } finally {

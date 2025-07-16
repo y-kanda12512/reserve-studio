@@ -6,8 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
-import { getUser } from "@/features/entries/user/api";
+import { getUserExists } from "@/features/entries/user/api";
 import { toast } from "react-toastify";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 
 type Props = {
     auth: Auth;
@@ -35,7 +36,9 @@ export const AppleAuthButton = ({ auth }: Props) => {
                 router.push("/signup/information");
             } else {
                 try {
-                    const data = await getUser(user.uid);
+                    const idToken = await getIdTokenByClient();
+                    if (!idToken) return;
+                    const data = await getUserExists(user.uid, idToken);
 
                     if (data === null) {
                         router.push("/signup/information");

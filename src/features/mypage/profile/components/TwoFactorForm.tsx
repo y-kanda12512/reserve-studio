@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { ConfirmationResult, getAuth, reauthenticateWithPhoneNumber } from "firebase/auth";
 import { app } from "@/libs/firebase/firebaseConfig";
 import { InputFieldLarge } from "@/components/elements/form";
-import { UserBasicInfo } from "@/features/entries/user/types";
 import Link from "next/link";
 import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
@@ -14,11 +13,10 @@ import { FirebaseError } from "firebase/app";
 import { toast } from "react-toastify";
 
 type Props = {
-    userInfo: UserBasicInfo;
     onSuccess: () => void;
 };
 
-export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
+export const TwoFactorForm = ({ onSuccess }: Props) => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -133,7 +131,7 @@ export const TwoFactorForm = ({ userInfo, onSuccess }: Props) => {
                     <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
                         <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">電話番号（携帯）</div>
                         <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
-                            <p className="col-span-2 text-sm text-gray-900">{userInfo.phoneNumber.slice(0, -4) + "****"}</p>
+                            <p className="col-span-2 text-sm text-gray-900">{phoneNumber?.replace(/^\+81/, "0").slice(0, -4) + "****"}</p>
                         </div>
                     </div>
                     <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">

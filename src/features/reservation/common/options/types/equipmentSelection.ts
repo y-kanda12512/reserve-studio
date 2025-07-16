@@ -1,4 +1,4 @@
-export type InstrumentSelection = {
+export type EquipmentSelection = {
     checked: boolean;
     quantity: number;
 };

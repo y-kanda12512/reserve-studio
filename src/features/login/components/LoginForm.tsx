@@ -9,10 +9,11 @@ import Link from "next/link";
 import { FirebaseError } from "firebase/app";
 import Cookies from "js-cookie";
 import { cookieOptions } from "@/utils/cookieOptions";
-import { getUser } from "@/features/entries/user/api";
+import { getUserExists } from "@/features/entries/user/api";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -72,7 +73,9 @@ export const LoginForm = () => {
             Cookies.set("refreshToken", refreshToken, cookieOptions);
 
             try {
-                const data = await getUser(user.uid);
+                const idToken = await getIdTokenByClient();
+                if (!idToken) return;
+                const data = await getUserExists(user.uid, idToken);
 
                 if (data === null) {
                     router.push("/signup/information");

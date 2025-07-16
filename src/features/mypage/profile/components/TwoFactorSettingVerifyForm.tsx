@@ -8,19 +8,17 @@ import { Button } from "@/components/elements/button/Button";
 import { z } from "zod";
 import { patchUser } from "@/features/entries/user/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import { UserBasicInfo } from "@/features/entries/user/types";
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import Link from "next/link";
 
 type Props = {
-    userInfo: UserBasicInfo;
     verificationId: string;
     phoneNumber: string;
 };
 
-export const TwoFactorSettingVerifyForm = ({ userInfo, verificationId, phoneNumber }: Props) => {
+export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Props) => {
     const router = useRouter();
     const auth = getAuth(app);
     const [code, setCode] = useState("");
@@ -44,10 +42,10 @@ export const TwoFactorSettingVerifyForm = ({ userInfo, verificationId, phoneNumb
 
         setIsLoading(true);
         try {
+            if (!auth.currentUser) return;
             const cred = PhoneAuthProvider.credential(verificationId, code);
-
             await linkWithCredential(auth.currentUser!, cred);
-            await patchUser(userInfo.id, { phoneNumber: phoneNumber, isTwoFactorEnabled: true }, idToken);
+            await patchUser(auth.currentUser.uid, { phoneNumber: phoneNumber, isTwoFactorEnabled: true }, idToken);
 
             toast.success("2段階認証の登録が完了しました。");
             router.replace("/mypage/profile");

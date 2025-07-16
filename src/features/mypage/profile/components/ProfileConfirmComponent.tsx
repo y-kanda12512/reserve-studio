@@ -102,10 +102,18 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     <p>{profileData?.isNotificationEnabled ? "配信を希望する" : "配信を希望しない"}</p>
                 </ProfileInfoRow>
             </div>
-            <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
-                <Button type="submit" onClick={handleSubmit}>
-                    更新する
-                </Button>
+
+            <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+                <div className="w-full lg:max-w-[300px]">
+                    <Button intent="cancel" onClick={() => router.push("/mypage/profile")}>
+                        戻る
+                    </Button>
+                </div>
+                <div className="w-full lg:max-w-[300px]">
+                    <Button type="submit" onClick={handleSubmit}>
+                        更新する
+                    </Button>{" "}
+                </div>
             </div>
         </>
     );

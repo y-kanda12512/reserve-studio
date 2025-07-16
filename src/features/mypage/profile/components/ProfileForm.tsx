@@ -96,6 +96,28 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     });
 
     useEffect(() => {
+        setProfileData({
+            firstName: "",
+            lastName: "",
+            firstNameKana: "",
+            lastNameKana: "",
+            gender: "",
+            dateOfBirth: "",
+            postalCode: "",
+            prefectureCode: "",
+            prefectureName: "",
+            city: "",
+            streetAddress: "",
+            building: "",
+            isNotificationEnabled: false,
+            email: "",
+        });
+
+        // localStorage の patchProfileData を削除
+        localStorage.removeItem("patchProfileData");
+    }, []);
+
+    useEffect(() => {
         setPrefectureName(prefectures[parseInt(userInfo.prefectureCode, 10) - 1].name);
     }, [prefectures, userInfo.prefectureCode]);
 

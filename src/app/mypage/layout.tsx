@@ -1,11 +1,9 @@
 import Breadcrumbs from "@/components/elements/breadcrumbs/Breadcrumbs";
-import { getUser } from "@/features/entries/user/api";
-import { MypageUserName } from "@/features/entries/user/types";
+import { getUserFullName } from "@/features/entries/user/api";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
 import { MypageHeadTitleComponent } from "@/features/mypage/profile/components/MypageHeadTitleComponent";
-import { MypageHeadLabels } from "@/features/mypage/profile/types/mypageHeadLabels";
-import { buildQueryString } from "@/utils/buildQueryString";
+import { MypageHeadLabels } from "@/features/mypage/profile/types/MypageHeadLabels";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -33,12 +31,7 @@ export default async function MypageLayout({ children }: { children: React.React
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
     if (!userId) redirect("/login");
-
-    const usersQueryParams = {
-        fields: ["firstName", "lastName"],
-    };
-    const usersQueryString = buildQueryString(usersQueryParams);
-    const currentUserInfo: MypageUserName = await getUser(userId, usersQueryString);
+    const currentUserInfo = await getUserFullName(userId);
 
     return (
         <>

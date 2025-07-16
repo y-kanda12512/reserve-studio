@@ -1,6 +1,7 @@
 import { EstimateRequestBody } from "@/features/reservation/common/availability/types/estimateRequestBody";
+import { Estimate } from "./types";
 
-export const postEstimate = async (estimateRequestBody: EstimateRequestBody) => {
+export const postEstimate = async (estimateRequestBody: EstimateRequestBody): Promise<Estimate> => {
     const response = await fetch("/api/reservations/estimate", {
         method: "POST",
         body: JSON.stringify(estimateRequestBody),

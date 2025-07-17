@@ -99,9 +99,6 @@ export const Header = () => {
 
             <div className="drawer w-full h-full max-w-[378px] fixed top-0 right-0 bg-black z-[102] transform translate-x-full transition-transform duration-300 ease">
                 <div className="flex justify-between items-center pt-[40px] pr-[29px] pb-[24px] pl-[14px]">
-                    <Link href="/">
-                        <Image className="object-contain w-[194px] h-[58px]" width={194} height={58} src="/common/BlastOut.png" alt="BlastOut" />
-                    </Link>
                     <button className="drawer__head-close">
                         <Image className="w-4 h-4" width={16} height={16} src="/common/drawerCloseIcon.png" alt="バツ印アイコン" />
                     </button>

@@ -8,9 +8,10 @@ type Props = {
     privacyCheck: boolean;
     handleSubmit: () => void;
     prevPath: string;
+    isReservationLoading: boolean;
 };
 
-export const ResultReservationSubmitArea = ({ privacyCheck, handleSubmit, prevPath }: Props) => {
+export const ResultReservationSubmitArea = ({ privacyCheck, handleSubmit, prevPath, isReservationLoading }: Props) => {
     useSubmitAreaObserver();
     const router = useRouter();
 
@@ -23,8 +24,8 @@ export const ResultReservationSubmitArea = ({ privacyCheck, handleSubmit, prevPa
                     </button>
                 </div>
                 <div className="w-full lg:max-w-[320px]">
-                    <Button isDisabled={!privacyCheck} onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
-                        予約確定
+                    <Button isDisabled={!privacyCheck || isReservationLoading} onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
+                        {isReservationLoading ? "予約処理中" : "予約確定"}
                     </Button>
                 </div>
             </div>

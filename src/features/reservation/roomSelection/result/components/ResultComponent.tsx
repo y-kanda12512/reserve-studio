@@ -39,6 +39,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const router = useRouter();
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
+    const [isReservationLoading, setIsReservationLoading] = useState(false);
 
     useEffect(() => {
         if (reservationData.selectedDate) {
@@ -76,6 +77,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             return;
         }
         const idToken = await getIdTokenByClient();
+        setIsReservationLoading(true);
 
         try {
             const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
@@ -97,6 +99,8 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
                 console.error("user unknown error:", error);
             }
             return;
+        } finally {
+            setIsReservationLoading(false);
         }
     };
 
@@ -246,7 +250,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
                 </Elements>
             )}
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isReservationLoading={isReservationLoading} />
         </>
     );
 };

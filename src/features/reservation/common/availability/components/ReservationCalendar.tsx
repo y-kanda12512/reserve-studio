@@ -65,7 +65,6 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
             .replace(/\//g, "-");
 
         if (clickedDate <= releaseDateYmd && now < releaseDate) {
-            console.log("解放日前は選択できません");
             return true;
         }
 
@@ -84,7 +83,6 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
             .replace(/\//g, "-");
 
         if (clickedDate < today) {
-            console.log("前日以降の日付は選択できません");
             return true;
         }
 
@@ -103,7 +101,6 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
         const isHoliDay = holidays.some((holiday) => holiday === getWeekdayEn(clickedDate));
 
         if (isHoliDay) {
-            console.log("定休日は選択できません");
             return true;
         }
 
@@ -117,7 +114,6 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
         const currentMonth = new Date(selectInfo.view.currentStart).getMonth();
 
         if (clickedMonth !== currentMonth) {
-            console.log("当月以外の日付は選択できません");
             return true;
         }
 
@@ -132,8 +128,6 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
         if (clickedDateEl) {
             const dayTopEl = clickedDateEl.querySelector(".fc-daygrid-day-top");
             dayTopEl?.classList.add("highlighted-date");
-        } else {
-            console.log("該当の日付の要素が見つかりませんでした");
         }
     };
 
@@ -142,7 +136,6 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
     // それ以外の場合は現在ハイライトが当たっているセルの色を変更する
     const checkCurrentDate = (selectInfo: DateClickArg): boolean => {
         if (selectedDate === selectInfo.dateStr) {
-            console.log("現在選択されている日付はすでに選択されています");
             return true;
         }
 
@@ -156,12 +149,8 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
     const handleViewDatesSet = useCallback(
         (info: DatesSetArg) => {
             const currentMonth = info.view.currentStart.getMonth() + 1;
-            const currentYear = info.view.currentStart.getFullYear();
             // 今日の日付を取得
             // 今日の日付より前の日付はクラスを追加する
-
-            console.log(`📌 現在の表示月: ${currentYear}年 ${currentMonth}月`);
-
             setCurrentMonth(currentMonth);
 
             if (selectedDate) {

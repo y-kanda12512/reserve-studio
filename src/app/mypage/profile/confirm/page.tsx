@@ -1,5 +1,5 @@
 import { ProfileConfirmComponent } from "@/features/mypage/profile/components/ProfileConfirmComponent";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 

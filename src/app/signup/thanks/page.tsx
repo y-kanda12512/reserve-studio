@@ -1,6 +1,6 @@
 import { AuthLayout } from "@/components/layouts";
 import SignupThanksComponent from "@/features/signup/components/SignupThanksComponent";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> =>

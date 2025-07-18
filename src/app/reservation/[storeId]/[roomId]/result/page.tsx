@@ -1,7 +1,7 @@
 import { getReservedUserInfo } from "@/features/entries/user/api";
 import { ResultComponent } from "@/features/reservation/selectedRoom/result/components/ResultComponent";
 import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 

@@ -1,6 +1,6 @@
 import "@/styles/globals.css";
 import ClientLayout from "@/components/layouts/ClientLayout";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> =>

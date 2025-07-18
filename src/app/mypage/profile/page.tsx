@@ -1,7 +1,7 @@
 import { getPrefectures } from "@/features/entries/prefecture/api";
 import { getUserBasicInfo } from "@/features/entries/user/api";
 import { ProfileForm } from "@/features/mypage/profile/components/ProfileForm";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 

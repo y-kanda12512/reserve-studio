@@ -1,6 +1,6 @@
 import { getEquipments } from "@/features/entries/equipment/api";
 import { OptionsComponent } from "@/features/reservation/common/options/components/OptionsComponent";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string; roomId: string }> }): Promise<Metadata> => {

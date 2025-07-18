@@ -1,5 +1,5 @@
 import { MailChangeForm } from "@/features/mypage/profile/components/MailChangeForm";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 

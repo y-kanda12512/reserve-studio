@@ -1,6 +1,6 @@
 import { getUserReservationDetail } from "@/features/entries/reservation/api";
 import { ReservationDetailComponent } from "@/features/mypage/reservations/components/ReservationDetailComponent";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import "dayjs/locale/ja";
 import dayjs from "dayjs";

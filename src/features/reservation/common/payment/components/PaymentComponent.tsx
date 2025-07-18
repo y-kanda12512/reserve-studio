@@ -16,9 +16,10 @@ import { PaymentReservationSubmitArea } from "@/features/reservation/common/paym
 
 type Props = {
     redirectPath: string;
+    prevPath: string;
 };
 
-export const PaymentComponent = ({ redirectPath }: Props) => {
+export const PaymentComponent = ({ redirectPath, prevPath }: Props) => {
     const { reservationData, setReservationData } = useReservationContext();
     const pathname = usePathname();
     const router = useRouter();
@@ -66,7 +67,7 @@ export const PaymentComponent = ({ redirectPath }: Props) => {
 
             <ResultList />
 
-            <PaymentReservationSubmitArea handleClick={handleClick} />
+            <PaymentReservationSubmitArea handleClick={handleClick} prevPath={prevPath} />
         </>
     );
 };

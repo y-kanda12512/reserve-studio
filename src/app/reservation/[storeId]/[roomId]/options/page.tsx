@@ -17,6 +17,7 @@ export default async function ReservationOptionPage({ params }: { params: Promis
     const { storeId, roomId } = await params;
     const redirectPath = `/reservation/${storeId}/${roomId}/payment`;
     const equipments = await getEquipments(storeId);
+    const prevPath = `/reservation/${storeId}/${roomId}/availability`;
 
-    return <OptionsComponent redirectPath={redirectPath} equipments={equipments} />;
+    return <OptionsComponent equipments={equipments} redirectPath={redirectPath} prevPath={prevPath} />;
 }

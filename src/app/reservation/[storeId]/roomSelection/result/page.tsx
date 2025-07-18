@@ -15,17 +15,18 @@ export const generateMetadata = async ({ params }: { params: Promise<{ storeId: 
     });
 };
 
-export default async function ReservationResultPage() {
+export default async function ReservationResultPage({ params }: { params: Promise<{ storeId: string }> }) {
+    const { storeId } = await params;
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
     if (!userId) return;
-
     const user = await getReservedUserInfo(userId);
+    const prevPath = `/reservation/${storeId}/roomSelection/payment`;
 
     return (
         <>
             <AuthRedirectLogin />
-            <ResultComponent currentUser={user} />
+            <ResultComponent currentUser={user} prevPath={prevPath} />
         </>
     );
 }

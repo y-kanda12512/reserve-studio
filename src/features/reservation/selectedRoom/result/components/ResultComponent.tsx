@@ -27,9 +27,10 @@ import { toast } from "react-toastify";
 
 type Props = {
     currentUser: ReservedUserInfo | null;
+    prevPath: string;
 };
 
-export const ResultComponent = ({ currentUser }: Props) => {
+export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
     const { reservationData } = useReservationContext();
@@ -245,7 +246,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 </Elements>
             )}
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} />
         </>
     );
 };

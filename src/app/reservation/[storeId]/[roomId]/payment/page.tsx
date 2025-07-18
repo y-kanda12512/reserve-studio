@@ -16,11 +16,12 @@ export const generateMetadata = async ({ params }: { params: Promise<{ storeId: 
 export default async function ReservationPaymentPage({ params }: { params: Promise<{ storeId: string; roomId: string }> }) {
     const { storeId, roomId } = await params;
     const redirectPath = `/reservation/${storeId}/${roomId}/result`;
+    const prevPath = `/reservation/${storeId}/${roomId}/options`;
 
     return (
         <>
             <AuthRedirectLogin />
-            <PaymentComponent redirectPath={redirectPath} />
+            <PaymentComponent redirectPath={redirectPath} prevPath={prevPath} />
         </>
     );
 }

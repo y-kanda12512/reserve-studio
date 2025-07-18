@@ -18,11 +18,12 @@ export default async function ReservationOptionPage({ params }: { params: Promis
     const { storeId } = await params;
     const redirectPath = `/reservation/${storeId}/roomSelection/payment`;
     const equipments = await getEquipments(storeId);
+    const prevPath = `/reservation/${storeId}/roomSelection/availability`;
 
     return (
         <>
             <AuthRedirectLogin />
-            <OptionsComponent redirectPath={redirectPath} equipments={equipments} />
+            <OptionsComponent redirectPath={redirectPath} equipments={equipments} prevPath={prevPath} />
         </>
     );
 }

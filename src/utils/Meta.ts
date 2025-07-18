@@ -26,7 +26,7 @@ export const Meta = ({ title, description, url }: MetaProps): Metadata => ({
         locale: "ja_JP",
         images: [
             {
-                url: "/common/blastOut.png",
+                url: "/ogp/ogp.png",
                 width: 1200,
                 height: 630,
                 alt: "BlastOut",
@@ -37,6 +37,6 @@ export const Meta = ({ title, description, url }: MetaProps): Metadata => ({
         card: "summary_large_image",
         title,
         description,
-        images: "/common/blastOut.png",
+        images: "/ogp/ogp.png",
     },
 });

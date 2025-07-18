@@ -1,5 +1,5 @@
 import { TokushohoComponent } from "@/features/tokushoho/components/TokushohoComponent";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> => {

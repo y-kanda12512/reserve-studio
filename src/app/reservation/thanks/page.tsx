@@ -1,4 +1,4 @@
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import Link from "next/link";
 

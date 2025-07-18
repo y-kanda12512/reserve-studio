@@ -1,6 +1,6 @@
 import { AuthLayout } from "@/components/layouts";
 import { SignupForm } from "@/features/signup/components/SignupForm";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { redirectIfLogin } from "@/utils/redirectIfLogin";
 import { Metadata } from "next";
 

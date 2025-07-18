@@ -14,11 +14,12 @@ import { OptionsReservationSubmitArea } from "@/features/reservation/common/opti
 import { StoreEquipment } from "@/features/entries/equipment/types";
 
 type Props = {
-    redirectPath: string;
     equipments: StoreEquipment[];
+    redirectPath: string;
+    prevPath: string;
 };
 
-export const OptionsComponent = ({ redirectPath, equipments }: Props) => {
+export const OptionsComponent = ({ equipments, redirectPath, prevPath }: Props) => {
     const { reservationData } = useReservationContext();
     const pathname = usePathname();
     const router = useRouter();
@@ -64,7 +65,7 @@ export const OptionsComponent = ({ redirectPath, equipments }: Props) => {
     return (
         <>
             <ReservationOptionsList equipments={equipments} />
-            <OptionsReservationSubmitArea handleSubmit={handleSubmit} />
+            <OptionsReservationSubmitArea handleSubmit={handleSubmit} prevPath={prevPath} />
         </>
     );
 };

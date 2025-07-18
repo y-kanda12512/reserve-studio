@@ -27,9 +27,10 @@ import { toast } from "react-toastify";
 
 type Props = {
     currentUser: ReservedUserInfo | null;
+    prevPath: string;
 };
 
-export const ResultComponent = ({ currentUser }: Props) => {
+export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
     const { reservationData } = useReservationContext();
@@ -38,6 +39,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
     const router = useRouter();
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
+    const [isReservationLoading, setIsReservationLoading] = useState(false);
 
     useEffect(() => {
         if (reservationData.selectedDate) {
@@ -75,6 +77,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
             return;
         }
         const idToken = await getIdTokenByClient();
+        setIsReservationLoading(true);
 
         try {
             const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
@@ -96,6 +99,8 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 console.error("user unknown error:", error);
             }
             return;
+        } finally {
+            setIsReservationLoading(false);
         }
     };
 
@@ -245,7 +250,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 </Elements>
             )}
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isReservationLoading={isReservationLoading} />
         </>
     );
 };

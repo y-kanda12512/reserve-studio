@@ -528,6 +528,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
                     </SignupProfileRecord>
 
+                    {/* メールアドレス */}
+                    <SignupProfileRecord label="メールアドレス">
+                        <p>{auth.currentUser?.email && auth.currentUser.email}</p>
+                    </SignupProfileRecord>
+
+                    {/* パスワード */}
                     {!socialLoginFlag && (
                         <SignupProfileRecord label="パスワード">
                             <InputField type="password" name="password" value={formData.password} onChange={handleChange} placeholder="新しいパスワード" error={errors.password} />

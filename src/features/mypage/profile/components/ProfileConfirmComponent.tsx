@@ -21,9 +21,8 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
 
         if (!profileData) return;
         const { prefectureName: _, ...updates } = profileData;
-
         if (!updates || !idToken) return;
-        console.log("updatesの確認", updates);
+
         try {
             await patchUser(userId, updates, idToken);
         } catch (err: unknown) {

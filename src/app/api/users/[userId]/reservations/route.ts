@@ -6,8 +6,6 @@ export async function GET(req: NextRequest, context: { params: Promise<{ userId:
 
     const response = await fetch(`${process.env.API_URL}/users/${userId}/reservations${queryStr}`);
 
-    console.log("reservationsレスポンス確認", response);
-
     if (response.status === 404) {
         return NextResponse.json([], { status: 200 });
     }

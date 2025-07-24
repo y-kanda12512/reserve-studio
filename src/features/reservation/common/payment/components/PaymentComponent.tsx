@@ -2,7 +2,6 @@
 
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
-import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
@@ -20,7 +19,7 @@ type Props = {
 };
 
 export const PaymentComponent = ({ redirectPath, prevPath }: Props) => {
-    const { reservationData, setReservationData } = useReservationContext();
+    const { setReservationData } = useReservationContext();
     const pathname = usePathname();
     const router = useRouter();
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.WebPayment);
@@ -35,12 +34,8 @@ export const PaymentComponent = ({ redirectPath, prevPath }: Props) => {
     };
 
     useEffect(() => {
-        const sessionData = getSessionInfo();
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-
-        console.log("sessionDataの中身:payment時点", sessionData);
-        console.log("reservationData:payment時点", reservationData);
 
         const didRedirectBySession = checkReservationSessionExpired(pathname, router);
         if (didRedirectBySession) return;

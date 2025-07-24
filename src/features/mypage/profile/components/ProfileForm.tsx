@@ -386,7 +386,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="郵便番号">
-                        <div className="flex items-start gap-x-6">
+                        <div className="flex items-start flex-col justify-between gap-y-2 lg:flex-row lg:justify-start lg:gap-x-6">
                             <div>
                                 <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
                                 <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>

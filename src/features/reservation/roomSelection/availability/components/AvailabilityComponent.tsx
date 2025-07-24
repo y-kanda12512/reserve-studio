@@ -17,7 +17,7 @@ type Props = {
 
 export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const [selectedDate, setSelectedDate] = useState<string>("");
-    const { defaultData, reservationData, setReservationData } = useReservationContext();
+    const { defaultData, setReservationData } = useReservationContext();
     const router = useRouter();
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
@@ -39,10 +39,6 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
         setReservationSession();
         setReservationData(defaultData);
     }, []);
-
-    useEffect(() => {
-        console.log("reservationDataの中身を確認", reservationData);
-    }, [reservationData]);
 
     return (
         <>

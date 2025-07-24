@@ -1,5 +1,5 @@
 import { ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
-import { deleteSessionInfo, getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
+import { deleteSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { toast } from "react-toastify";
 
@@ -10,8 +10,6 @@ export const checkReservationSelectedDate = (reservationData: ReservationData, r
         localStorage.removeItem("reservationData");
         router.push(redirectPath);
 
-        const cookie = getSessionInfo();
-        console.log("cookieの確認", cookie);
         return true;
     }
 

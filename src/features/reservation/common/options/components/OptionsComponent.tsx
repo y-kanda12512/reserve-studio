@@ -2,7 +2,6 @@
 
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { ReservationOptionsList } from "@/features/reservation/common/options/components/ReservationOptionsList";
-import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { reservationStepBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
@@ -37,12 +36,8 @@ export const OptionsComponent = ({ equipments, redirectPath, prevPath }: Props) 
     };
 
     useEffect(() => {
-        const sessionData = getSessionInfo();
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-
-        console.log("sessionDataの:options時点", reservationData);
-        console.log("reservationData:options時点", sessionData);
 
         const didRedirectByDate = checkReservationSelectedDate(reservationData, redirectPath, router);
         if (didRedirectByDate) return;

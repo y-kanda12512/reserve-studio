@@ -151,7 +151,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
             <div className="border border-lightGray4">
                 <DetailInfoRow label="取り消し後のお支払い金額" isBold={true}>
                     <div className="flex justify-end items-center">
-                        <div className="font-semibold">¥{/** 予約APIが決まったら表示 */}</div>
+                        <div className="font-semibold">¥{reservation.totalAmount}</div>
                     </div>
                 </DetailInfoRow>
             </div>

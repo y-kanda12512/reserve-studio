@@ -10,7 +10,7 @@ import { sendVerificationEmail } from "@/features/signup/utils/firebaseSendSignu
 import { FirebaseError } from "firebase/app";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { firebaseGetUserByEmail } from "../../../libs/firebase/utils/firebaseGetUserByEmail";
+import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
 
 export const SignupForm = () => {
     const auth = getAuth(app);

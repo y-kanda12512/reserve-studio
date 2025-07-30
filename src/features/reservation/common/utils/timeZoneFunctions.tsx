@@ -16,7 +16,7 @@ export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHou
 
 // 営業時間から予約可能な時間をavailableStartMinuteの単位で算出する
 export const reservableTimeOutputBusinessHours = (operatingHourStartDate: Date, operatingHourEndDate: Date, availableStartMinute: string) => {
-    const plusTimeUnit = availableStartMinute === "30" ? 30 : 60;
+    const plusTimeUnit = parseInt(availableStartMinute, 10);
     const reservableTimeBusinessHours = [];
 
     // 予約時間の単位で+していき、関数の戻り値であるreservableTimeBusinessHoursに追加する

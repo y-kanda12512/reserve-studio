@@ -92,6 +92,8 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         );
 
         setReservationStartTimeString(selectedTime);
+        setReservationEndTimeString("");
+
         const [hour, minute] = selectedTime.split(":");
         setReservationStartHour(hour);
         setReservationStartMinutes(minute);
@@ -412,7 +414,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                     ) : timeSlots && timeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
                             {timeSlots.slice(0, -1).map(({ time, status, date }) => (
-                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} onClick={() => handleTimeSelect(time)} />
+                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} />
                             ))}
                         </div>
                     ) : (

@@ -10,7 +10,6 @@ interface DailyOperatingHour {
 }
 type OperatingHours = Record<DayKey, DailyOperatingHour>;
 
-// 予約画面で必要な部屋情報
 export type RoomReservationInfo = {
     id: string;
     name: string;

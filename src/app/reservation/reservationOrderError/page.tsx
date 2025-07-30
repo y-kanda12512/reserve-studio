@@ -18,13 +18,17 @@ export default function ReservationOrderErrorPage() {
     };
 
     return (
-        <>
-            <p>予約は「日付選択」「オプション機材選択」「支払い方法選択」「予約情報確認」の順で進んでください</p>
-            {reservationPath && (
-                <Link href={reservationPath!} onClick={handleSubmit} className="text-accent mt-6">
-                    最初のページへ戻る
-                </Link>
-            )}
-        </>
+        <main className="min-h-screen">
+            <div className="max-w-[656px] py-60 mx-auto px-4">
+                <div className="flex flex-col items-center space-y-4 mb-10">
+                    <p className="font-bold text-lg text-center">予約は「日付選択」「オプション機材選択」「支払い方法選択」「予約情報確認」の順で進んでください</p>
+                </div>
+                {reservationPath && (
+                    <Link href={reservationPath!} onClick={handleSubmit} className="text-accent w-full text-center inline-block">
+                        最初のページへ戻る
+                    </Link>
+                )}
+            </div>
+        </main>
     );
 }

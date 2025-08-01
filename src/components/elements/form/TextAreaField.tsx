@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type Props = React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
     className?: string;
@@ -9,6 +9,10 @@ type Props = React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
 
 export const TextAreaField = ({ error, className, maxLength, value, onChange, ...textareaProps }: Props) => {
     const [text, setText] = useState(value?.toString() || '');
+
+    useEffect(() => {
+        setText(value?.toString() || '');
+    }, [value]);
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setText(e.target.value);

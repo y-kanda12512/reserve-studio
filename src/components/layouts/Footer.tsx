@@ -9,7 +9,7 @@ export const Footer = () => {
     const guideLinks = [
         { text: "BlastOutについて", href: "/" },
         { text: "BlastOutからのお知らせ", href: "/" },
-        { text: "お問い合わせ", href: "/" },
+        { text: "お問い合わせ", href: "/contact" },
         { text: "使い方ガイド", href: "/" },
         { text: "利用規約", href: "/terms" },
         { text: "プライバシーポリシー", href: "/privacy" },

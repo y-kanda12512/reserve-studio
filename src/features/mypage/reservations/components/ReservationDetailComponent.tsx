@@ -64,7 +64,7 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                         <DetailInfoRow label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservation?.reservationPackName ?? "通常料金"}</span>
-                                <span className="font-semibold">¥{reservation?.discountRoomAmount ?? 0}</span>
+                                <span className="font-semibold">¥{reservation?.discountAmount ?? 0}</span>
                             </div>
                         </DetailInfoRow>
                         <DetailInfoRow label="オプション" isBold={false}>

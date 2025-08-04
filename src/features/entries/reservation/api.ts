@@ -3,32 +3,7 @@ import { PostReservationResponse, ReservationPostData, ReservationUnavailableTim
 
 export const getUserReservationDetail = async (reservationId: string): Promise<UserReservationDetail> => {
     const queryString = buildQueryString({
-        fields: [
-            "id",
-            "storeName",
-            "storePhone",
-            "roomName",
-            "status",
-            "startTime",
-            "endTime",
-            "participantCount",
-            "storeHasParking",
-            "reservationPackName",
-            "equipmentId",
-            "equipmentName",
-            "equipmentQuantity",
-            "equipmentRentalFee",
-            "discountRoomAmount",
-            "baseRoomAmount",
-            "taxAmount",
-            "totalAmount",
-            "paymentMethodName",
-            "userName",
-            "userNameKana",
-            "userPostalCode",
-            "userAddress",
-            "userPhoneNumber",
-        ],
+        fields: ["id", "storeName", "storePhone", "roomName", "status", "startTime", "endTime", "participantCount", "storeHasParking", "reservationPackName", "equipmentId", "equipmentName", "equipmentQuantity", "equipmentRentalFee", "discountAmount", "baseRoomAmount", "taxAmount", "totalAmount", "paymentMethodName", "userName", "userNameKana", "userPostalCode", "userAddress", "userPhoneNumber"],
     });
     const response = await fetch(`${process.env.API_URL}/reservations/${reservationId}?${queryString}`);
 

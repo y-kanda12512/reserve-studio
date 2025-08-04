@@ -6,8 +6,6 @@ export async function GET(req: NextRequest, context: { params: Promise<{ reserva
 
     const res = await fetch(`${process.env.API_URL}/reservations/${reservationId}${queryStr}`);
 
-    console.log("予約レスポンス確認", res);
-
     if (!res.ok) {
         return new Response("external api error", { status: res.status });
     }

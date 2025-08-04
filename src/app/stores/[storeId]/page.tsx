@@ -1,6 +1,6 @@
 import { getStoreDetail } from "@/features/entries/store/api";
 import { StoreForm } from "@/features/store/components/StoreForm";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string }> }): Promise<Metadata> => {

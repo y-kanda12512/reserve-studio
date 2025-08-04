@@ -264,7 +264,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     return (
         <div className="flex flex-col gap-y-6 mt-6 lg:gap-y-8">
             <div>
-                <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
+                <h2 className="pb-[14px] text-[18px] font-semibold">ログインとセキュリティ</h2>
                 <div className="flex flex-col gap-y-6 lg:border lg:border-lightGray4 lg:gap-y-0">
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
@@ -386,7 +386,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="郵便番号">
-                        <div className="flex items-start gap-x-6">
+                        <div className="flex items-start flex-col justify-between gap-y-2 lg:flex-row lg:justify-start lg:gap-x-6">
                             <div>
                                 <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
                                 <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>

@@ -1,7 +1,7 @@
 import { getEquipments } from "@/features/entries/equipment/api";
 import { OptionsComponent } from "@/features/reservation/common/options/components/OptionsComponent";
 import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string }> }): Promise<Metadata> => {
@@ -18,11 +18,12 @@ export default async function ReservationOptionPage({ params }: { params: Promis
     const { storeId } = await params;
     const redirectPath = `/reservation/${storeId}/roomSelection/payment`;
     const equipments = await getEquipments(storeId);
+    const prevPath = `/reservation/${storeId}/roomSelection/availability`;
 
     return (
         <>
             <AuthRedirectLogin />
-            <OptionsComponent redirectPath={redirectPath} equipments={equipments} />
+            <OptionsComponent redirectPath={redirectPath} equipments={equipments} prevPath={prevPath} />
         </>
     );
 }

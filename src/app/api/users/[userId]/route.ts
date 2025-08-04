@@ -6,8 +6,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ user
 
     const response = await fetch(`${process.env.API_URL}/users/${userId}${queryStr}`);
 
-    console.log("userレスポンス確認", response);
-
     if (!response.ok) {
         return NextResponse.json({ error: "Internal error" }, { status: response.status });
     }

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
-import { MypageHeadLabels } from "../types/MypageHeadLabels";
+import { MypageHeadLabels } from "../types/mypageHeadLabels";
 
 type Props = {
     mypageHeadLabels: MypageHeadLabels;

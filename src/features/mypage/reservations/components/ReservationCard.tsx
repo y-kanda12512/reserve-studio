@@ -53,7 +53,7 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
     return (
         <>
             <div className="flex items-start justify-between flex-col lg:flex-row lg:gap-x-[30px]">
-                <Image src={roomImageUrl ?? "/common/noImage.png"} alt="スタジオ画像" width={180} height={120} className="w-full h-full rounded-[6px] object-cover lg:w-[180px] lg:h-[120px]" />
+                <Image src={roomImageUrl ?? "/common/noImage.png"} alt="スタジオ画像" width={180} height={120} className="w-full h-full rounded-[6px] object-cover lg:w-[180px] lg:h-[120px] shrink-0" />
                 <div className="w-full mt-6 lg:flex-grow lg:mt-0">
                     <div className="border border-lightGray4">
                         <div className="flex justify-between flex-col lg:flex-row">

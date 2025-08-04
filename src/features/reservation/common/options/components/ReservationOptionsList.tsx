@@ -139,8 +139,6 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
             })
             .filter((option): option is ReservationOption => option !== null);
 
-        console.log("オプション機材変更を検知", updatedOptions);
-
         setReservationData({
             options: updatedOptions,
         });

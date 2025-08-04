@@ -84,8 +84,6 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
     // 時間枠の更新とreservationStartTimeを更新して開始時間、開始分、終了時間、終了分を全て更新する
     const handleTimeSelect = (selectedTime: string) => {
-        console.log("時間がクリックされました。", selectedTime);
-
         setTimeSlots((prev) =>
             prev.map((slot) => ({
                 ...slot,
@@ -94,6 +92,8 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         );
 
         setReservationStartTimeString(selectedTime);
+        setReservationEndTimeString("");
+
         const [hour, minute] = selectedTime.split(":");
         setReservationStartHour(hour);
         setReservationStartMinutes(minute);
@@ -306,7 +306,6 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
     // 最終的な予約時間を求める
     useEffect(() => {
-        console.log("開始:", reservationStartHour, reservationStartMinutes, "終了:", reservationEndHour, reservationEndMinutes);
         if (reservationStartHour !== "--" && reservationStartMinutes !== "--" && reservationEndHour !== "--" && reservationEndMinutes !== "--") {
             const { hours, minutes } = reservationTimeCalculation(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes);
             setTotalReservationHours(hours);
@@ -369,8 +368,6 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
             try {
                 const data = await postEstimate(estimateRequestBody);
 
-                console.log("見積もりAPI取得結果", data);
-
                 if (data) {
                     setEstimateData(data);
                 }
@@ -392,8 +389,6 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
     // 見積もりAPIから取得した合計金額を予約情報に入れる
     useEffect(() => {
-        console.log("EstimateDataの中身", estimateData);
-
         if (!estimateData) {
             return;
         }
@@ -419,7 +414,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                     ) : timeSlots && timeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
                             {timeSlots.slice(0, -1).map(({ time, status, date }) => (
-                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} onClick={() => handleTimeSelect(time)} />
+                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} />
                             ))}
                         </div>
                     ) : (
@@ -587,7 +582,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                             <div className="flex items-center gap-x-[9px]">
                                 <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                     <select title="利用人数" value={participantCount} onChange={(e) => setParticipantCount(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]">
-                                        {Array.from({ length: 20 }, (_, i) => (
+                                        {Array.from({ length: 99 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}
                                             </option>

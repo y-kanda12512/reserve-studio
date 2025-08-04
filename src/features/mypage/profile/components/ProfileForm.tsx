@@ -27,7 +27,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     const user = auth.currentUser;
     const hasProvider = user?.providerData.some((provider) => provider.providerId !== "password" && provider.providerId !== "phone");
     const router = useRouter();
-    const { setProfileData } = useMypageContext();
+    const { setPatchProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [postalCodeError, setPostalCodeError] = useState<string>("");
@@ -96,7 +96,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     });
 
     useEffect(() => {
-        setProfileData({
+        setPatchProfileData({
             firstName: "",
             lastName: "",
             firstNameKana: "",
@@ -221,7 +221,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             return;
         }
 
-        setProfileData({
+        setPatchProfileData({
             firstName: formData.firstName,
             lastName: formData.lastName,
             firstNameKana: formData.firstNameKana,

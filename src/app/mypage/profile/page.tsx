@@ -16,8 +16,9 @@ export default async function MypageProfilePage() {
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
     if (!userId) return;
-    const userInfo = await getUserBasicInfo(userId);
 
+    const userInfo = await getUserBasicInfo(userId);
     const prefectures = await getPrefectures();
+
     return <ProfileForm userInfo={userInfo} prefectures={prefectures} />;
 }

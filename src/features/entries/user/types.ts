@@ -31,6 +31,7 @@ export type UserBasicInfo = {
     dateOfBirth: string;
     postalCode: string;
     prefectureCode: string;
+    prefectureName: string;
     city: string;
     streetAddress: string;
     building: string;

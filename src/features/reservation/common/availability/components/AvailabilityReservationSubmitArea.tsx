@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";

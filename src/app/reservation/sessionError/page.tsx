@@ -18,14 +18,17 @@ export default function ReservationSessionExpiredPage() {
     };
 
     return (
-        <div>
-            <p>セッションが切れました</p>
-            <p>セッションが終了しました。最初からやり直してください。</p>
-            {reservationPath && (
-                <Link href={reservationPath!} onClick={handleSubmit} className="text-accent mt-6">
-                    最初のページへ戻る
-                </Link>
-            )}
-        </div>
+        <main className="min-h-screen">
+            <div className="max-w-[656px] py-60 mx-auto px-4">
+                <div className="flex flex-col items-center space-y-4 mb-10">
+                    <p className="font-bold text-lg text-center">セッションが終了しました。最初からやり直してください。</p>
+                </div>
+                {reservationPath && (
+                    <Link href={reservationPath!} onClick={handleSubmit} className="text-accent w-full text-center inline-block">
+                        最初のページへ戻る
+                    </Link>
+                )}
+            </div>
+        </main>
     );
 }

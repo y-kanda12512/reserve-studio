@@ -3,7 +3,6 @@
 import { formatSelectedDate } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
-import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -27,9 +26,10 @@ import { toast } from "react-toastify";
 
 type Props = {
     currentUser: ReservedUserInfo | null;
+    prevPath: string;
 };
 
-export const ResultComponent = ({ currentUser }: Props) => {
+export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
     const { reservationData } = useReservationContext();
@@ -38,6 +38,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
     const router = useRouter();
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
+    const [isReservationLoading, setIsReservationLoading] = useState(false);
 
     useEffect(() => {
         if (reservationData.selectedDate) {
@@ -46,12 +47,8 @@ export const ResultComponent = ({ currentUser }: Props) => {
     }, [reservationData.selectedDate]);
 
     useEffect(() => {
-        const sessionData = getSessionInfo();
         const currentTime = Date.now();
         const allowedDuration = 30 * 60 * 1000;
-
-        console.log("sessionDataの中身:result時点", sessionData);
-        console.log("reservationData:result時点", reservationData);
 
         const didRedirectBySession = checkReservationSessionExpired(pathname, router);
         if (didRedirectBySession) return;
@@ -75,6 +72,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
             return;
         }
         const idToken = await getIdTokenByClient();
+        setIsReservationLoading(true);
 
         try {
             const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
@@ -96,6 +94,8 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 console.error("user unknown error:", error);
             }
             return;
+        } finally {
+            setIsReservationLoading(false);
         }
     };
 
@@ -245,7 +245,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                 </Elements>
             )}
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isReservationLoading={isReservationLoading} />
         </>
     );
 };

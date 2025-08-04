@@ -34,6 +34,7 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
         }
         if (!parsedPassword.success) {
             setErrorMessagePassword(parsedPassword.error.issues[0].message);
+            return;
         } else {
             setErrorMessagePassword("");
         }

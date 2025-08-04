@@ -1,6 +1,6 @@
 import { PaymentComponent } from "@/features/reservation/common/payment/components/PaymentComponent";
 import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string; roomId: string }> }): Promise<Metadata> => {
@@ -16,11 +16,12 @@ export const generateMetadata = async ({ params }: { params: Promise<{ storeId: 
 export default async function ReservationPaymentPage({ params }: { params: Promise<{ storeId: string; roomId: string }> }) {
     const { storeId, roomId } = await params;
     const redirectPath = `/reservation/${storeId}/${roomId}/result`;
+    const prevPath = `/reservation/${storeId}/${roomId}/options`;
 
     return (
         <>
             <AuthRedirectLogin />
-            <PaymentComponent redirectPath={redirectPath} />
+            <PaymentComponent redirectPath={redirectPath} prevPath={prevPath} />
         </>
     );
 }

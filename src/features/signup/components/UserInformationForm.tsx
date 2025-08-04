@@ -423,11 +423,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     <SignupProfileRecord label="フリガナ">
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
                             <div className="w-full">
-                                <div className="hidden lg:block w-[40px]">姓</div>
+                                <div className="hidden lg:block w-[40px]">セイ</div>
                                 <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" error={errors.lastNameKana} />
                             </div>
                             <div className="w-full">
-                                <div className="hidden lg:block w-[40px]">名</div>
+                                <div className="hidden lg:block w-[40px]">メイ</div>
                                 <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" error={errors.firstNameKana} />
                             </div>
                         </div>
@@ -491,7 +491,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 郵便番号 */}
                     <SignupProfileRecord label="郵便番号">
-                        <div className="flex items-start gap-x-6">
+                        <div className="flex items-start flex-col justify-between gap-y-2 lg:flex-row lg:justify-start lg:gap-x-6">
                             <div>
                                 <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
                                 <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
@@ -528,6 +528,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
                     </SignupProfileRecord>
 
+                    {/* メールアドレス */}
+                    <SignupProfileRecord label="メールアドレス">
+                        <p>{auth.currentUser?.email && auth.currentUser.email}</p>
+                    </SignupProfileRecord>
+
+                    {/* パスワード */}
                     {!socialLoginFlag && (
                         <SignupProfileRecord label="パスワード">
                             <InputField type="password" name="password" value={formData.password} onChange={handleChange} placeholder="新しいパスワード" error={errors.password} />

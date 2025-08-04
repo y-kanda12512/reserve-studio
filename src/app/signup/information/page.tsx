@@ -1,7 +1,7 @@
 import { AuthLayout } from "@/components/layouts";
 import { getPrefectures } from "@/features/entries/prefecture/api";
 import { UserInformationForm } from "@/features/signup/components/UserInformationForm";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> =>

@@ -1,7 +1,7 @@
 import { getRoomDetail } from "@/features/entries/room/api";
 import { getStoreDetail } from "@/features/entries/store/api";
 import { RoomForm } from "@/features/room/components/RoomForm";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string; roomId: string }> }): Promise<Metadata> => {

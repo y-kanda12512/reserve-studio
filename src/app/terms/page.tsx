@@ -1,5 +1,5 @@
 import { TermsComponent } from "@/features/terms/components/TermsComponent";
-import { Meta } from "@/utils/Meta";
+import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> => {

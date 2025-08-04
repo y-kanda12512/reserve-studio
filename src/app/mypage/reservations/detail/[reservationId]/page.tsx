@@ -4,7 +4,6 @@ import { Meta } from "@/utils/Meta";
 import { Metadata } from "next";
 import "dayjs/locale/ja";
 import dayjs from "dayjs";
-
 dayjs.locale("ja");
 
 export const generateMetadata = async ({ params }: { params: Promise<{ reservationId: string }> }): Promise<Metadata> => {
@@ -25,6 +24,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ reservati
 export default async function MypageReservationDetailPage({ params }: { params: Promise<{ reservationId: string }> }) {
     const { reservationId } = await params;
     const reservation = await getUserReservationDetail(reservationId);
+    console.log("reservation;;;", reservation);
 
     return <ReservationDetailComponent reservation={reservation} />;
 }

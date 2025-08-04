@@ -51,6 +51,7 @@ export type UserReservationDetail = {
     storePostalCode: string;
     storeAddress: string;
     storeName: string;
+    storePhone: string;
     companyInvoiceRegistrationNumber: string;
     roomName: string;
     status: string;

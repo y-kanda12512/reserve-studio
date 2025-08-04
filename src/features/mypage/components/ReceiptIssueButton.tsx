@@ -43,7 +43,7 @@ export const ReceiptIssueButton = ({ reservation }: Props) => {
                 };
 
                 return (
-                    <button className={`w-full py-3 rounded-lg border border-accent text-white text-base transition-colors transition-opacity duration-200 bg-accent hover:opacity-70 ${disabled ? "opacity-50 cursor-not-allowed" : ""}`} onClick={handleClick} disabled={disabled}>
+                    <button className={`w-full py-3 px-2 rounded-lg border border-accent text-white text-base transition-colors transition-opacity duration-200 bg-accent hover:opacity-70 ${disabled ? "opacity-50 cursor-not-allowed" : ""}`} onClick={handleClick} disabled={disabled}>
                         {issued ? "領収書発行済み" : disabledBeforeLoad ? "プロフィール読込中..." : "領収書を発行する"}
                     </button>
                 );

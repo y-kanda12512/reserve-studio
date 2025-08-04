@@ -1,10 +1,50 @@
 import { DuplicateUserError } from "@/errors";
 import { SignupUserData } from "../../signup/types/signupUserData";
+import { buildQueryString } from "@/utils/buildQueryString";
+import { MypageUserName, ReservedUserInfo, UserBasicInfo } from "./types";
 
-export async function getUser(userId: string, qs: string = "", init?: RequestInit & { next?: NextFetchRequestConfig }) {
-    const url = typeof window === "undefined" ? `${process.env.API_URL}/users/${userId}${qs ? `?${qs}` : ""}` : `/api/users/${userId}${qs ? `?${qs}` : ""}`;
+export const getUserFullName = async (userId: string): Promise<MypageUserName> => {
+    const queryString = buildQueryString({ fields: ["firstName", "lastName"] });
+    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
 
-    const response = await fetch(url, init);
+    if (!response.ok) {
+        throw new Error(`Failed to get user: ${response.status}`);
+    }
+
+    return response.json();
+};
+
+export const getUserBasicInfo = async (userId: string): Promise<UserBasicInfo> => {
+    const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "gender", "dateOfBirth", "postalCode", "prefectureCode", "prefectureName", "city", "streetAddress", "building", "email", "phoneNumber", "isTwoFactorEnabled", "isNotificationEnabled"] });
+    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
+
+    if (!response.ok) {
+        throw new Error(`Failed to get user: ${response.status}`);
+    }
+
+    return response.json();
+};
+
+export const getReservedUserInfo = async (userId: string): Promise<ReservedUserInfo> => {
+    const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureName", "city", "streetAddress", "building", "email", "phoneNumber"] });
+    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
+
+    if (!response.ok) {
+        throw new Error(`Failed to get user: ${response.status}`);
+    }
+
+    return response.json();
+};
+
+export async function getUserExists(userId: string, idToken: string) {
+    const queryString = buildQueryString({ fields: ["id"] });
+    const response = await fetch(`/api/users/${userId}?${queryString}`, {
+        method: "GET",
+        headers: {
+            authorization: `${idToken}`,
+            "Content-Type": "application/json",
+        },
+    });
 
     if (response.status === 404) return null;
 

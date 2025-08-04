@@ -1,4 +1,4 @@
-export type StoreInstrument = {
+export type StoreEquipment = {
     id: string;
     equipmentName: string;
     categoryName: string;
@@ -7,7 +7,7 @@ export type StoreInstrument = {
     inUseCount: number;
 };
 
-export type InstrumentDetail = {
+export type EquipmentDetail = {
     id: string;
     name: string;
     quantity: string;

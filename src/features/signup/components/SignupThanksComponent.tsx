@@ -33,12 +33,12 @@ export default function SignupThanksComponent() {
                         <br />
                         送信されたメール内の「アカウント登録ボタン」から次のステップへお進みください。
                     </p>
-                    <p className="font-light">
+                    <p className="mt-4 text-center">
                         ※メールが届かない場合は
-                        <Link className="inline-block text-accent" href="">
-                            サポートページ
+                        <Link href="/contact" target="_blank" className="text-accent hover:opacity-70">
+                            こちら
                         </Link>
-                        をご確認ください。
+                        からお問い合わせください。
                     </p>
                 </div>
             </div>

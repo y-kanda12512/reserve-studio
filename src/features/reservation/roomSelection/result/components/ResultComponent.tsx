@@ -11,10 +11,9 @@ import { useEffect, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
-import { ReservationUserInfo } from "@/features/entries/user/types";
+import { ReservedUserInfo } from "@/features/entries/user/types";
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { postReservation } from "@/features/entries/reservation/api";
-import { PostReservationRes, ReservationPostData } from "@/features/entries/reservation/types";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripe/stripeClient";
@@ -27,7 +26,7 @@ import { useRoomContext } from "../../contexts/RoomContext";
 import { toast } from "react-toastify";
 
 type Props = {
-    currentUser: ReservationUserInfo | null;
+    currentUser: ReservedUserInfo | null;
 };
 
 export const ResultComponent = ({ currentUser }: Props) => {
@@ -77,20 +76,14 @@ export const ResultComponent = ({ currentUser }: Props) => {
         }
         const idToken = await getIdTokenByClient();
 
-        // 予約情報送信処理
         try {
-            const reservationPostData: ReservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
+            const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
 
             if (!idToken) return;
-            console.log("reservationPostDataの中身:", reservationPostData);
+            const response = await postReservation(reservationPostData, currentRoom.id, idToken);
 
-            const postReservationRes: PostReservationRes = await postReservation(reservationPostData, currentRoom.id, idToken);
-            console.log("予約POSTレスポンス", postReservationRes);
-            console.log("clientSecret", postReservationRes.clientSecret);
-
-            // Webカードを選択していた場合はクライアントシークレットを保存してモーダルを出す
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
-                setClientSecret(postReservationRes.clientSecret);
+                setClientSecret(response.clientSecret);
             } else {
                 router.push(`/reservation/thanks`);
             }
@@ -231,7 +224,7 @@ export const ResultComponent = ({ currentUser }: Props) => {
                     <input id="your-privacy" type="checkbox" className="peer sr-only" onChange={handlePrivacyCheck} />
                     <span aria-hidden="true" className="h-6 w-6 shrink-0 bg-[url('/common/checkboxUnchecked.png')] bg-contain bg-center peer-checked:bg-[url('/common/checkboxChecked.png')]" />
                     <span className="text-sm leading-relaxed">
-                        <Link href="/privacy" target="_blank" className="text-accent underline hover:opacity-80">
+                        <Link href="/privacy" target="_blank" className="text-accent underline hover:opacity-70">
                             プライバシーポリシー
                         </Link>
                         に同意する

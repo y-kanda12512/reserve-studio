@@ -48,11 +48,11 @@ export const Header = () => {
                     <nav className="hidden lg:block">
                         {currentUser ? (
                             <ul className="flex gap-x-[24px]">
-                                <li>
+                                {/* <li>
                                     <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ヘルプ
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <Link href="/mypage/reservations" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         予約確認
@@ -71,11 +71,11 @@ export const Header = () => {
                             </ul>
                         ) : (
                             <ul className="flex gap-x-[24px]">
-                                <li>
+                                {/* <li>
                                     <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ヘルプ
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <Link href="/login" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ログイン
@@ -100,7 +100,7 @@ export const Header = () => {
             <div className="drawer w-full h-full max-w-[378px] fixed top-0 right-0 bg-black z-[102] transform translate-x-full transition-transform duration-300 ease">
                 <div className="flex justify-between items-center pt-[40px] pr-[29px] pb-[24px] pl-[14px]">
                     <Link href="/">
-                        <Image className="object-contain w-[194px] h-[58px]" width={194} height={58} src="/common/BlastOut.png" alt="BlastOut" />
+                        <Image className="object-contain w-[194px] h-[58px]" width={194} height={58} src="/common/blastOut.png" alt="BlastOut" />
                     </Link>
                     <button className="drawer__head-close">
                         <Image className="w-4 h-4" width={16} height={16} src="/common/drawerCloseIcon.png" alt="バツ印アイコン" />
@@ -127,11 +127,11 @@ export const Header = () => {
                                 </li> */}
                             </ul>
                             <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
-                                <li>
+                                {/* <li>
                                     <Link href="/help" className="text-[18px] text-white pr-5">
                                         ヘルプ
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <button onClick={handleLogout} className="text-[18px] text-white pr-5">
                                         ログアウト

@@ -27,7 +27,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     const user = auth.currentUser;
     const hasProvider = user?.providerData.some((provider) => provider.providerId !== "password" && provider.providerId !== "phone");
     const router = useRouter();
-    const { setProfileData } = useMypageContext();
+    const { setPatchProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [postalCodeError, setPostalCodeError] = useState<string>("");
@@ -96,6 +96,28 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     });
 
     useEffect(() => {
+        setPatchProfileData({
+            firstName: "",
+            lastName: "",
+            firstNameKana: "",
+            lastNameKana: "",
+            gender: "",
+            dateOfBirth: "",
+            postalCode: "",
+            prefectureCode: "",
+            prefectureName: "",
+            city: "",
+            streetAddress: "",
+            building: "",
+            isNotificationEnabled: false,
+            email: "",
+        });
+
+        // localStorage の patchProfileData を削除
+        localStorage.removeItem("patchProfileData");
+    }, []);
+
+    useEffect(() => {
         setPrefectureName(prefectures[parseInt(userInfo.prefectureCode, 10) - 1].name);
     }, [prefectures, userInfo.prefectureCode]);
 
@@ -127,8 +149,15 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         setFormData({ ...formData, dateOfBirth: newDob });
     };
 
+    const clearZodPostalError = () =>
+        setErrors((prev) => {
+            const { postalCode: _postalCode, ...rest } = prev;
+            return rest;
+        });
+
     const handlePostalInput: React.ChangeEventHandler<HTMLInputElement> = (e) => {
         setPostalCodeError("");
+        clearZodPostalError();
 
         const val = e.target.value
             .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
@@ -182,7 +211,17 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
         }
 
         setErrors({});
-        setProfileData({
+
+        try {
+            await fetchAddressByPostalcode(formData.postalCode);
+        } catch (error) {
+            clearZodPostalError();
+            const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
+            setPostalCodeError(msg);
+            return;
+        }
+
+        setPatchProfileData({
             firstName: formData.firstName,
             lastName: formData.lastName,
             firstNameKana: formData.firstNameKana,
@@ -349,7 +388,9 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     <ProfileInfoRow label="郵便番号">
                         <div className="flex items-start gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
+                                <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
+                                <p className="text-textAttention text-xs mt-1">{errors.postalCode}</p>
                             </div>
                             <PostalButton onClick={handlePostalSearch} />
                         </div>
@@ -401,10 +442,10 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             </div>
             <p>下記に記載のプライバシーポリシー・規約に同意のうえ以下の「確認画面へ」を押してください。</p>
             <div className="flex justify-center gap-x-6">
-                <Link href="/privacy" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
+                <Link href="/privacy" target="_blank" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
                     プライバシーポリシー
                 </Link>
-                <Link href="/terms" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
+                <Link href="/terms" target="_blank" className="text-sm text-accent underline transition-all duration-300 ease hover:opacity-70 lg:text-base">
                     利用規約
                 </Link>
             </div>

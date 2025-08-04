@@ -8,18 +8,17 @@ import { Button } from "@/components/elements/button/Button";
 import { z } from "zod";
 import { patchUser } from "@/features/entries/user/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import { UserBasicInfo } from "@/features/entries/user/types";
 import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
+import Link from "next/link";
 
 type Props = {
-    userInfo: UserBasicInfo;
     verificationId: string;
     phoneNumber: string;
 };
 
-export const PhoneNumberChangeVerifyForm = ({ userInfo, verificationId, phoneNumber }: Props) => {
+export const PhoneNumberChangeVerifyForm = ({ verificationId, phoneNumber }: Props) => {
     const router = useRouter();
     const auth = getAuth(app);
     const [code, setCode] = useState("");
@@ -43,9 +42,10 @@ export const PhoneNumberChangeVerifyForm = ({ userInfo, verificationId, phoneNum
         setIsLoading(true);
 
         try {
+            if (!auth.currentUser) return;
             const cred = PhoneAuthProvider.credential(verificationId, code);
-            await updatePhoneNumber(auth.currentUser!, cred);
-            await patchUser(userInfo.id, { phoneNumber: phoneNumber }, idToken);
+            await updatePhoneNumber(auth.currentUser, cred);
+            await patchUser(auth.currentUser?.uid, { phoneNumber: phoneNumber }, idToken);
 
             toast.success("電話番号を変更しました。");
             router.replace("/mypage/profile");
@@ -109,6 +109,13 @@ export const PhoneNumberChangeVerifyForm = ({ userInfo, verificationId, phoneNum
                     認証する
                 </Button>
             </div>
+            <p className="mt-4 text-center">
+                認証コードが届かない場合は
+                <Link href="/contact" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    こちら
+                </Link>
+                からお問い合わせください。
+            </p>
         </form>
     );
 };

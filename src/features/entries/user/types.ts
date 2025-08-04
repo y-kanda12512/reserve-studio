@@ -3,7 +3,7 @@ export type MypageUserName = {
     lastName: string;
 };
 
-export type ReservationUserInfo = {
+export type ReservedUserInfo = {
     id: string;
     firstName: string;
     lastName: string;
@@ -31,6 +31,7 @@ export type UserBasicInfo = {
     dateOfBirth: string;
     postalCode: string;
     prefectureCode: string;
+    prefectureName: string;
     city: string;
     streetAddress: string;
     building: string;

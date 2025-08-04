@@ -11,7 +11,7 @@ import { Prefecture } from "@/features/entries/prefecture/types";
 import { SignupUserFormData } from "../types/signupUserFormData";
 import { Address } from "@/types";
 import { DuplicateUserError } from "@/errors";
-import { getUser, postUser } from "@/features/entries/user/api";
+import { getUserExists, postUser } from "@/features/entries/user/api";
 import { SignupProfileRecord } from "./SignupProfileRecord";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
 import { Button, PostalButton } from "@/components/elements/button";
@@ -20,6 +20,7 @@ import { sendVerificationEmail } from "../utils/firebaseSendSignupEmail";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { toast } from "react-toastify";
 import { logoutUser } from "@/utils/logoutUser";
+import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 
 type Props = {
     prefectures: Prefecture[];
@@ -192,8 +193,15 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         setFormData((prev) => ({ ...prev, postalCode: val }));
     };
 
+    const clearZodPostalError = () =>
+        setErrors((prev) => {
+            const { postalCode: _postalCode, ...rest } = prev;
+            return rest;
+        });
+
     const handlePostalSearch = async () => {
         const zip = formData.postalCode;
+        clearZodPostalError();
 
         if (zip.length !== 7) {
             setPostalCodeError("郵便番号は半角7桁で入力してください。");
@@ -240,7 +248,16 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             setErrors(fieldErrors);
             return;
         }
+
         setErrors({});
+
+        try {
+            await fetchAddressByPostalcode(formData.postalCode);
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
+            setPostalCodeError(msg);
+            return;
+        }
 
         try {
             if (!socialLoginFlag && auth.currentUser) {
@@ -295,9 +312,10 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         const userDataCheck = async () => {
-            const idToken = await auth.currentUser?.getIdToken();
             if (!auth.currentUser) return;
-            const userData = await getUser(auth.currentUser.uid, idToken);
+            const idToken = await getIdTokenByClient();
+            if (!idToken) return;
+            const userData = await getUserExists(auth.currentUser.uid, idToken);
 
             if (userData) {
                 toast.info("このユーザーは登録済みです。");
@@ -350,7 +368,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     toast.success("認証が完了しました。");
                 } catch (error: unknown) {
                     if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
-                        toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
+                        toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
+
                         try {
                             await sendVerificationEmail(auth.currentUser!.email!, auth);
                         } finally {
@@ -474,7 +493,9 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     <SignupProfileRecord label="郵便番号">
                         <div className="flex items-start gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" error={postalCodeError} />
+                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
+                                <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
+                                <p className="text-textAttention text-xs mt-1">{errors.postalCode}</p>
                             </div>
                             <PostalButton onClick={handlePostalSearch} />
                         </div>
@@ -520,11 +541,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     </SignupProfileRecord>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">
-                    <Link href="/terms" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/terms" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         利用規約
                     </Link>
                     と
-                    <Link href="/privacy" className="text-accent transition-opacity duration-300 hover:opacity-70">
+                    <Link href="/privacy" target="_blank" className="text-accent transition-opacity duration-300 hover:opacity-70">
                         プライバシーポリシー
                     </Link>
                     をご確認の上、登録手続きを進めてください。

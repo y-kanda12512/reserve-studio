@@ -4,14 +4,17 @@ import { Button } from "@/components/elements/button";
 import { DetailInfoRow } from "@/components/elements/table";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { getWeekday } from "@/utils/dateUtils";
+import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 type Props = {
     reservation: UserReservationDetail;
 };
 
 export const ReservationCancelComponent = ({ reservation }: Props) => {
+    const [reservationDateTime, setReservationDateTime] = useState<Date>();
     const [reservationDate, setReservationDate] = useState<string>("");
     const [reservationStartTime, setReservationStartTime] = useState<string>("");
     const [reservationEndTime, setReservationEndTime] = useState<string>("");
@@ -19,10 +22,18 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
 
     useEffect(() => {
         if (!reservation) return;
+        setReservationDateTime(new Date(reservation.startTime));
         setReservationDate(reservation.startTime.split("T")[0]);
         setReservationStartTime(reservation.startTime.split("T")[1].substring(0, 5));
         setReservationEndTime(reservation.endTime.split("T")[1].substring(0, 5));
     }, [reservation]);
+
+    useEffect(() => {
+        if (reservationDateTime && !dayjs().isBefore(dayjs(reservationDateTime).subtract(7, "day"))) {
+            toast.error("キャンセルできるのは予約開始7日前までです");
+            router.push(`/mypage/reservations/detail/${reservation.id}`);
+        }
+    }, [reservation.id, reservationDateTime, router]);
 
     return (
         <div className="flex flex-col gap-y-6 mt-6">

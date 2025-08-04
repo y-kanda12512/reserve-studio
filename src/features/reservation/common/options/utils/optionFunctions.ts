@@ -1,13 +1,13 @@
-import { StoreInstrument } from "@/features/entries/equipment/types";
+import { StoreEquipment } from "@/features/entries/equipment/types";
 
-export const groupInstrumentsByCategory = (instruments: StoreInstrument[]): Record<string, StoreInstrument[]> => {
-    return instruments.reduce((acc: Record<string, StoreInstrument[]>, instrument: StoreInstrument) => {
-        const category = instrument.categoryName;
+export const groupEquipmentsByCategory = (equipments: StoreEquipment[]): Record<string, StoreEquipment[]> => {
+    return equipments.reduce((acc: Record<string, StoreEquipment[]>, equipment: StoreEquipment) => {
+        const category = equipment.categoryName;
 
         if (!acc[category]) {
             acc[category] = [];
         }
-        acc[category].push(instrument);
+        acc[category].push(equipment);
 
         return acc;
     }, {});

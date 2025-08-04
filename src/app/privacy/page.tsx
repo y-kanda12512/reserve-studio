@@ -1,4 +1,13 @@
 import { PrivacyComponent } from "@/features/privacy/components/PrivacyComponent";
+import { Meta } from "@/utils/Meta";
+import { Metadata } from "next";
+
+export const generateMetadata = async (): Promise<Metadata> =>
+    Meta({
+        title: "プライバシーポリシー",
+        description: "プライバシーポリシー | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        url: "/privacy",
+    });
 
 export default function PrivacyPage() {
     return (
@@ -9,4 +18,4 @@ export default function PrivacyPage() {
             </div>
         </div>
     );
-};
+}

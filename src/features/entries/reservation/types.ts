@@ -1,8 +1,14 @@
-import { InstrumentDetail } from "../equipment/types";
+import { EquipmentDetail } from "../equipment/types";
 
 export type ReservationUnavailableTimes = {
     startTime: string;
     endTime: string;
+};
+
+export type EquipmentList = {
+    storeEquipmentId: string;
+    quantity: number;
+    rentalFee: number;
 };
 
 export type ReservationPostData = {
@@ -10,12 +16,14 @@ export type ReservationPostData = {
     startTime: string | undefined;
     endTime: string | undefined;
     participantCount: number;
+    storeId: string;
     totalAmount: number;
     equipmentRentalAmount: number;
     rentalAmount: number;
     reservationPackId: string | null;
     regularAmount: number;
-    storeId: string;
+    paymentMethodCode: string;
+    equipments: EquipmentList[];
 };
 
 export type UserReservation = {
@@ -51,7 +59,7 @@ export type UserReservationDetail = {
     participantCount: number;
     storeHasParking: string;
     reservationPackName: string;
-    equipments: InstrumentDetail[];
+    equipments: EquipmentDetail[];
     discountRoomAmount: number;
     baseRoomAmount: number;
     taxRate: number;
@@ -67,7 +75,7 @@ export type UserReservationDetail = {
     isReceiptIssued: boolean;
 };
 
-export type PostReservationRes = {
+export type PostReservationResponse = {
     id: string;
     message: string;
     paymentIntentId: string;

@@ -71,17 +71,6 @@ export const ContactComponent = () => {
 
     return (
         <form noValidate onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-6">
-            {/* <p className="text-sm text-darkGray7 font-light mb-4 lg:mb-6">
-                BlastOutについてのご不明点は、まずは
-                <Link href="/" className="text-accent">
-                    ヘルプ
-                </Link>
-                をご確認ください。必要な回答内容が得られない場合は、以下のお問い合わせフォームをご利用ください。
-            </p>
-            <ul className="text-xs text-darkGray7 font-light mb-8 lg:mb-12 list-disc ml-4">
-                <li>弊社お問合せ時間内に順次対応させていただきます。</li>
-                <li>お問い合わせ内容によっては、お時間を頂戴する場合や、お答えしかねる場合もございます。 あらかじめご了承くださいませ。</li>
-            </ul> */}
             <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-1">
                     お名前

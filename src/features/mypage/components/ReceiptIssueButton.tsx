@@ -7,6 +7,7 @@ import { useMypageContext } from "../contexts/MypageContext";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { patchReservation } from "@/features/entries/reservation/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
+import { toast } from "react-toastify";
 
 type Props = {
     reservation: UserReservationDetail;
@@ -37,8 +38,8 @@ export const ReceiptIssueButton = ({ reservation }: Props) => {
                         if (!idToken) return;
 
                         await patchReservation(reservation.id, idToken, { isReceiptIssued: true });
-                    } catch (error: unknown) {
-                        console.log("予約のpatch処理に失敗しました。", error);
+                    } catch {
+                        toast.error("予約の領収書ステータス更新に失敗しました。");
                     }
                 };
 

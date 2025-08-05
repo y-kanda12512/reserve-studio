@@ -7,6 +7,7 @@ import { patchUser } from "@/features/entries/user/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { useState } from "react";
 
 type Props = {
     userId: string;
@@ -15,19 +16,24 @@ type Props = {
 export const ProfileConfirmComponent = ({ userId }: Props) => {
     const router = useRouter();
     const { patchProfileData } = useMypageContext();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleSubmit = async () => {
         const idToken = await getIdTokenByClient();
-
         if (!patchProfileData) return;
         const { prefectureName: _, ...updates } = patchProfileData;
 
         if (!updates || !idToken) return;
+
+        setIsLoading(true);
         try {
             await patchUser(userId, updates, idToken);
         } catch (err: unknown) {
             console.error(err);
+        } finally {
+            setIsLoading(false);
         }
+
         localStorage.removeItem("patchProfileData");
         router.push("/mypage/profile");
 
@@ -109,9 +115,9 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     </Button>
                 </div>
                 <div className="w-full lg:max-w-[300px]">
-                    <Button type="submit" onClick={handleSubmit}>
-                        更新する
-                    </Button>{" "}
+                    <Button type="submit" onClick={handleSubmit} isDisabled={isLoading}>
+                        {isLoading ? "処理中" : "更新する"}
+                    </Button>
                 </div>
             </div>
         </>

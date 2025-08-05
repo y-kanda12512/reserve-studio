@@ -1,25 +1,23 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useEffect } from "react";
-import { ProfileData } from "../profile/types/profileData";
-import { UserBasicInfo } from "@/features/entries/user/types";
+import { ProfileData, PatchPofileData } from "@/features/entries/user/types";
 
 type MypageContextType = {
     profileData: ProfileData | null;
-    patchProfileData: ProfileData | null;
-    setPatchProfileData: Dispatch<SetStateAction<ProfileData | null>>;
+    patchProfileData: PatchPofileData | null;
+    setPatchProfileData: Dispatch<SetStateAction<PatchPofileData | null>>;
 };
 
 type MypageProviderProps = {
     children: ReactNode;
-    userInfo: UserBasicInfo;
+    profileData: ProfileData;
 };
 
 const MypageContext = createContext<MypageContextType | undefined>(undefined);
 
-export const MypageProvider = ({ children, userInfo }: MypageProviderProps) => {
-    const profileData = userInfo;
-    const [patchProfileData, setPatchProfileData] = useState<ProfileData | null>(userInfo);
+export const MypageProvider = ({ children, profileData }: MypageProviderProps) => {
+    const [patchProfileData, setPatchProfileData] = useState<PatchPofileData | null>(null);
 
     useEffect(() => {
         const stored = localStorage.getItem("patchProfileData");

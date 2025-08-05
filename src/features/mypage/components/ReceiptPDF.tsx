@@ -1,8 +1,7 @@
-/* eslint-disable jsx-a11y/alt-text */
 import { Document, Page, Text, View, StyleSheet, Font, Image } from "@react-pdf/renderer";
 import dayjs from "dayjs";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
-import { ProfileData } from "../profile/types/profileData";
+import { ProfileData } from "@/features/entries/user/types";
 
 Font.register({
     family: "NotoSansJP",

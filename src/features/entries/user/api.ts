@@ -15,7 +15,7 @@ export const getUserFullName = async (userId: string): Promise<MypageUserName> =
 };
 
 export const getUserBasicInfo = async (userId: string): Promise<UserBasicInfo> => {
-    const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "gender", "dateOfBirth", "postalCode", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "isTwoFactorEnabled", "isNotificationEnabled"] });
+    const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "gender", "dateOfBirth", "postalCode", "prefectureCode", "prefectureName", "city", "streetAddress", "building", "email", "phoneNumber", "isTwoFactorEnabled", "isNotificationEnabled"] });
     const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
 
     if (!response.ok) {
@@ -27,17 +27,6 @@ export const getUserBasicInfo = async (userId: string): Promise<UserBasicInfo> =
 
 export const getReservedUserInfo = async (userId: string): Promise<ReservedUserInfo> => {
     const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureName", "city", "streetAddress", "building", "email", "phoneNumber"] });
-    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
-
-    if (!response.ok) {
-        throw new Error(`Failed to get user: ${response.status}`);
-    }
-
-    return response.json();
-};
-
-export const getUserInfo = async (userId: string): Promise<UserBasicInfo> => {
-    const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "gender", "dateOfBirth", "postalCode", "prefectureCode", "city", "streetAddress", "building", "email", "phoneNumber", "isTwoFactorEnabled", "isNotificationEnabled"] });
     const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
 
     if (!response.ok) {

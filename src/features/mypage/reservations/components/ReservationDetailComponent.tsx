@@ -18,14 +18,14 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
     const [reservationDate, setReservationDate] = useState<string>("");
     const [reservationStartTime, setReservationStartTime] = useState<string>("");
     const [reservationEndTime, setReservationEndTime] = useState<string>("");
-    const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const router = useRouter();
 
-    const handleCancel = () => {
+    const handleCancelConfirm = () => {
         if (reservationDateTime && dayjs().isBefore(dayjs(reservationDateTime).subtract(7, "day"))) {
             router.push(`/mypage/reservations/detail/${reservation.id}/cancel`);
         } else {
-            setIsCancelModalOpen(true);
+            setIsModalOpen(true);
         }
     };
 
@@ -145,20 +145,20 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                     </div>
                 </div>
 
-                <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+                <div className="flex flex-col-reverse justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
                     <div className="w-full lg:max-w-[300px]">
                         <Button intent="cancel" onClick={() => router.push("/mypage/reservations")}>
                             戻る
                         </Button>
                     </div>
                     <div className={`w-full lg:max-w-[300px] ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
-                        <Button intent="confirm" onClick={handleCancel}>
+                        <Button intent="confirm" onClick={handleCancelConfirm}>
                             予約を取り消す
                         </Button>
                     </div>
                 </div>
             </div>
-            <DismissibleModal isOpen={isCancelModalOpen} onClose={() => setIsCancelModalOpen(false)}>
+            <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
                 <div className="text-center">
                     <p className="leading-relaxed">
                         ご予約の開始時刻が近いため、Webサイトからのキャンセルはできません。
@@ -172,7 +172,7 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                         {reservation.storePhone}
                     </a>
                     <div className="mt-2">
-                        <Button intent="cancel" onClick={() => setIsCancelModalOpen(false)}>
+                        <Button intent="cancel" onClick={() => setIsModalOpen(false)}>
                             閉じる
                         </Button>
                     </div>

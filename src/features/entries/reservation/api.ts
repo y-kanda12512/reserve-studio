@@ -107,3 +107,16 @@ export const getUserReservations = async (userId: string, idToken: string): Prom
     const data: { reservations: UserReservation[] } = await response.json();
     return data.reservations ?? [];
 };
+
+export const cancelReservation = async (reservationId: string, idToken: string) => {
+    const response = await fetch(`/api/reservations/${reservationId}`, {
+        method: "POST",
+        headers: {
+            authorization: `${idToken}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+    });
+
+    return response.json();
+};

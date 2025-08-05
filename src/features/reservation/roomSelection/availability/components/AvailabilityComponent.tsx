@@ -7,9 +7,9 @@ import { useReservationContext } from "@/features/reservation/common/contexts/Re
 import { reservationFirstBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/common/availability/components/AvailabilityReservationSubmitArea";
-import { ReservationDetails } from "@/features/reservation/common/availability/components/ReservationDetails";
 import { useRoomContext } from "../../contexts/RoomContext";
 import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
+import { ReservationEstimator } from "@/features/reservation/common/availability/components/ReservationEstimator";
 
 type Props = {
     redirectPath: string;
@@ -43,7 +43,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     return (
         <>
             <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />
-            <ReservationDetails selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
+            <ReservationEstimator selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
             <AvailabilityReservationSubmitArea isReservable={isReservable} handleSubmit={handleSubmit} />
         </>
     );

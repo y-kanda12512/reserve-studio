@@ -47,8 +47,12 @@ export type UserReservation = {
 
 export type UserReservationDetail = {
     id: string;
+    reservationNumber: string;
+    storePostalCode: string;
+    storeAddress: string;
     storeName: string;
     storePhone: string;
+    companyInvoiceRegistrationNumber: string;
     roomName: string;
     status: string;
     startTime: string;
@@ -59,7 +63,9 @@ export type UserReservationDetail = {
     equipments: EquipmentDetail[];
     discountRoomAmount: number;
     baseRoomAmount: number;
+    taxRate: number;
     taxAmount: number;
+    subtotalAmount: number;
     totalAmount: number;
     paymentMethodName: string;
     userName: string;
@@ -67,6 +73,7 @@ export type UserReservationDetail = {
     userPostalCode: string;
     userAddress: string;
     userPhoneNumber: string;
+    isReceiptIssued: boolean;
 };
 
 export type PostReservationResponse = {

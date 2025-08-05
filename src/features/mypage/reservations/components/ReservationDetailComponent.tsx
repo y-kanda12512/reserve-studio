@@ -7,6 +7,7 @@ import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { getWeekday } from "@/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ReceiptIssueButton } from "../../components/ReceiptIssueButton";
 import dayjs from "dayjs";
 
 type Props = {
@@ -145,7 +146,8 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                     </div>
                 </div>
 
-                <div className="flex flex-col-reverse justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+                <div className="flex flex-col justify-center items-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+                    <ReceiptIssueButton reservation={reservation} />
                     <div className="w-full lg:max-w-[300px]">
                         <Button intent="cancel" onClick={() => router.push("/mypage/reservations")}>
                             戻る

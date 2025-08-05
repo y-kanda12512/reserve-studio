@@ -4,7 +4,6 @@ import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import "dayjs/locale/ja";
 import dayjs from "dayjs";
-
 dayjs.locale("ja");
 
 export const generateMetadata = async ({ params }: { params: Promise<{ reservationId: string }> }): Promise<Metadata> => {

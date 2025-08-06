@@ -1,12 +1,12 @@
 import { getWeekday } from "@/utils/dateUtils";
-import { TimeSlot } from "../availability/types/timeSlot";
+import { StartTimeSlot } from "../availability/types/startTimeSlots";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 
 // 部屋ごとの予約可能な時間を出力する
 export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: string) => {
     // まず営業時間から予約の可能な時間を配列で割り出す
     // 出力の単位はavailableStartMinuteで選択された値
-    const reservableBusinessHours = reservableTimeOutputBusinessHours(operatingHourStartDate, operatingHourEndDate, availableStartMinute);
+    const reservableBusinessHours = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, availableStartMinute);
 
     // 予約ができない時間帯を割り出して予約可能な時間枠のみ出力する
     const filteredReservableHours = unreservableTimeOutput(reservableBusinessHours, reservationUnavailableTimes);
@@ -14,9 +14,9 @@ export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHou
     return filteredReservableHours;
 };
 
-// 営業時間から予約可能な時間をavailableStartMinuteの単位で算出する
-export const reservableTimeOutputBusinessHours = (operatingHourStartDate: Date, operatingHourEndDate: Date, availableStartMinute: string) => {
-    const plusTimeUnit = parseInt(availableStartMinute, 10);
+// 営業時間から予約可能な時間を算出する
+export const generateTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, timeUnit: string): Date[] => {
+    const plusTimeUnit = parseInt(timeUnit, 10);
     const reservableTimeBusinessHours = [];
 
     // 予約時間の単位で+していき、関数の戻り値であるreservableTimeBusinessHoursに追加する
@@ -77,7 +77,7 @@ export const parseTimeToMinutes = (timeStr: string): number => {
 };
 
 // 選択された時間範囲が予約可能かどうかを判定する
-export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: TimeSlot[]): boolean => {
+export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: StartTimeSlot[]): boolean => {
     const toMinutes = (h: string, m: string) => Number(h) * 60 + Number(m);
     const start = toMinutes(reservationStartHour, reservationStartMinutes);
     const end = toMinutes(reservationEndHour, reservationEndMinutes);
@@ -123,8 +123,13 @@ export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDat
 };
 
 // HH:MMの形式からtimeSlots内の日付を取得する関数
-export const findSlotDates = (targetTime: string, timeSlots: TimeSlot[]) => {
+export const findSlotDates = (targetTime: string, timeSlots: StartTimeSlot[]) => {
     return timeSlots.find((slot) => {
         return slot.time === targetTime;
     })?.date;
+};
+
+export const isTimeAlignedToInterval = (reserveMinutes: number, reservationUnitMinute: number) => {
+    const remainder = reserveMinutes % reservationUnitMinute;
+    return remainder === 0;
 };

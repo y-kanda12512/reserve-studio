@@ -8,17 +8,20 @@ interface DailyOperatingHour {
     endTime: number;
     isClosed: boolean;
 }
-type OperatingHours = Record<DayKey, DailyOperatingHour>;
+export type OperatingHours = Record<DayKey, DailyOperatingHour>;
 
 export type RoomReservationInfo = {
     id: string;
     name: string;
     imageUrl1: string;
-    fllorArea?: string;
     availableStartMinute?: string;
     baseHourlyRate?: number;
     operatingHours: OperatingHours;
     reservationReleaseDateTime: string;
+
+    // 検証用追加
+    minReservationMinutes: number;
+    reservationUnitMinutes: number;
 };
 
 export type RoomInfo = {

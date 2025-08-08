@@ -8,7 +8,7 @@ interface DailyOperatingHour {
     endTime: number;
     isClosed: boolean;
 }
-export type OperatingHours = Record<DayKey, DailyOperatingHour>;
+type OperatingHours = Record<DayKey, DailyOperatingHour>;
 
 export type RoomReservationInfo = {
     id: string;

@@ -1,5 +1,7 @@
+import { SlotStatus } from "./slotStatus";
+
 export type TimeSlot = {
     time: string;
-    status: "available" | "unavailable" | "selected";
+    status: SlotStatus;
     date: Date;
 };

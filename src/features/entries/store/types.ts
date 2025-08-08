@@ -4,6 +4,9 @@ export type StoreReservationInfo = {
     id: string;
     name: string;
     hasParking: boolean;
+    isShowPhoneIcon: boolean;
+    phoneIconDisplayDelayTime: number;
+    phoneNumber: string;
     headerImageUrl: string;
     businessHours: BusinessHours[];
 };

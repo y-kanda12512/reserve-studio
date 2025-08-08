@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
 import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
@@ -15,6 +15,10 @@ import { ReservationUnavailableTimes } from "@/features/entries/reservation/type
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
 import { getWeekdayEn } from "@/utils/dateUtils";
+import { SlotStatus } from "../types/slotStatus";
+import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
+import { Button } from "@/components/elements/button";
+import { PhoneButton } from "@/components/elements/button/PhoneButton";
 
 type Props = {
     selectedDate: string;
@@ -59,6 +63,9 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
     const [emptyBlockShow, setEmptyBlockShow] = useState<boolean>(true);
     const [timeGridBlockShow, setTimeGridBlockShow] = useState<boolean>(false);
 
+    // 電話モーダル表示可否
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
     const estimateDefaultData = {
         amount: 0,
         regularAmount: 0,
@@ -67,9 +74,9 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
         packName: null,
     };
 
-    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
+    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png", "/reservation/phoneIcon.png"];
 
-    const getStatusIcon = (status: "available" | "unavailable" | "selected") => {
+    const getStatusIcon = (status: "available" | "unavailable" | "selected" | "tel") => {
         switch (status) {
             case "available":
                 return reservationIconPaths[0];
@@ -77,10 +84,21 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                 return reservationIconPaths[1];
             case "selected":
                 return reservationIconPaths[2];
+            case "tel":
+                return reservationIconPaths[3];
             default:
                 return "";
         }
     };
+
+    const now = useMemo(() => Date.now(), []);
+    const isWithinDelay = useCallback(
+        (slotDate: Date) => {
+            const diffMs = slotDate.getTime() - now;
+            return diffMs >= 0 && diffMs <= (currentStore?.phoneIconDisplayDelayTime ?? 0) * 60 * 1000;
+        },
+        [now, currentStore?.phoneIconDisplayDelayTime]
+    );
 
     // 時間枠の更新とreservationStartTimeを更新して開始時間、開始分、終了時間、終了分を全て更新する
     const handleTimeSelect = (selectedTime: string) => {
@@ -292,15 +310,20 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
 
         const currentTime = new Date();
 
-        // 予約不可時間も含まれているbusinessHoursReservableSlotsをreservableSlotsを元に予約可否ステータスを設定
         setTimeSlots(
             businessHoursReservableSlots
                 .filter((time) => time >= operatingHourStartDate && time <= operatingHourEndDate && (!isToday || time >= currentTime))
-                .map((time) => ({
-                    time: formatDateToExtendedTimeString(time, selectedDate),
-                    status: reservableSlots.some((slot) => slot.getTime() === time.getTime()) ? "available" : "unavailable",
-                    date: time,
-                }))
+                .map((time): TimeSlot => {
+                    const isReservable = reservableSlots.some((slot) => slot.getTime() === time.getTime());
+                    const shouldShowTel = currentStore?.isShowPhoneIcon && isReservable && isWithinDelay(time);
+                    const status: SlotStatus = !isReservable ? "unavailable" : shouldShowTel ? "tel" : "available";
+
+                    return {
+                        time: formatDateToExtendedTimeString(time, selectedDate),
+                        status,
+                        date: time,
+                    };
+                })
         );
     }, [currentRoom, operatingHourStartDate, operatingHourEndDate, reservations, selectedDate]);
 
@@ -413,9 +436,10 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                         <p className="mt-2 text-center">読み込み中...</p>
                     ) : timeSlots && timeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
-                            {timeSlots.slice(0, -1).map(({ time, status, date }) => (
-                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} />
-                            ))}
+                            {timeSlots.slice(0, -1).map(({ time, status, date }) => {
+                                const onSlotClick = status === "tel" ? () => setIsModalOpen(true) : () => handleTimeSelect(time);
+                                return <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} onClick={onSlotClick} getStatusIcon={getStatusIcon} />;
+                            })}
                         </div>
                     ) : (
                         <p className="mt-2 text-center">利用できる時間がありません。</p>
@@ -444,7 +468,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                                         ...new Set(
                                             timeSlots
                                                 .slice(0, -1)
-                                                .filter((slot) => slot.status !== "unavailable")
+                                                .filter(({ date, status }) => status !== "unavailable" && !isWithinDelay(date))
                                                 .map(({ time }) => time.split(":")[0])
                                         ),
                                     ].map((hour) => (
@@ -471,7 +495,7 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                                     ) : (
                                         <>
                                             <option value="--">--</option>
-                                            {[...new Set(timeSlots.filter((slot) => slot.status !== "unavailable" && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
+                                            {[...new Set(timeSlots.filter(({ time, status, date }) => status !== "unavailable" && time.split(":")[0] === reservationStartHour && !isWithinDelay(date)).map(({ time }) => time.split(":")[1]))]
                                                 .sort((a, b) => parseInt(a) - parseInt(b))
                                                 .map((minute) => (
                                                     <option key={minute} value={minute}>
@@ -626,6 +650,26 @@ export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable
                     </div>
                 </div>
             </div>
+            <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <div className="text-center">
+                    <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>
+                    <div className="flex flex-col items-center justify-center mt-2 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-4">
+                        <div className="w-full lg:max-w-[300px]">
+                            <PhoneButton phoneNumber="0120444444" />
+                        </div>
+                        <div className="w-full lg:max-w-[300px]">
+                            <Button
+                                intent="cancel"
+                                onClick={() => {
+                                    setIsModalOpen(false);
+                                }}
+                            >
+                                戻る
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </DismissibleModal>
         </>
     );
 };

@@ -347,11 +347,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             await setPersistence(auth, browserLocalPersistence);
             const currentUrl = window.location.href;
 
-            if (auth.currentUser) {
-                setIsLoading(false);
-                return;
-            }
-
             if (isSignInWithEmailLink(auth, currentUrl)) {
                 setSocialLoginFlag(false);
                 const email = localStorage.getItem("emailForSignIn");
@@ -383,13 +378,21 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                 } finally {
                     setIsLoading(false);
                 }
-            } else {
-                setSocialLoginFlag(true);
+                return;
+            }
 
-                if (!user) {
-                    router.push("/signup");
-                    return;
-                }
+            if (!auth.currentUser) {
+                setIsLoading(false);
+                router.push("/signup");
+                return;
+            }
+
+            const isSocial = auth.currentUser.providerData.some((p) => p.providerId !== "password");
+
+            if (isSocial) {
+                toast.success("認証が完了しました。");
+                setSocialLoginFlag(isSocial);
+                setIsLoading(false);
             }
         };
 

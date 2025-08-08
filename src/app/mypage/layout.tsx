@@ -1,5 +1,5 @@
 import Breadcrumbs from "@/components/elements/breadcrumbs/Breadcrumbs";
-import { getUserFullName } from "@/features/entries/user/api";
+import { getUserBasicProfile, getUserFullName } from "@/features/entries/user/api";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
 import { MypageHeadTitleComponent } from "@/features/mypage/profile/components/MypageHeadTitleComponent";
@@ -32,6 +32,7 @@ export default async function MypageLayout({ children }: { children: React.React
     const userId = cookieStore.get("userId")?.value;
     if (!userId) redirect("/login");
     const currentUserInfo = await getUserFullName(userId);
+    const profileData = await getUserBasicProfile(userId);
 
     return (
         <>
@@ -49,7 +50,7 @@ export default async function MypageLayout({ children }: { children: React.React
                         </span>
                     </h1>
                     <div className="mt-6">
-                        <MypageProvider>{children}</MypageProvider>
+                        <MypageProvider profileData={profileData}>{children}</MypageProvider>
                     </div>
                 </div>
                 <MypageSideMenu />

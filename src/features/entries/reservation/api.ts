@@ -5,8 +5,12 @@ export const getUserReservationDetail = async (reservationId: string): Promise<U
     const queryString = buildQueryString({
         fields: [
             "id",
+            "reservationNumber",
+            "storePostalCode",
+            "storeAddress",
             "storeName",
             "storePhone",
+            "companyInvoiceRegistrationNumber",
             "roomName",
             "status",
             "startTime",
@@ -14,13 +18,12 @@ export const getUserReservationDetail = async (reservationId: string): Promise<U
             "participantCount",
             "storeHasParking",
             "reservationPackName",
-            "equipmentId",
-            "equipmentName",
-            "equipmentQuantity",
-            "equipmentRentalFee",
+            "equipments",
             "discountRoomAmount",
             "baseRoomAmount",
+            "taxRate",
             "taxAmount",
+            "subtotalAmount",
             "totalAmount",
             "paymentMethodName",
             "userName",
@@ -28,6 +31,7 @@ export const getUserReservationDetail = async (reservationId: string): Promise<U
             "userPostalCode",
             "userAddress",
             "userPhoneNumber",
+            "isReceiptIssued",
         ],
     });
     const response = await fetch(`${process.env.API_URL}/reservations/${reservationId}?${queryString}`);
@@ -67,6 +71,21 @@ export const postReservation = async (reservationPostData: ReservationPostData, 
     return response.json();
 };
 
+export const patchReservation = async (reservationId: string, idToken: string, updates: Record<string, unknown>) => {
+    const response = await fetch(`/api/reservations/${reservationId}`, {
+        method: "PATCH",
+        headers: {
+            authorization: `${idToken}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updates),
+    });
+
+    if (!response.ok) {
+        throw new Error(`Failed to patch user: ${response.status}`);
+    }
+};
+
 export const getUserReservations = async (userId: string, idToken: string): Promise<UserReservation[]> => {
     const queryString = buildQueryString({ status: "confirmed,completed,cancelled", includeStats: false, fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"] });
     const response = await fetch(`${process.env.API_URL}/users/${userId}/reservations?${queryString}`, {
@@ -87,4 +106,17 @@ export const getUserReservations = async (userId: string, idToken: string): Prom
 
     const data: { reservations: UserReservation[] } = await response.json();
     return data.reservations ?? [];
+};
+
+export const cancelReservation = async (reservationId: string, idToken: string) => {
+    const response = await fetch(`/api/reservations/${reservationId}`, {
+        method: "POST",
+        headers: {
+            authorization: `${idToken}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+    });
+
+    return response.json();
 };

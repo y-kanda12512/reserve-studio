@@ -1,5 +1,5 @@
 import { getPrefectures } from "@/features/entries/prefecture/api";
-import { getUserBasicInfo } from "@/features/entries/user/api";
+import { getUserBasicProfile } from "@/features/entries/user/api";
 import { ProfileForm } from "@/features/mypage/profile/components/ProfileForm";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
@@ -16,8 +16,9 @@ export default async function MypageProfilePage() {
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
     if (!userId) return;
-    const userInfo = await getUserBasicInfo(userId);
 
+    const profileData = await getUserBasicProfile(userId);
     const prefectures = await getPrefectures();
-    return <ProfileForm userInfo={userInfo} prefectures={prefectures} />;
+
+    return <ProfileForm profileData={profileData} prefectures={prefectures} />;
 }

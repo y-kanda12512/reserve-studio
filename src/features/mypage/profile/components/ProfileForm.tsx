@@ -7,7 +7,7 @@ import { InputField, RadioField, SelectField } from "@/components/elements/form"
 import { PostalButton } from "../../../../components/elements/button/PostalButton";
 import { Prefecture } from "@/features/entries/prefecture/types";
 import { useEffect, useState } from "react";
-import { UserBasicInfo } from "@/features/entries/user/types";
+import { ProfileData } from "@/features/entries/user/types";
 import { UserProfileData } from "../types/userProfileData";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
 import { Address } from "@/types";
@@ -18,34 +18,34 @@ import { useRouter } from "next/navigation";
 import { getAuth } from "firebase/auth";
 
 type Props = {
-    userInfo: UserBasicInfo;
+    profileData: ProfileData;
     prefectures: Prefecture[];
 };
 
-export const ProfileForm = ({ userInfo, prefectures }: Props) => {
+export const ProfileForm = ({ profileData, prefectures }: Props) => {
     const auth = getAuth();
     const user = auth.currentUser;
     const hasProvider = user?.providerData.some((provider) => provider.providerId !== "password" && provider.providerId !== "phone");
     const router = useRouter();
-    const { setProfileData } = useMypageContext();
+    const { setPatchProfileData } = useMypageContext();
     const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [postalCodeError, setPostalCodeError] = useState<string>("");
     const [formData, setFormData] = useState<UserProfileData>({
-        id: userInfo.id,
-        firstName: userInfo.firstName ?? "",
-        lastName: userInfo.lastName ?? "",
-        firstNameKana: userInfo.firstNameKana ?? "",
-        lastNameKana: userInfo.lastNameKana ?? "",
-        gender: userInfo.gender ?? "",
-        dateOfBirth: userInfo.dateOfBirth ?? "",
-        postalCode: userInfo.postalCode ?? "",
-        prefectureCode: userInfo.prefectureCode ?? "",
-        city: userInfo.city ?? "",
-        streetAddress: userInfo.streetAddress ?? "",
-        building: userInfo.building ?? "",
-        isNotificationEnabled: userInfo.isNotificationEnabled ?? false,
-        email: userInfo.email ?? "",
+        id: profileData.id,
+        firstName: profileData.firstName ?? "",
+        lastName: profileData.lastName ?? "",
+        firstNameKana: profileData.firstNameKana ?? "",
+        lastNameKana: profileData.lastNameKana ?? "",
+        gender: profileData.gender ?? "",
+        dateOfBirth: profileData.dateOfBirth ?? "",
+        postalCode: profileData.postalCode ?? "",
+        prefectureCode: profileData.prefectureCode ?? "",
+        city: profileData.city ?? "",
+        streetAddress: profileData.streetAddress ?? "",
+        building: profileData.building ?? "",
+        isNotificationEnabled: profileData.isNotificationEnabled ?? false,
+        email: profileData.email ?? "",
     });
     const [prefectureName, setPrefectureName] = useState<string>("");
 
@@ -96,7 +96,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     });
 
     useEffect(() => {
-        setProfileData({
+        setPatchProfileData({
             firstName: "",
             lastName: "",
             firstNameKana: "",
@@ -113,13 +113,12 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             email: "",
         });
 
-        // localStorage の patchProfileData を削除
         localStorage.removeItem("patchProfileData");
     }, []);
 
     useEffect(() => {
-        setPrefectureName(prefectures[parseInt(userInfo.prefectureCode, 10) - 1].name);
-    }, [prefectures, userInfo.prefectureCode]);
+        setPrefectureName(prefectures[parseInt(profileData.prefectureCode, 10) - 1].name);
+    }, [prefectures, profileData.prefectureCode]);
 
     useEffect(() => {
         const { firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email } = formData;
@@ -221,7 +220,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
             return;
         }
 
-        setProfileData({
+        setPatchProfileData({
             firstName: formData.firstName,
             lastName: formData.lastName,
             firstNameKana: formData.firstNameKana,
@@ -264,7 +263,7 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
     return (
         <div className="flex flex-col gap-y-6 mt-6 lg:gap-y-8">
             <div>
-                <h2 className="pb-[14px] text-[18px] font-semibold">予約詳細</h2>
+                <h2 className="pb-[14px] text-[18px] font-semibold">ログインとセキュリティ</h2>
                 <div className="flex flex-col gap-y-6 lg:border lg:border-lightGray4 lg:gap-y-0">
                     <ProfileInfoRow label="メールアドレス">
                         <div className="flex items-center justify-between gap-x-2">
@@ -280,14 +279,14 @@ export const ProfileForm = ({ userInfo, prefectures }: Props) => {
                     </ProfileInfoRow>
                     <ProfileInfoRow label="電話番号">
                         <div className="flex items-center justify-between gap-x-2">
-                            <p className="text-sm">{userInfo.phoneNumber}</p>
+                            <p className="text-sm">{profileData.phoneNumber}</p>
                             <ProfileChangeLinkButton onClick={() => router.push("/mypage/profile/phoneNumberChange")} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="2段階認証">
                         <div className="flex items-center justify-between gap-x-2">
-                            <p className="text-sm">{userInfo.isTwoFactorEnabled ? "認証済み" : "未認証"}</p>
-                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/profile/twoFactorSetting")} disabled={userInfo.isTwoFactorEnabled} />
+                            <p className="text-sm">{profileData.isTwoFactorEnabled ? "認証済み" : "未認証"}</p>
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/profile/twoFactorSetting")} disabled={profileData.isTwoFactorEnabled} />
                         </div>
                     </ProfileInfoRow>
                 </div>

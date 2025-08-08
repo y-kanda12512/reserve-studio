@@ -7,6 +7,7 @@ import { patchUser } from "@/features/entries/user/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { useState } from "react";
 
 type Props = {
     userId: string;
@@ -14,20 +15,25 @@ type Props = {
 
 export const ProfileConfirmComponent = ({ userId }: Props) => {
     const router = useRouter();
-    const { profileData } = useMypageContext();
+    const { patchProfileData } = useMypageContext();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleSubmit = async () => {
         const idToken = await getIdTokenByClient();
+        if (!patchProfileData) return;
+        const { prefectureName: _, ...updates } = patchProfileData;
 
-        if (!profileData) return;
-        const { prefectureName: _, ...updates } = profileData;
         if (!updates || !idToken) return;
 
+        setIsLoading(true);
         try {
             await patchUser(userId, updates, idToken);
         } catch (err: unknown) {
             console.error(err);
+        } finally {
+            setIsLoading(false);
         }
+
         localStorage.removeItem("patchProfileData");
         router.push("/mypage/profile");
 
@@ -42,12 +48,12 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     <div className="flex gap-x-2 w-full lg:flex-row lg:justify-start">
                         <div>
                             <div className="flex items-start flex-col lg:items-center lg:flex-row">
-                                <p>{profileData?.lastName}</p>
+                                <p>{patchProfileData?.lastName}</p>
                             </div>
                         </div>
                         <div>
                             <div className="flex items-start flex-col lg:items-center lg:flex-row">
-                                <p>{profileData?.firstName}</p>
+                                <p>{patchProfileData?.firstName}</p>
                             </div>
                         </div>
                     </div>
@@ -56,12 +62,12 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     <div className="flex gap-x-2 w-full lg:flex-row lg:justify-start">
                         <div>
                             <div className="flex items-start flex-col lg:items-center lg:flex-row">
-                                <p>{profileData?.lastNameKana}</p>
+                                <p>{patchProfileData?.lastNameKana}</p>
                             </div>
                         </div>
                         <div>
                             <div className="flex items-start flex-col lg:items-center lg:flex-row">
-                                <p>{profileData?.firstNameKana}</p>
+                                <p>{patchProfileData?.firstNameKana}</p>
                             </div>
                         </div>
                     </div>
@@ -70,35 +76,35 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     <div className="flex items-center gap-x-4">
                         <div className="flex lg:gap-x-4">
                             <div className="flex items-center">
-                                <p>{profileData?.dateOfBirth}</p>
+                                <p>{patchProfileData?.dateOfBirth}</p>
                             </div>
                         </div>
                     </div>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="性別">
                     <div className="flex items-center gap-x-4">
-                        <p>{profileData?.gender === "1" ? "男性" : profileData?.gender === "2" ? "女性" : "その他"}</p>
+                        <p>{patchProfileData?.gender === "1" ? "男性" : patchProfileData?.gender === "2" ? "女性" : "その他"}</p>
                     </div>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="郵便番号">
                     <div className="flex items-center gap-x-6">
-                        <p>{profileData?.postalCode}</p>
+                        <p>{patchProfileData?.postalCode}</p>
                     </div>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="都道府県">
-                    <p>{profileData?.prefectureName}</p>
+                    <p>{patchProfileData?.prefectureName}</p>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="市区町村郡">
-                    <p>{profileData?.city}</p>
+                    <p>{patchProfileData?.city}</p>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="町域・番地">
-                    <p>{profileData?.streetAddress}</p>
+                    <p>{patchProfileData?.streetAddress}</p>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="建物名">
-                    <p>{profileData?.building}</p>
+                    <p>{patchProfileData?.building}</p>
                 </ProfileInfoRow>
                 <ProfileInfoRow label="メールマガジン">
-                    <p>{profileData?.isNotificationEnabled ? "配信を希望する" : "配信を希望しない"}</p>
+                    <p>{patchProfileData?.isNotificationEnabled ? "配信を希望する" : "配信を希望しない"}</p>
                 </ProfileInfoRow>
             </div>
 
@@ -109,9 +115,9 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     </Button>
                 </div>
                 <div className="w-full lg:max-w-[300px]">
-                    <Button type="submit" onClick={handleSubmit}>
-                        更新する
-                    </Button>{" "}
+                    <Button type="submit" onClick={handleSubmit} isDisabled={isLoading}>
+                        {isLoading ? "処理中" : "更新する"}
+                    </Button>
                 </div>
             </div>
         </>

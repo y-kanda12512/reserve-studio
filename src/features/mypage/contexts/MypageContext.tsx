@@ -1,31 +1,33 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useEffect } from "react";
-import { ProfileData } from "../profile/types/profileData";
+import { ProfileData, PatchPofileData } from "@/features/entries/user/types";
 
 type MypageContextType = {
     profileData: ProfileData | null;
-    setProfileData: Dispatch<SetStateAction<ProfileData | null>>;
+    patchProfileData: PatchPofileData | null;
+    setPatchProfileData: Dispatch<SetStateAction<PatchPofileData | null>>;
 };
 
 type MypageProviderProps = {
     children: ReactNode;
+    profileData: ProfileData;
 };
 
 const MypageContext = createContext<MypageContextType | undefined>(undefined);
 
-export const MypageProvider = ({ children }: MypageProviderProps) => {
-    const [profileData, setProfileData] = useState<ProfileData | null>(null);
+export const MypageProvider = ({ children, profileData }: MypageProviderProps) => {
+    const [patchProfileData, setPatchProfileData] = useState<PatchPofileData | null>(null);
 
     useEffect(() => {
         const stored = localStorage.getItem("patchProfileData");
 
         if (stored) {
-            setProfileData(JSON.parse(stored));
+            setPatchProfileData(JSON.parse(stored));
         }
     }, []);
 
-    return <MypageContext.Provider value={{ profileData, setProfileData }}>{children}</MypageContext.Provider>;
+    return <MypageContext.Provider value={{ profileData, patchProfileData, setPatchProfileData }}>{children}</MypageContext.Provider>;
 };
 
 export const useMypageContext = (): MypageContextType => {

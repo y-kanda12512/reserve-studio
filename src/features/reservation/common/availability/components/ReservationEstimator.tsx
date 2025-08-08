@@ -24,7 +24,7 @@ type Props = {
     currentRoom: RoomReservationInfo | null;
 };
 
-export const ReservationDetails = ({ selectedDate, isReservable, setIsReservable, currentRoom }: Props) => {
+export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservable, currentRoom }: Props) => {
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);

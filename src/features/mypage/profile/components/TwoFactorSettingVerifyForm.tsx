@@ -63,11 +63,9 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
                         setError("この電話番号はすでに別のアカウントで使用されています。");
                         break;
                     default:
-                        console.error("[FirebaseError]", error);
                         setError("電話番号の登録に失敗しました。");
                 }
             } else {
-                console.error("[Unknown error]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {

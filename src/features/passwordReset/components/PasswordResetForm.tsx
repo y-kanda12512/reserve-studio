@@ -44,9 +44,7 @@ export const PasswordResetForm = () => {
             router.push("/passwordReset/thanks");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                const firebaseErr = error as FirebaseError;
-
-                switch (firebaseErr.code) {
+                switch (error.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -57,14 +55,13 @@ export const PasswordResetForm = () => {
                         setErrorMessage("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
-                console.error("Error:", error.message);
                 setErrorMessage("エラーが発生しました: " + error.message);
             } else {
-                console.error("予期せぬエラー:", error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
         }
     };
+
     return (
         <>
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:text-[24px] lg:mt-[48px]">パスワードリセット</p>

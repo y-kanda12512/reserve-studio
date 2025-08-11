@@ -55,11 +55,9 @@ export default function TwoFactorSettingForm() {
                         setError("reCAPTCHA 検証に失敗しました。ネットワークと設定を確認してください。");
                         break;
                     default:
-                        console.error("[FirebaseError]", error);
                         setError("SMS の送信に失敗しました。");
                 }
             } else {
-                console.error("[Unknown error]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {

@@ -54,11 +54,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                         setError("電話番号の形式が正しくありません。");
                         break;
                     default:
-                        console.error("[FirebaseError: sendVerificationCode]", error);
                         setError("SMS の送信に失敗しました。時間をおいて再試行してください。");
                 }
             } else {
-                console.error("[Unknown error: sendVerificationCode]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {
@@ -111,11 +109,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                         setError("認証コードの有効期限が切れています。再送信してください。");
                         break;
                     default:
-                        console.error("[FirebaseError: confirm]", error);
                         setError("認証に失敗しました。もう一度お試しください。");
                 }
             } else {
-                console.error("[Unknown error: confirm]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {

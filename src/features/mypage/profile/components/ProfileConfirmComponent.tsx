@@ -28,15 +28,15 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
         setIsLoading(true);
         try {
             await patchUser(userId, updates, idToken);
-        } catch (err: unknown) {
-            console.error(err);
+        } catch {
+            toast.error("会員情報の更新に失敗しました。");
+            return;
         } finally {
             setIsLoading(false);
         }
 
         localStorage.removeItem("patchProfileData");
         router.push("/mypage/profile");
-
         toast.success("会員情報の更新が完了しました。");
     };
 

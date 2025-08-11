@@ -72,37 +72,27 @@ export const LoginForm = () => {
             const refreshToken = user.refreshToken;
             Cookies.set("refreshToken", refreshToken, cookieOptions);
 
-            try {
-                const idToken = await getIdTokenByClient();
-                if (!idToken) return;
-                const data = await getUserExists(user.uid, idToken);
+            const idToken = await getIdTokenByClient();
+            if (!idToken) return;
+            const data = await getUserExists(user.uid, idToken);
 
-                if (data === null) {
-                    router.push("/signup/information");
-                    return;
-                }
-
-                const currentReservationUrl = localStorage.getItem("currentReservationUrl");
-
-                if (currentReservationUrl) {
-                    router.push(currentReservationUrl);
-                } else {
-                    router.push("/mypage/profile");
-                }
-            } catch (error: unknown) {
-                if (error instanceof Error) {
-                    console.error("user error:", error.message);
-                    console.error(error.stack);
-                } else {
-                    console.error("user unknown error:", error);
-                }
+            if (data === null) {
+                router.push("/signup/information");
+                return;
             }
+
+            const currentReservationUrl = localStorage.getItem("currentReservationUrl");
+
+            if (currentReservationUrl) {
+                router.push(currentReservationUrl);
+            } else {
+                router.push("/mypage/profile");
+            }
+
             toast.success("ログインに成功しました。");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                const firebaseErr = error as FirebaseError;
-
-                switch (firebaseErr.code) {
+                switch (error.code) {
                     case "auth/invalid-credential":
                         setErrorMessage("メールアドレス、またはパスワードが間違ってます。");
                         break;
@@ -115,11 +105,7 @@ export const LoginForm = () => {
                     default:
                         setErrorMessage("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
-            } else if (error instanceof Error) {
-                console.error("Error:", error.message);
-                setErrorMessage("エラーが発生しました: " + error.message);
             } else {
-                console.error("予期せぬエラー:", error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
         }

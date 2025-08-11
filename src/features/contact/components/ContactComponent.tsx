@@ -37,6 +37,7 @@ export const ContactComponent = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
+
         try {
             const result = schema.safeParse(formData);
             if (!result.success) {

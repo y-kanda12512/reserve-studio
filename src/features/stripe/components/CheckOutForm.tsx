@@ -20,7 +20,6 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
 
         const { error: submitError } = await elements.submit();
         if (submitError) {
-            console.log("stripeError:", submitError.message);
             toast.error("入力内容に誤りがあります。\nご確認ください。");
             setLoading(false);
             return;
@@ -36,7 +35,6 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
 
         setLoading(false);
         if (error) {
-            console.log("stripeError:", error.message);
             toast.error("決済に失敗しました。\n時間をおいて再度お試しください。");
             return;
         }

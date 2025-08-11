@@ -69,11 +69,9 @@ export const PhoneNumberChangeVerifyForm = ({ verificationId, phoneNumber }: Pro
                         setError("ネットワークエラーが発生しました。通信環境を確認してください。");
                         break;
                     default:
-                        console.error("[FirebaseError]", error);
                         setError("電話番号の更新に失敗しました。");
                 }
             } else {
-                console.error("[Unknown error]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {

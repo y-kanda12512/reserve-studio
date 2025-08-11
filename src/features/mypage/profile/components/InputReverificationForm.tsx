@@ -56,11 +56,9 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
                         setErrorMessagePassword("パスワードが正しくありません。");
                         break;
                     default:
-                        console.error("再認証エラー:", error);
                         setErrorMessagePassword("再認証に失敗しました。");
                 }
             } else {
-                console.error("予期しないエラー:", error);
                 setErrorMessagePassword("再認証中に予期しないエラーが発生しました。");
             }
         } finally {

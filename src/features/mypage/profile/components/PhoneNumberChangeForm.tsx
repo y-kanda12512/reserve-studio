@@ -69,11 +69,9 @@ export const PhoneNumberChangeForm = () => {
                         setError("リクエストが多すぎます。しばらく待ってから再試行してください。");
                         break;
                     default:
-                        console.error("[FirebaseError]", error);
                         setError("電話番号の更新に失敗しました。");
                 }
             } else {
-                console.error("[Unknown error]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {

@@ -221,8 +221,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             } else {
                 setPostalCodeError("該当する住所が見つかりませんでした");
             }
-        } catch (e) {
-            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "住所が取得できませんでした";
             setPostalCodeError(msg);
         }
     };
@@ -233,7 +233,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
         const idToken = await auth.currentUser?.getIdToken();
         if (!idToken) {
-            console.warn("IDトークンが取得できませんでした");
             return;
         }
         const result = currentSchema.safeParse(formData);
@@ -276,7 +275,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     return;
                 }
             } else {
-                console.error(error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
         }
@@ -288,11 +286,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         try {
             await postUser(signupUserData, idToken);
             localStorage.removeItem("emailForSignIn");
-        } catch (err: unknown) {
-            if (err instanceof DuplicateUserError) {
+        } catch (error: unknown) {
+            if (error instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
-            } else if (err instanceof Error) {
-                setErrorMessage(err.message);
+            } else if (error instanceof Error) {
+                setErrorMessage(error.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。時間をおいて再度お試しください。");
             }

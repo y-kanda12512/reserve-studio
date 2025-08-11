@@ -85,15 +85,8 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             } else {
                 router.push(`/reservation/thanks`);
             }
-        } catch (error: unknown) {
+        } catch {
             toast.error("エラーが発生しました、しばらく経ってからお試しください。");
-            if (error instanceof Error) {
-                console.error("user error:", error.message);
-                console.error(error.stack);
-            } else {
-                console.error("user unknown error:", error);
-            }
-            return;
         } finally {
             setIsReservationLoading(false);
         }

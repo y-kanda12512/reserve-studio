@@ -46,10 +46,9 @@ export const SignupForm = () => {
             router.push("/signup/thanks");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                const firebaseErr = error as FirebaseError;
                 auth.currentUser?.delete();
 
-                switch (firebaseErr.code) {
+                switch (error.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -60,10 +59,8 @@ export const SignupForm = () => {
                         setErrorMessage("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
-                console.error("Error:", error.message);
                 setErrorMessage("エラーが発生しました: " + error.message);
             } else {
-                console.error("予期せぬエラー:", error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
         }

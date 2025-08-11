@@ -20,6 +20,7 @@ import { SlotStatus } from "../types/slotStatus";
 import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { Button } from "@/components/elements/button";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";
+import { toast } from "react-toastify";
 
 type Props = {
     selectedDate: string;
@@ -244,7 +245,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         const dailyHour = currentRoom?.operatingHours[weekDay];
 
         if (!dailyHour) {
-            console.warn(`operatingHours に ${weekDay} の定義がありません`);
             return;
         }
 
@@ -288,9 +288,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     if (data) {
                         setReservations(data);
                     }
-                } catch (error) {
-                    console.error("予約情報の取得に失敗しました:", error);
+                } catch {
                     setReservations([]);
+                    toast.error("予約情報が取得できませんでした。");
                 } finally {
                     setIsLoadingReservations(false);
                 }
@@ -429,8 +429,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 if (data) {
                     setEstimateData(data);
                 }
-            } catch (error) {
-                console.error("見積もり情報の取得に失敗しました:", error);
+            } catch {
+                toast.error("見積もり情報の取得に失敗しました");
             } finally {
                 setEstimateIsLoading(false);
             }

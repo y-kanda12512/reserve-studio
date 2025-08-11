@@ -4,12 +4,12 @@ import { createContext, useContext } from "react";
 import { RoomReservationInfo } from "@/features/entries/room/types";
 
 type RoomContextType = {
-    currentRoom: RoomReservationInfo | null;
+    currentRoom: RoomReservationInfo;
 };
 
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
-export const RoomProvider = ({ children, currentRoom }: { children: React.ReactNode; currentRoom: RoomReservationInfo | null }) => {
+export const RoomProvider = ({ children, currentRoom }: { children: React.ReactNode; currentRoom: RoomReservationInfo }) => {
     return <RoomContext.Provider value={{ currentRoom }}>{children}</RoomContext.Provider>;
 };
 

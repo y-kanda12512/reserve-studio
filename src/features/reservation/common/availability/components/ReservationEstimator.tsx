@@ -29,7 +29,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const { currentStore } = useStoreContext();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [isLoadingReservations, setIsLoadingReservations] = useState(true);
-    const [timeSlots, setTimeSlots] = useState<StartTimeSlot[]>([]);
+    const [startTimeSlots, setStartTimeSlots] = useState<StartTimeSlot[]>([]);
     const [endTimeSlots, setEndTimeSlots] = useState<EndTimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");
 
@@ -110,7 +110,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
     // 時間枠の更新とreservationStartTimeを更新して開始時間、開始分、終了時間、終了分を全て更新する
     const handleTimeSelect = (selectedTime: string) => {
-        setTimeSlots((prev) =>
+        setStartTimeSlots((prev) =>
             prev.map((slot) => ({
                 ...slot,
                 status: slot.time === selectedTime ? (slot.status === "selected" ? "available" : "selected") : slot.status === "selected" ? "available" : slot.status,
@@ -322,7 +322,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         const currentTime = new Date();
 
         // 予約不可時間も含まれているbusinessHoursReservableSlotsをreservableSlotsを元に予約可否ステータスを設定
-        setTimeSlots(
+        setStartTimeSlots(
             businessHoursReservableSlots
                 .filter((time) => time >= operatingHourStartDate && time <= operatingHourEndDate && (!isToday || time >= currentTime))
                 .map((time) => ({
@@ -351,13 +351,13 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
             setTotalReservationMinutes("");
         }
 
-        const reservableResult = reservableJudge(reservationStartHour, reservationStartMinute, reservationEndHour, reservationEndMinute, timeSlots);
+        const reservableResult = reservableJudge(reservationStartHour, reservationStartMinute, reservationEndHour, reservationEndMinute, startTimeSlots);
         setIsReservable(reservableResult);
     }, [reservationStartHour, reservationStartMinute, reservationEndHour, reservationEndMinute, currentRoom?.baseHourlyRate]);
 
     // セレクトボタンから作動する
     useEffect(() => {
-        setTimeSlots((prev) =>
+        setStartTimeSlots((prev) =>
             prev.map((slot) => {
                 if (slot.status === "selected" && slot.time !== reservationStartTimeString) {
                     return { ...slot, status: "available" };
@@ -372,8 +372,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
     // 最終的に日付型の予約開始時間と終了時間を格納する
     useEffect(() => {
-        const reservationStartTime = findSlotDates(reservationStartTimeString, timeSlots);
-        const reservationEndTime = findSlotDates(reservationEndTimeString, timeSlots);
+        const reservationStartTime = findSlotDates(reservationStartTimeString, startTimeSlots);
+        const reservationEndTime = findSlotDates(reservationEndTimeString, startTimeSlots);
 
         if (reservationStartTime) {
             setReservationStartDateTime(toPgTimestamp(reservationStartTime));
@@ -386,7 +386,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         } else {
             setReservationEndDateTime("");
         }
-    }, [reservationStartTimeString, reservationEndTimeString, timeSlots]);
+    }, [reservationStartTimeString, reservationEndTimeString, startTimeSlots]);
 
     // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservationDataに格納する
     useEffect(() => {
@@ -447,9 +447,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     <h2 className="text-[14px] font-bold lg:text-[18px]">利用時間</h2>
                     {isLoadingReservations ? (
                         <p className="mt-2 text-center">読み込み中...</p>
-                    ) : timeSlots && timeSlots.length > 0 ? (
+                    ) : startTimeSlots && startTimeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
-                            {timeSlots.slice(0, -1).map(({ time, status, date }) => (
+                            {startTimeSlots.slice(0, -1).map(({ time, status, date }) => (
                                 <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} />
                             ))}
                         </div>
@@ -478,7 +478,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     <option value="">--</option>
                                     {[
                                         ...new Set(
-                                            timeSlots
+                                            startTimeSlots
                                                 .slice(0, -1)
                                                 .filter((slot) => slot.status !== "unavailable")
                                                 .map(({ time }) => time.split(":")[0])
@@ -507,7 +507,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     ) : (
                                         <>
                                             <option value="--">--</option>
-                                            {[...new Set(timeSlots.filter((slot) => slot.status !== "unavailable" && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
+                                            {[...new Set(startTimeSlots.filter((slot) => slot.status !== "unavailable" && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
                                                 .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
                                                 .map((minute) => (
                                                     <option key={minute} value={minute}>

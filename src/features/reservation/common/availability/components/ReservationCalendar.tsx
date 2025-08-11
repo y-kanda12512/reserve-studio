@@ -22,7 +22,11 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);
 
-    const holidays = useMemo(() => currentStore?.businessHours.filter(({ isClosed }) => isClosed).map(({ dayType }) => dayType) ?? [], [currentStore]);
+    const holidays = useMemo(() => {
+        const hours = currentStore?.businessHours ?? [];
+
+        return hours.filter(({ isClosed }) => isClosed).map(({ dayType }) => dayType) ?? [];
+    }, [currentStore]);
 
     // 今日より前の日付、定休日の色を変更する
     useEffect(() => {

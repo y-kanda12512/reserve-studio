@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import { StartTimeSlot } from "@/features/reservation/common/availability/types/startTimeSlots";
 import { EndTimeSlot } from "../types/endTimeSlots";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
@@ -16,6 +16,10 @@ import { ReservationUnavailableTimes } from "@/features/entries/reservation/type
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
 import { getWeekdayEn } from "@/utils/dateUtils";
+import { SlotStatus } from "../types/slotStatus";
+import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
+import { Button } from "@/components/elements/button";
+import { PhoneButton } from "@/components/elements/button/PhoneButton";
 
 type Props = {
     selectedDate: string;
@@ -61,6 +65,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const [emptyBlockShow, setEmptyBlockShow] = useState<boolean>(true);
     const [timeGridBlockShow, setTimeGridBlockShow] = useState<boolean>(false);
 
+    // 電話モーダル表示可否
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const minReservationMinutes = currentRoom?.minReservationMinutes ?? 60;
     const reservationUnitMinutes = currentRoom?.reservationUnitMinutes ?? 60;
 
@@ -72,9 +78,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         packName: null,
     };
 
-    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
+    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png", "/reservation/phoneIcon.png"];
 
-    const getStatusIcon = (status: "available" | "unavailable" | "selected") => {
+    const getStatusIcon = (status: "available" | "unavailable" | "selected" | "tel") => {
         switch (status) {
             case "available":
                 return reservationIconPaths[0];
@@ -82,11 +88,21 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 return reservationIconPaths[1];
             case "selected":
                 return reservationIconPaths[2];
+            case "tel":
+                return reservationIconPaths[3];
             default:
                 return "";
         }
     };
 
+    const now = useMemo(() => Date.now(), []);
+    const isWithinDelay = useCallback(
+        (slotDate: Date) => {
+            const diffMs = slotDate.getTime() - now;
+            return diffMs >= 0 && diffMs <= (currentStore?.phoneIconDisplayDelayTime ?? 0) * 60 * 1000;
+        },
+        [now, currentStore?.phoneIconDisplayDelayTime]
+    );
     // 終了時間の候補を出力
     const getFilteredEndTimeSlots = (endSlots: EndTimeSlot[], startTimeString: string, minMinutes: number, unitMinutes: number): EndTimeSlot[] => {
         if (startTimeString === "--") return [];
@@ -325,11 +341,17 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setStartTimeSlots(
             businessHoursReservableSlots
                 .filter((time) => time >= operatingHourStartDate && time <= operatingHourEndDate && (!isToday || time >= currentTime))
-                .map((time) => ({
-                    time: formatDateToExtendedTimeString(time, selectedDate),
-                    status: reservableSlots.some((slot) => slot.getTime() === time.getTime()) ? "available" : "unavailable",
-                    date: time,
-                }))
+                .map((time): StartTimeSlot => {
+                    const isReservable = reservableSlots.some((slot) => slot.getTime() === time.getTime());
+                    const shouldShowTel = currentStore?.isShowPhoneIcon && isReservable && isWithinDelay(time);
+                    const status: SlotStatus = !isReservable ? "unavailable" : shouldShowTel ? "tel" : "available";
+
+                    return {
+                        time: formatDateToExtendedTimeString(time, selectedDate),
+                        status,
+                        date: time,
+                    };
+                })
         );
 
         setEndTimeSlots(
@@ -449,9 +471,10 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                         <p className="mt-2 text-center">読み込み中...</p>
                     ) : startTimeSlots && startTimeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
-                            {startTimeSlots.slice(0, -1).map(({ time, status, date }) => (
-                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} />
-                            ))}
+                            {startTimeSlots.slice(0, -1).map(({ time, status, date }) => {
+                                const onSlotClick = status === "tel" ? () => setIsModalOpen(true) : () => handleTimeSelect(time);
+                                return <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} onClick={onSlotClick} getStatusIcon={getStatusIcon} />;
+                            })}
                         </div>
                     ) : (
                         <p className="mt-2 text-center">利用できる時間がありません。</p>
@@ -480,7 +503,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                         ...new Set(
                                             startTimeSlots
                                                 .slice(0, -1)
-                                                .filter((slot) => slot.status !== "unavailable")
+                                                .filter(({ date, status }) => status !== "unavailable" && !isWithinDelay(date))
                                                 .map(({ time }) => time.split(":")[0])
                                         ),
                                     ].map((hour) => (
@@ -619,6 +642,26 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     </div>
                 </div>
             </div>
+            <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <div className="text-center">
+                    <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>
+                    <div className="flex flex-col items-center justify-center mt-2 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-4">
+                        <div className="w-full lg:max-w-[300px]">
+                            <PhoneButton phoneNumber="0120444444" />
+                        </div>
+                        <div className="w-full lg:max-w-[300px]">
+                            <Button
+                                intent="cancel"
+                                onClick={() => {
+                                    setIsModalOpen(false);
+                                }}
+                            >
+                                戻る
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </DismissibleModal>
         </>
     );
 };

@@ -18,8 +18,6 @@ export type RoomReservationInfo = {
     baseHourlyRate?: number;
     operatingHours: OperatingHours;
     reservationReleaseDateTime: string;
-
-    // 検証用追加
     minReservationMinutes: number;
     reservationUnitMinutes: number;
 };

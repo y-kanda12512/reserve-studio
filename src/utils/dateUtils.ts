@@ -1,29 +1,29 @@
-export const getWeekday = (selectedDate: string): string => {
-    const date = new Date(selectedDate);
-    const daysOfWeek = ["日", "月", "火", "水", "木", "金", "土"];
-    const dayOfWeek = daysOfWeek[date.getDay()];
+import dayjs from "dayjs";
+import "dayjs/locale/ja";
+import "dayjs/locale/en";
 
-    return dayOfWeek;
+export const getWeekday = (selectedDate: string): string => {
+    return dayjs(selectedDate).locale("ja").format("dd");
 };
 
 export const getWeekdayEn = (selectedDate: string): string => {
-    const date = new Date(selectedDate);
-    const daysOfWeek = ["sun", "mon", "thu", "wed", "tue", "fri", "sat"];
-    const dayOfWeek = daysOfWeek[date.getDay()];
+    console.log(dayjs(selectedDate).locale("en").format("ddd").toLowerCase());
 
-    return dayOfWeek;
+    return dayjs(selectedDate).locale("en").format("ddd").toLowerCase();
+};
+
+export const getYear = (selectedDate: string) => {
+    return dayjs(selectedDate).format("YYYY");
 };
 
 export const getMonth = (selectedDate: string) => {
-    const month = selectedDate.split("-")[1] || "";
-    return month;
+    return dayjs(selectedDate).format("MM");
 };
 
-export const getDate = (selectedDate: string) => {
-    const date = selectedDate.split("-")[2] || "";
-    return date;
+export const getDay = (selectedDate: string) => {
+    return dayjs(selectedDate).format("DD");
 };
 
 export const formatDateToShortTimeString = (reservationDateTime: string) => {
-    return reservationDateTime.slice(11, 16);
+    return dayjs(reservationDateTime).format("HH:mm");
 };

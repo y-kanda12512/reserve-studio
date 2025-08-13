@@ -1,5 +1,5 @@
 import { ResultRecordCommon } from "@/features/reservation/common/components/ResultRecordCommon";
-import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { getDay, getMonth, getWeekday, getYear } from "@/utils/dateUtils";
 import { useReservationContext } from "../contexts/ReservationContext";
 import { ResultRecordOptionItem } from "./ResultRecordOptionItem";
 
@@ -13,7 +13,7 @@ export const ResultList = () => {
                 <div className="flex flex-col p-[14px] gap-y-4 bg-white rounded">
                     <ResultRecordCommon
                         label="利用日時"
-                        value={`${reservationData.selectedDate.split("-")[0]}/${getMonth(reservationData.selectedDate)}/${getDate(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${
+                        value={`${getYear(reservationData.selectedDate)}/${getMonth(reservationData.selectedDate)}/${getDay(reservationData.selectedDate)} (${getWeekday(reservationData.selectedDate)}) ${reservationData.startTimeOnly && reservationData.startTimeOnly !== "--:--" && reservationData.startTimeOnly} 〜 ${
                             reservationData.endTimeOnly && reservationData.endTimeOnly !== "--:--" && reservationData.endTimeOnly
                         }`}
                         isDayInfo={true}

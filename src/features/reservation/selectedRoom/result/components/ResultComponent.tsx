@@ -6,7 +6,7 @@ import { useStoreContext } from "@/features/reservation/common/contexts/StoreCon
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
@@ -33,17 +33,13 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
     const { reservationData } = useReservationContext();
-    const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-
-    useEffect(() => {
-        if (reservationData.selectedDate) {
-            setFormattedDate(formatSelectedDate(reservationData.selectedDate));
-        }
+    const formattedDate = useMemo(() => {
+        return reservationData.selectedDate ? formatSelectedDate(reservationData.selectedDate) : "--年--月--日(--";
     }, [reservationData.selectedDate]);
 
     useEffect(() => {

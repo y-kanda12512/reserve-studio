@@ -6,7 +6,7 @@ import { Spinner } from "@/components/elements/spinner/Spinner";
 import { DetailInfoRow } from "@/components/elements/table";
 import { cancelReservation } from "@/features/entries/reservation/api";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
-import { getWeekday } from "@/utils/dateUtils";
+import { getDay, getMonth, getWeekday, getYear } from "@/utils/dateUtils";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
@@ -81,7 +81,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                             {reservation?.roomName}
                         </DetailInfoRow>
                         <DetailInfoRow label="予約日" isBold={true}>
-                            {reservationDate.split("-")[0]}/{reservationDate.split("-")[1]}/{reservationDate.split("-")[2]}({getWeekday(reservationDate)})
+                            {getYear(reservationDate)}/{getMonth(reservationDate)}/{getDay(reservationDate)}({getWeekday(reservationDate)})
                         </DetailInfoRow>
                         <DetailInfoRow label="予約時間" isBold={true}>
                             {reservationStartTime} 〜 {reservationEndTime}

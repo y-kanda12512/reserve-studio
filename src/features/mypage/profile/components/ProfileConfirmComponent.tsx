@@ -8,6 +8,7 @@ import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { useState } from "react";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 type Props = {
     userId: string;
@@ -120,6 +121,7 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     </Button>
                 </div>
             </div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

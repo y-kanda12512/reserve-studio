@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/elements/spinner/Spinner";
 import { useStripe, useElements, PaymentElement } from "@stripe/react-stripe-js";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -12,16 +13,16 @@ type Props = {
 export default function CheckoutForm({ onComplete, redirectPath }: Props) {
     const stripe = useStripe();
     const elements = useElements();
-    const [loading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handlePay = async () => {
         if (!stripe || !elements) return;
-        setLoading(true);
+        setIsLoading(true);
 
         const { error: submitError } = await elements.submit();
         if (submitError) {
             toast.error("入力内容に誤りがあります。\nご確認ください。");
-            setLoading(false);
+            setIsLoading(false);
             return;
         }
 
@@ -33,7 +34,7 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
             },
         });
 
-        setLoading(false);
+        setIsLoading(false);
         if (error) {
             toast.error("決済に失敗しました。\n時間をおいて再度お試しください。");
             return;
@@ -43,11 +44,14 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
     };
 
     return (
-        <div className="p-4 border-t">
-            <PaymentElement />
-            <button className="mt-4 w-full bg-accent text-white p-2 rounded disabled:opacity-50" disabled={loading} onClick={handlePay}>
-                {loading ? "支払い中…" : "支払う"}
-            </button>
-        </div>
+        <>
+            <div className="p-4 border-t">
+                <PaymentElement />
+                <button className="mt-4 w-full bg-accent text-white p-2 rounded disabled:opacity-50" disabled={isLoading} onClick={handlePay}>
+                    {isLoading ? "支払い中..." : "支払う"}
+                </button>
+            </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 }

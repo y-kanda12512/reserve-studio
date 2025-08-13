@@ -38,7 +38,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const router = useRouter();
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
-    const [isReservationLoading, setIsReservationLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
         if (reservationData.selectedDate) {
@@ -72,7 +72,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             return;
         }
         const idToken = await getIdTokenByClient();
-        setIsReservationLoading(true);
+        setIsLoading(true);
 
         try {
             const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
@@ -81,6 +81,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             const response = await postReservation(reservationPostData, currentRoom.id, idToken);
 
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
+                setIsLoading(false);
                 setClientSecret(response.clientSecret);
             } else {
                 router.push(`/reservation/thanks`);
@@ -88,7 +89,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
         } catch {
             toast.error("エラーが発生しました、しばらく経ってからお試しください。");
         } finally {
-            setIsReservationLoading(false);
+            setIsLoading(false);
         }
     };
 
@@ -238,7 +239,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
                 </Elements>
             )}
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isReservationLoading={isReservationLoading} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isLoading={isLoading} />
         </>
     );
 };

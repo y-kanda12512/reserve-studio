@@ -7,7 +7,6 @@ export type StoreReservationInfo = {
     isShowPhoneIcon: boolean;
     phoneIconDisplayDelayTime: number;
     phoneNumber: string;
-    headerImageUrl: string;
     businessHours: BusinessHours[];
 };
 

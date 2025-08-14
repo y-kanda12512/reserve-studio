@@ -23,19 +23,18 @@ export const PasswordResetForm = () => {
 
     const handlePasswordResetSendEmail = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
             setErrorMessageEmail(parsedEmail.error.issues[0].message);
-        } else {
-            setErrorMessageEmail("");
         }
 
         if (!parsedEmail.success) {
             return;
         }
 
+        setErrorMessageEmail("");
+        setIsLoading(true);
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (!exists) {

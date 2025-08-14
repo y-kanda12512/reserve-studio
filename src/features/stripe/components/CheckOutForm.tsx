@@ -16,8 +16,8 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
     const [isLoading, setIsLoading] = useState(false);
 
     const handlePay = async () => {
-        setIsLoading(true);
         if (!stripe || !elements) return;
+        setIsLoading(true);
 
         const { error: submitError } = await elements.submit();
         if (submitError) {
@@ -48,7 +48,7 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
             <div className="p-4 border-t">
                 <PaymentElement />
                 <button className="mt-4 w-full bg-accent text-white p-2 rounded disabled:opacity-50" disabled={isLoading} onClick={handlePay}>
-                    {isLoading ? "支払い中..." : "支払う"}
+                    支払う
                 </button>
             </div>
             <Spinner isLoading={isLoading} />

@@ -37,20 +37,22 @@ export const ContactComponent = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        const result = schema.safeParse(formData);
+        if (!result.success) {
+            const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
+            result.error.issues.forEach((issue) => {
+                const key = issue.path[0] as keyof typeof formData;
+                fieldErrors[key] = issue.message;
+            });
+            setErrors(fieldErrors);
+            return;
+        }
+
+        setErrors({});
         setIsLoading(true);
 
         try {
-            const result = schema.safeParse(formData);
-            if (!result.success) {
-                const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
-                result.error.issues.forEach((issue) => {
-                    const key = issue.path[0] as keyof typeof formData;
-                    fieldErrors[key] = issue.message;
-                });
-                setErrors(fieldErrors);
-                return;
-            }
-            setErrors({});
             const contactBody = {
                 name: formData.name,
                 message: formData.message,

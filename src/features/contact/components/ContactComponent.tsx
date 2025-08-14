@@ -9,6 +9,7 @@ import { TextAreaField } from "@/components/elements/form/TextAreaField";
 import { toast } from "react-toastify";
 import { postContact } from "@/features/entries/contact/api";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const ContactComponent = () => {
     const [isLoading, setIsLoading] = useState(false);
@@ -37,6 +38,7 @@ export const ContactComponent = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
+
         try {
             const result = schema.safeParse(formData);
             if (!result.success) {
@@ -70,36 +72,39 @@ export const ContactComponent = () => {
     };
 
     return (
-        <form noValidate onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-6">
-            <div>
-                <label htmlFor="name" className="block text-sm font-medium mb-1">
-                    お名前
-                </label>
-                <InputField id="name" type="text" name="name" placeholder="お名前" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} error={errors.name} />
-            </div>
-            <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-1">
-                    メールアドレス
-                </label>
-                <InputField id="email" type="email" name="email" placeholder="例）gio@blastout.com" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} error={errors.email} />
-            </div>
-            <div>
-                <label htmlFor="message" className="block text-sm font-medium mb-1">
-                    内容
-                </label>
-                <TextAreaField id="message" name="message" placeholder="お問い合わせ内容をご入力ください（1000文字以内）" maxLength={1000} value={formData.message} onChange={(e) => handleChange("message", e.target.value)} error={errors.message} />
-            </div>
-            <p className="text-sm text-dark-gray font-light text-center mb-2">
-                <Link href="/privacy" target="_blank" className="text-accent underline">
-                    プライバシーポリシー
-                </Link>
-                に同意の上、送信してください。
-            </p>
-            <div className="flex justify-center">
-                <Button type="submit" isDisabled={isLoading || formData.name.trim() === "" || formData.message.trim() === "" || formData.email.trim() === ""}>
-                    送信
-                </Button>
-            </div>
-        </form>
+        <>
+            <form noValidate onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-6">
+                <div>
+                    <label htmlFor="name" className="block text-sm font-medium mb-1">
+                        お名前
+                    </label>
+                    <InputField id="name" type="text" name="name" placeholder="お名前" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} error={errors.name} />
+                </div>
+                <div>
+                    <label htmlFor="email" className="block text-sm font-medium mb-1">
+                        メールアドレス
+                    </label>
+                    <InputField id="email" type="email" name="email" placeholder="例）gio@blastout.com" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} error={errors.email} />
+                </div>
+                <div>
+                    <label htmlFor="message" className="block text-sm font-medium mb-1">
+                        内容
+                    </label>
+                    <TextAreaField id="message" name="message" placeholder="お問い合わせ内容をご入力ください（1000文字以内）" maxLength={1000} value={formData.message} onChange={(e) => handleChange("message", e.target.value)} error={errors.message} />
+                </div>
+                <p className="text-sm text-dark-gray font-light text-center mb-2">
+                    <Link href="/privacy" target="_blank" className="text-accent underline">
+                        プライバシーポリシー
+                    </Link>
+                    に同意の上、送信してください。
+                </p>
+                <div className="flex justify-center">
+                    <Button type="submit" isDisabled={isLoading || formData.name.trim() === "" || formData.message.trim() === "" || formData.email.trim() === ""}>
+                        送信
+                    </Button>
+                </div>
+            </form>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

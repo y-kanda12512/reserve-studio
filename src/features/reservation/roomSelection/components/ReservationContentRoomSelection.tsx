@@ -5,7 +5,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
-import { getDate, getMonth, getWeekday } from "@/utils/dateUtils";
+import { getDay, getMonth, getWeekday } from "@/utils/dateUtils";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { ReservationStepsHeader } from "@/features/reservation/common/components/ReservationStepsHeader";
@@ -106,7 +106,7 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
                                     <span className="text-[12px] font-semibold">
                                         {reservationData.selectedDate ? (
                                             <>
-                                                {getMonth(reservationData.selectedDate)}/{getDate(reservationData.selectedDate)}({getWeekday(reservationData.selectedDate)})
+                                                {getMonth(reservationData.selectedDate)}/{getDay(reservationData.selectedDate)}({getWeekday(reservationData.selectedDate)})
                                             </>
                                         ) : (
                                             <></>

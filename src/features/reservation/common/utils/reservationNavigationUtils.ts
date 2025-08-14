@@ -1,6 +1,6 @@
-import { ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
 import { getSessionInfo, setSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { ReservationData } from "../types/reservationData";
 
 // オプション選択画面からのブラウザバック検知、ルーチング処理
 export const reservationFirstBrowserBack = (currentIndex: number, redirectPath: string, defaultData: ReservationData, setReservationData: (data: Partial<ReservationData>) => void, router: AppRouterInstance) => {

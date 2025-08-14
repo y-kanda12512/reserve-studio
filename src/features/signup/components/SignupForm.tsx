@@ -11,18 +11,20 @@ import { FirebaseError } from "firebase/app";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
-
     const [email, setEmail] = useState<string>("");
     const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
@@ -46,10 +48,7 @@ export const SignupForm = () => {
             router.push("/signup/thanks");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                const firebaseErr = error as FirebaseError;
-                auth.currentUser?.delete();
-
-                switch (firebaseErr.code) {
+                switch (error.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -60,12 +59,12 @@ export const SignupForm = () => {
                         setErrorMessage("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
-                console.error("Error:", error.message);
                 setErrorMessage("エラーが発生しました: " + error.message);
             } else {
-                console.error("予期せぬエラー:", error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -87,7 +86,7 @@ export const SignupForm = () => {
                         </div>
                         <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
-                            <Button type="submit" isAuthPage={true}>
+                            <Button type="submit" isAuthPage={true} isDisabled={isLoading}>
                                 次へ
                             </Button>
                         </div>
@@ -99,6 +98,7 @@ export const SignupForm = () => {
                     </Link>
                 </div>
             </div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, ChangeEvent, useMemo } from "react";
+import { useEffect, useState, ChangeEvent, useMemo, useCallback } from "react";
 import { useReservationContext } from "../../contexts/ReservationContext";
 import { groupEquipmentsByCategory } from "../utils/optionFunctions";
 import { ReservationOption } from "../types/reservationOption";
@@ -21,7 +21,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
     const equipmentsByCategory = useMemo(() => groupEquipmentsByCategory(equipments), [equipments]);
 
     // チェックボックス変更時のハンドラー1
-    const handleCheckboxChange = (equipmentId: string) => {
+    const handleCheckboxChange = useCallback((equipmentId: string) => {
         setSelectedEquipments((prev) => {
             const current = prev[equipmentId];
             // チェックが入っていなければチェックを入れ、数量は1に初期化
@@ -38,10 +38,10 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
                 };
             }
         });
-    };
+    }, []);
 
     // 数量を増やす
-    const handleIncrement = (equipment: StoreEquipment) => {
+    const handleIncrement = useCallback((equipment: StoreEquipment) => {
         setSelectedEquipments((prev) => {
             const current = prev[equipment.id];
             if (current && current.checked) {
@@ -57,10 +57,10 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
             }
             return prev;
         });
-    };
+    }, []);
 
     // 数量を減らす
-    const handleDecrement = (equipment: StoreEquipment) => {
+    const handleDecrement = useCallback((equipment: StoreEquipment) => {
         setSelectedEquipments((prev) => {
             const current = prev[equipment.id];
             if (current && current.checked) {
@@ -78,10 +78,10 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
             }
             return prev;
         });
-    };
+    }, []);
 
     // 数量入力の直接編集
-    const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, equipment: StoreEquipment) => {
+    const handleQuantityChange = useCallback((e: ChangeEvent<HTMLInputElement>, equipment: StoreEquipment) => {
         const value = Number(e.target.value);
         if (isNaN(value)) return;
 
@@ -106,7 +106,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
                 [equipment.id]: { ...current, quantity: value, checked: true },
             };
         });
-    };
+    }, []);
 
     // オプション機材合計金額を計算
     const equipmentRentalAmount = useMemo(() => {
@@ -141,15 +141,10 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
         setReservationData({
             options: updatedOptions,
-        });
-    }, [selectedEquipments, equipmentRentalAmount, totalAmount]);
-
-    useEffect(() => {
-        setReservationData({
             equipmentRentalAmount: equipmentRentalAmount,
             totalAmount: totalAmount,
         });
-    }, [equipmentRentalAmount, totalAmount]);
+    }, [selectedEquipments, equipmentRentalAmount, totalAmount, equipments]);
 
     return (
         <>

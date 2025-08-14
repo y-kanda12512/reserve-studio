@@ -9,7 +9,7 @@ type BreadcrumbsProps = {
 
 const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
-function getLabelFromMap(path: string, breadcrumbMap: Record<string, string>): string {
+const getLabelFromMap = (path: string, breadcrumbMap: Record<string, string>): string => {
     const segments = path.split("/").filter(Boolean);
 
     for (let i = segments.length; i > 0; i--) {
@@ -24,9 +24,9 @@ function getLabelFromMap(path: string, breadcrumbMap: Record<string, string>): s
     }
 
     return breadcrumbMap["/" + segments[0]] ?? path;
-}
+};
 
-export default function Breadcrumbs({ breadcrumbMap }: BreadcrumbsProps) {
+export const Breadcrumbs = ({ breadcrumbMap }: BreadcrumbsProps) => {
     const pathname = usePathname();
     const filteredPaths = pathname.split("/").filter(Boolean);
     const topPath = "/" + filteredPaths[0];
@@ -63,4 +63,4 @@ export default function Breadcrumbs({ breadcrumbMap }: BreadcrumbsProps) {
             </ol>
         </nav>
     );
-}
+};

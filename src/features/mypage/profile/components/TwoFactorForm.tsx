@@ -11,6 +11,7 @@ import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
 import { toast } from "react-toastify";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 type Props = {
     onSuccess: () => void;
@@ -33,10 +34,10 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
 
     const sendVerificationCode = async () => {
         if (cooldown > 0) return;
+        setIsLoading(true);
+        setError("");
 
         try {
-            setIsLoading(true);
-            setError("");
             const verifier = await buildRecaptcha(auth, "recaptcha-container-stepup");
             const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
             setConfirmationResult(result);
@@ -54,11 +55,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                         setError("電話番号の形式が正しくありません。");
                         break;
                     default:
-                        console.error("[FirebaseError: sendVerificationCode]", error);
                         setError("SMS の送信に失敗しました。時間をおいて再試行してください。");
                 }
             } else {
-                console.error("[Unknown error: sendVerificationCode]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {
@@ -87,12 +86,14 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
 
         const parsed = codeSchema.safeParse(authCode);
         if (!parsed.success) {
             setError(parsed.error.issues[0].message);
             return;
+        } else {
+            setError("");
         }
 
         if (!auth.currentUser || !confirmationResult) return;
@@ -111,11 +112,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                         setError("認証コードの有効期限が切れています。再送信してください。");
                         break;
                     default:
-                        console.error("[FirebaseError: confirm]", error);
                         setError("認証に失敗しました。もう一度お試しください。");
                 }
             } else {
-                console.error("[Unknown error: confirm]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {
@@ -148,7 +147,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
                 {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
-                    <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
+                    <Button intent="cancel" onClick={handleCancelButton} isDisabled={isLoading}>
                         戻る
                     </Button>
                     <Button type="submit" isDisabled={isLoading}>
@@ -169,6 +168,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
             </form>
             <div id="recaptcha-container-stepup"></div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

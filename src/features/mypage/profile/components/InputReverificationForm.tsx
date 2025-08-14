@@ -7,6 +7,7 @@ import { Button } from "@/components/elements/button";
 import { InputField } from "@/components/elements/form";
 import { z } from "zod";
 import { FirebaseError } from "firebase/app";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 type InputReverificationProps = {
     label: string;
@@ -28,6 +29,8 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
+
         const parsedPassword = passwordSchema.safeParse(password);
         if (!auth.currentUser?.email) {
             return;
@@ -38,8 +41,8 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
         } else {
             setErrorMessagePassword("");
         }
+
         try {
-            setIsLoading(true);
             const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
             await reauthenticateWithCredential(auth.currentUser, credential);
             setIsReverification(true);
@@ -56,11 +59,9 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
                         setErrorMessagePassword("パスワードが正しくありません。");
                         break;
                     default:
-                        console.error("再認証エラー:", error);
                         setErrorMessagePassword("再認証に失敗しました。");
                 }
             } else {
-                console.error("予期しないエラー:", error);
                 setErrorMessagePassword("再認証中に予期しないエラーが発生しました。");
             }
         } finally {
@@ -69,28 +70,31 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
     };
 
     return (
-        <form onSubmit={handleSubmit} className="max-w-md mx-auto bg-white p-6 rounded-lg shadow space-y-6">
-            <div>
-                <h2 className="text-xl font-bold text-gray-800 mb-2">{label}の変更</h2>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                    {label}を変更するには再認証が必要です。
-                    <br />
-                    現在のメールアドレスとパスワードを入力してください。
-                </p>
-            </div>
-            {(label === "メールアドレス" || "パスワード") && (
+        <>
+            <form onSubmit={handleSubmit} className="max-w-md mx-auto bg-white p-6 rounded-lg shadow space-y-6">
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">現在のメールアドレス</label>
-                    <p className="text-sm text-gray-900 border border-gray-200 rounded px-3 py-2 bg-gray-50">{auth.currentUser?.email || "取得中..."}</p>
+                    <h2 className="text-xl font-bold text-gray-800 mb-2">{label}の変更</h2>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                        {label}を変更するには再認証が必要です。
+                        <br />
+                        現在のメールアドレスとパスワードを入力してください。
+                    </p>
                 </div>
-            )}
-            <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">パスワード</label>
-                <InputField type="password" name="password" onChange={handleChange} value={password} placeholder="パスワードを入力してください" error={errorMessagePassword} />
-            </div>
-            <Button type="submit" className="w-full flex-1 px-6 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700" isLoading={isLoading}>
-                再認証
-            </Button>
-        </form>
+                {(label === "メールアドレス" || "パスワード") && (
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">現在のメールアドレス</label>
+                        <p className="text-sm text-gray-900 border border-gray-200 rounded px-3 py-2 bg-gray-50">{auth.currentUser?.email || "取得中..."}</p>
+                    </div>
+                )}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">パスワード</label>
+                    <InputField type="password" name="password" onChange={handleChange} value={password} placeholder="パスワードを入力してください" error={errorMessagePassword} />
+                </div>
+                <Button type="submit" className="w-full flex-1 px-6 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700" isDisabled={isLoading}>
+                    再認証
+                </Button>
+            </form>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

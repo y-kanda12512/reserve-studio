@@ -15,6 +15,7 @@ import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const PhoneNumberChangeForm = () => {
     const auth = getAuth(app);
@@ -34,7 +35,8 @@ export const PhoneNumberChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
+
         if (!auth.currentUser) return;
 
         const parsedPhoneNumber = phoneNumberSchema.safeParse(newPhoneNumber);
@@ -49,7 +51,6 @@ export const PhoneNumberChangeForm = () => {
         if (!idToken) return;
 
         try {
-            setIsLoading(true);
             const phoneE164 = toE164Japan(parsedPhoneNumber.data!);
             const verifier = await buildRecaptcha(auth, "recaptcha-container-change");
             const provider = new PhoneAuthProvider(auth);
@@ -69,11 +70,9 @@ export const PhoneNumberChangeForm = () => {
                         setError("リクエストが多すぎます。しばらく待ってから再試行してください。");
                         break;
                     default:
-                        console.error("[FirebaseError]", error);
                         setError("電話番号の更新に失敗しました。");
                 }
             } else {
-                console.error("[Unknown error]", error);
                 setError("予期しないエラーが発生しました。");
             }
         } finally {
@@ -82,7 +81,7 @@ export const PhoneNumberChangeForm = () => {
     };
 
     return (
-        <div>
+        <>
             {!isReverification ? (
                 <InputReverification label="電話番号" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
@@ -116,6 +115,7 @@ export const PhoneNumberChangeForm = () => {
                 </form>
             )}
             <div id="recaptcha-container-change"></div>
-        </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

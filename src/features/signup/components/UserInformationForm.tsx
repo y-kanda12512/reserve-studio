@@ -21,6 +21,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { toast } from "react-toastify";
 import { logoutUser } from "@/utils/logoutUser";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 type Props = {
     prefectures: Prefecture[];
@@ -30,7 +31,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     const auth = getAuth(app);
     const { user } = useAuthContext();
     const router = useRouter();
-    const [isLoading, setIsLoading] = useState(true);
+    const [isAuthLoading, setIsAuthLoading] = useState(true);
+    const [isPostUserLoading, setIsPostUserLoading] = useState(false);
     const [socialLoginFlag, setSocialLoginFlag] = useState<boolean>(false);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [postalCodeError, setPostalCodeError] = useState<string>("");
@@ -221,8 +223,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             } else {
                 setPostalCodeError("該当する住所が見つかりませんでした");
             }
-        } catch (e) {
-            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "住所が取得できませんでした";
             setPostalCodeError(msg);
         }
     };
@@ -233,7 +235,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
         const idToken = await auth.currentUser?.getIdToken();
         if (!idToken) {
-            console.warn("IDトークンが取得できませんでした");
             return;
         }
         const result = currentSchema.safeParse(formData);
@@ -250,12 +251,14 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         }
 
         setErrors({});
+        setIsPostUserLoading(true);
 
         try {
             await fetchAddressByPostalcode(formData.postalCode);
         } catch (error) {
             const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
             setPostalCodeError(msg);
+            setIsPostUserLoading(false);
             return;
         }
 
@@ -271,12 +274,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         await sendVerificationEmail(auth.currentUser!.email!, auth);
                     } finally {
                         await logoutUser(auth, router, "/signup/thanks");
-                        setIsLoading(false);
+                        setIsPostUserLoading(false);
                     }
                     return;
                 }
             } else {
-                console.error(error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
         }
@@ -288,16 +290,17 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         try {
             await postUser(signupUserData, idToken);
             localStorage.removeItem("emailForSignIn");
-        } catch (err: unknown) {
-            if (err instanceof DuplicateUserError) {
+        } catch (error: unknown) {
+            if (error instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
-            } else if (err instanceof Error) {
-                setErrorMessage(err.message);
+            } else if (error instanceof Error) {
+                setErrorMessage(error.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。時間をおいて再度お試しください。");
             }
-
             return;
+        } finally {
+            setIsPostUserLoading(false);
         }
 
         toast.success("ユーザーの登録が完了しました。");
@@ -327,7 +330,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     }, [auth]);
 
     useEffect(() => {
-        if (isLoading) return;
+        if (isPostUserLoading) return;
         if (!user) {
             router.push("/signup");
             return;
@@ -340,66 +343,75 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                 email: user.email ?? "",
             }));
         }
-    }, [isLoading]);
+    }, [isPostUserLoading]);
 
     useEffect(() => {
         const completeSignIn = async () => {
-            await setPersistence(auth, browserLocalPersistence);
-            const currentUrl = window.location.href;
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                const currentUrl = window.location.href;
 
-            if (isSignInWithEmailLink(auth, currentUrl)) {
-                setSocialLoginFlag(false);
-                const email = localStorage.getItem("emailForSignIn");
+                if (isSignInWithEmailLink(auth, currentUrl)) {
+                    setSocialLoginFlag(false);
+                    const email = localStorage.getItem("emailForSignIn");
 
-                if (!email) {
-                    setIsLoading(false);
+                    if (!email) {
+                        setIsAuthLoading(false);
+                        return;
+                    }
+
+                    try {
+                        await signInWithEmailLink(auth, email, currentUrl);
+                        window.history.replaceState(null, "", "/signup/information");
+
+                        toast.success("認証が完了しました。");
+                    } catch (error: unknown) {
+                        if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
+                            toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
+
+                            try {
+                                await sendVerificationEmail(auth.currentUser!.email!, auth);
+                            } finally {
+                                await logoutUser(auth, router, "/signup/thanks");
+                                setIsAuthLoading(false);
+                            }
+                            return;
+                        } else {
+                            toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
+                        }
+                    }
                     return;
                 }
 
-                try {
-                    await signInWithEmailLink(auth, email, currentUrl);
-                    window.history.replaceState(null, "", "/signup/information");
-
-                    toast.success("認証が完了しました。");
-                } catch (error: unknown) {
-                    if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
-                        toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
-
-                        try {
-                            await sendVerificationEmail(auth.currentUser!.email!, auth);
-                        } finally {
-                            await logoutUser(auth, router, "/signup/thanks");
-                            setIsLoading(false);
-                        }
-                        return;
-                    } else {
-                        toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
-                    }
-                } finally {
-                    setIsLoading(false);
+                if (!auth.currentUser) {
+                    router.push("/signup");
+                    return;
                 }
-                return;
-            }
 
-            if (!auth.currentUser) {
-                setIsLoading(false);
-                router.push("/signup");
-                return;
-            }
+                const isSocial = auth.currentUser.providerData.some((p) => p.providerId !== "password");
 
-            const isSocial = auth.currentUser.providerData.some((p) => p.providerId !== "password");
-
-            if (isSocial) {
-                toast.success("認証が完了しました。");
-                setSocialLoginFlag(isSocial);
-                setIsLoading(false);
+                if (isSocial) {
+                    toast.success("認証が完了しました。");
+                    setSocialLoginFlag(isSocial);
+                    setIsAuthLoading(false);
+                }
+            } catch {
+                toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
+            } finally {
+                setIsAuthLoading(false);
             }
         };
 
         completeSignIn();
     }, [auth, router]);
 
-    if (isLoading) return <p>認証中...</p>;
+    if (isAuthLoading)
+        return (
+            <>
+                <Spinner isLoading={isAuthLoading} />
+                <p>認証中...</p>
+            </>
+        );
 
     return (
         <>
@@ -560,11 +572,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     をご確認の上、登録手続きを進めてください。
                 </p>
                 <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
-                    <Button type="submit" isDisabled={isInactive}>
+                    <Button type="submit" isDisabled={isInactive || isPostUserLoading}>
                         登録する
                     </Button>
                 </div>
             </form>
+            <Spinner isLoading={isPostUserLoading} />
         </>
     );
 };

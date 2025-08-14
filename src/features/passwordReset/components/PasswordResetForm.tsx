@@ -10,6 +10,7 @@ import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const PasswordResetForm = () => {
     const auth = getAuth(app);
@@ -18,9 +19,11 @@ export const PasswordResetForm = () => {
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
     const [errorMessageEmail, setErrorMessageEmail] = useState("");
     const [errorMessage, setErrorMessage] = useState<string>("");
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handlePasswordResetSendEmail = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
@@ -44,9 +47,7 @@ export const PasswordResetForm = () => {
             router.push("/passwordReset/thanks");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                const firebaseErr = error as FirebaseError;
-
-                switch (firebaseErr.code) {
+                switch (error.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -57,14 +58,15 @@ export const PasswordResetForm = () => {
                         setErrorMessage("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
             } else if (error instanceof Error) {
-                console.error("Error:", error.message);
                 setErrorMessage("エラーが発生しました: " + error.message);
             } else {
-                console.error("予期せぬエラー:", error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
+        } finally {
+            setIsLoading(false);
         }
     };
+
     return (
         <>
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:text-[24px] lg:mt-[48px]">パスワードリセット</p>
@@ -79,13 +81,14 @@ export const PasswordResetForm = () => {
                         </div>
                         <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
-                            <Button type="submit" isAuthPage={true}>
+                            <Button type="submit" isAuthPage={true} isDisabled={isLoading}>
                                 メールを送信する
                             </Button>
                         </div>
                     </form>
                 </div>
             </div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

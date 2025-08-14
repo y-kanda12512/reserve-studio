@@ -14,6 +14,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const PasswordChangeForm = () => {
     const auth = getAuth(app);
@@ -38,15 +39,14 @@ export const PasswordChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
+
         if (!auth.currentUser) return;
 
         const parsedPassword = passwordSchema.safeParse(newPassword);
         if (!parsedPassword.success) {
             setError("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
             return;
-        } else {
-            setError("");
         }
 
         if (newPassword !== newPasswordConfirm) {
@@ -54,26 +54,20 @@ export const PasswordChangeForm = () => {
             return;
         }
 
-        setIsLoading(true);
+        setError("");
         try {
             await updatePassword(auth.currentUser, newPassword);
             await logoutUser(auth, router);
             toast.success("パスワードを更新しました。\n再度ログインしてください。");
-        } catch (error: unknown) {
-            if (error instanceof Error) {
-                console.error("パスワード更新エラー:", error);
-                setError(error.message);
-            } else {
-                console.error("予期しないエラー:", error);
-                setError("パスワードの更新に失敗しました。");
-            }
+        } catch {
+            setError("パスワードの更新に失敗しました。");
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div>
+        <>
             {!isReverification ? (
                 <InputReverification label="パスワード" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
@@ -107,6 +101,7 @@ export const PasswordChangeForm = () => {
                     </div>
                 </form>
             )}
-        </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

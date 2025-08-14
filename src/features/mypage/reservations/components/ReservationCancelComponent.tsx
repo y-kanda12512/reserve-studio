@@ -2,10 +2,11 @@
 
 import { Button } from "@/components/elements/button";
 import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 import { DetailInfoRow } from "@/components/elements/table";
 import { cancelReservation } from "@/features/entries/reservation/api";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
-import { getWeekday } from "@/utils/dateUtils";
+import { getDay, getMonth, getWeekday, getYear } from "@/utils/dateUtils";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
@@ -80,7 +81,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                             {reservation?.roomName}
                         </DetailInfoRow>
                         <DetailInfoRow label="予約日" isBold={true}>
-                            {reservationDate.split("-")[0]}/{reservationDate.split("-")[1]}/{reservationDate.split("-")[2]}({getWeekday(reservationDate)})
+                            {getYear(reservationDate)}/{getMonth(reservationDate)}/{getDay(reservationDate)}({getWeekday(reservationDate)})
                         </DetailInfoRow>
                         <DetailInfoRow label="予約時間" isBold={true}>
                             {reservationStartTime} 〜 {reservationEndTime}
@@ -185,13 +186,13 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
 
                 <div className="flex flex-col-reverse justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
                     <div className="w-full lg:max-w-[300px]">
-                        <Button intent="cancel" onClick={() => router.push(`/mypage/reservations/detail/${reservation.id}`)}>
+                        <Button intent="cancel" onClick={() => router.push(`/mypage/reservations/detail/${reservation.id}`)} isDisabled={isLoading}>
                             戻る
                         </Button>
                     </div>
                     <div className="w-full lg:max-w-[300px]">
                         <Button intent="confirm" onClick={() => setIsModalOpen(true)} isDisabled={isLoading}>
-                            {isLoading ? "処理中" : "予約を取り消す"}
+                            予約を取り消す
                         </Button>
                     </div>
                 </div>
@@ -210,18 +211,20 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                                 onClick={() => {
                                     setIsModalOpen(false);
                                 }}
+                                isDisabled={isLoading}
                             >
                                 戻る
                             </Button>
                         </div>
                         <div className={`w-full lg:max-w-[300px] ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
                             <Button intent="confirm" onClick={handleCancel} isDisabled={isLoading}>
-                                {isLoading ? "処理中" : "予約を取り消す"}
+                                予約を取り消す
                             </Button>
                         </div>
                     </div>
                 </div>
             </DismissibleModal>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

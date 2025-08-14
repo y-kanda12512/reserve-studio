@@ -6,7 +6,7 @@ import { useStoreContext } from "@/features/reservation/common/contexts/StoreCon
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { checkReservationCookieTimeOut, checkReservationSessionExpired } from "@/features/reservation/common/utils/reservationSessionUtils";
 import { checkReservationStepOrder } from "@/features/reservation/common/utils/reservationStepOrderUtils";
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
@@ -16,7 +16,7 @@ import { postReservation } from "@/features/entries/reservation/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripe/stripeClient";
-import CheckoutForm from "@/features/stripe/components/CheckOutForm";
+import { CheckoutForm } from "@/features/stripe/components/CheckOutForm";
 import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";
@@ -33,17 +33,13 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
     const { reservationData } = useReservationContext();
-    const [formattedDate, setFormattedDate] = useState<string>("--年--月--日(--");
     const pathname = usePathname();
     const router = useRouter();
     const [privacyCheck, setPrivacyCheck] = useState<boolean>(false);
     const [clientSecret, setClientSecret] = useState<string | null>(null);
-    const [isReservationLoading, setIsReservationLoading] = useState(false);
-
-    useEffect(() => {
-        if (reservationData.selectedDate) {
-            setFormattedDate(formatSelectedDate(reservationData.selectedDate));
-        }
+    const [isLoading, setIsLoading] = useState(false);
+    const formattedDate = useMemo(() => {
+        return reservationData.selectedDate ? formatSelectedDate(reservationData.selectedDate) : "--年--月--日(--";
     }, [reservationData.selectedDate]);
 
     useEffect(() => {
@@ -67,12 +63,13 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     };
 
     const handleSubmit = async () => {
+        setIsLoading(true);
+
         if (!currentUser || !currentStore || !currentRoom) {
             toast.error("ログインまたは店舗情報がありません");
             return;
         }
         const idToken = await getIdTokenByClient();
-        setIsReservationLoading(true);
 
         try {
             const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);
@@ -81,21 +78,15 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             const response = await postReservation(reservationPostData, currentRoom.id, idToken);
 
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
+                setIsLoading(false);
                 setClientSecret(response.clientSecret);
             } else {
                 router.push(`/reservation/thanks`);
             }
-        } catch (error: unknown) {
+        } catch {
             toast.error("エラーが発生しました、しばらく経ってからお試しください。");
-            if (error instanceof Error) {
-                console.error("user error:", error.message);
-                console.error(error.stack);
-            } else {
-                console.error("user unknown error:", error);
-            }
-            return;
         } finally {
-            setIsReservationLoading(false);
+            setIsLoading(false);
         }
     };
 
@@ -245,7 +236,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
                 </Elements>
             )}
 
-            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isReservationLoading={isReservationLoading} />
+            <ResultReservationSubmitArea privacyCheck={privacyCheck} handleSubmit={handleSubmit} prevPath={prevPath} isLoading={isLoading} />
         </>
     );
 };

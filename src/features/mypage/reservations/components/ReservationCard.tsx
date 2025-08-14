@@ -1,10 +1,10 @@
 import { Button } from "@/components/elements/button";
 import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
-import { getWeekday } from "@/utils/dateUtils";
+import { formatDateToShortTimeString, getDay, getMonth, getWeekday, getYear } from "@/utils/dateUtils";
 import dayjs from "dayjs";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { memo, useState } from "react";
 
 type Props = {
     reservationId: string;
@@ -24,22 +24,12 @@ type Props = {
     isInactive: boolean;
 };
 
-export const ReservationCard = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
-    const reservationDateOnly = startTime.split("T")[0];
-    const weekDay = getWeekday(reservationDateOnly);
-    const [year, month, day] = reservationDateOnly.split("-");
-    const startTimeOnly = startTime.split("T")[1].slice(0, 5);
-    const endTimeOnly = endTime.split("T")[1].slice(0, 5);
+const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
     const router = useRouter();
-    const [reservationDateTime, setReservationDateTime] = useState<Date>();
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
-    useEffect(() => {
-        setReservationDateTime(new Date(startTime));
-    }, [startTime]);
-
     const handleCancelClick = () => {
-        if (reservationDateTime && dayjs().isBefore(dayjs(reservationDateTime).subtract(7, "day"))) {
+        if (startTime && dayjs().isBefore(dayjs(startTime).subtract(7, "day"))) {
             router.push(`/mypage/reservations/detail/${reservationId}/cancel`);
         } else {
             setIsCancelModalOpen(true);
@@ -73,9 +63,9 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
                                 <div className="w-[80px] flex-shrink-0 text-darkGray2 text-sm font-light">予約日時</div>
                                 <div className="w-full flex justify-between items-center text-sm">
                                     <div className="font-semibold">
-                                        {year}年{month}/{day}({weekDay})
+                                        {getYear(startTime)}年{getMonth(startTime)}/{getDay(startTime)}({getWeekday(startTime)})
                                         <span className="inline-block">
-                                            {startTimeOnly} 〜 {endTimeOnly}
+                                            {formatDateToShortTimeString(startTime)} 〜 {formatDateToShortTimeString(endTime)}
                                         </span>
                                     </div>
                                 </div>
@@ -157,3 +147,5 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
         </>
     );
 };
+
+export const ReservationCard = memo(ReservationCardComponent);

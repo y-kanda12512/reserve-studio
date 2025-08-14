@@ -4,7 +4,7 @@ import { Button } from "@/components/elements/button";
 import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { DetailInfoRow } from "@/components/elements/table";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
-import { getWeekday } from "@/utils/dateUtils";
+import { getDay, getMonth, getWeekday, getYear } from "@/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ReceiptIssueButton } from "../../components/ReceiptIssueButton";
@@ -51,7 +51,7 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                             {reservation?.roomName}
                         </DetailInfoRow>
                         <DetailInfoRow label="予約日" isBold={true}>
-                            {reservationDate.split("-")[0]}/{reservationDate.split("-")[1]}/{reservationDate.split("-")[2]}({getWeekday(reservationDate)})
+                            {getYear(reservationDate)}/{getMonth(reservationDate)}/{getDay(reservationDate)}({getWeekday(reservationDate)})
                         </DetailInfoRow>
                         <DetailInfoRow label="予約時間" isBold={true}>
                             {reservationStartTime} 〜 {reservationEndTime}

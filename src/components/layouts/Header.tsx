@@ -32,8 +32,8 @@ export const Header = () => {
         try {
             await logoutUser(auth, router);
             toast.success("ログアウトしました。");
-        } catch (error) {
-            console.error("ログアウトに失敗しました:", error);
+        } catch {
+            toast.error("ログアウトに失敗しました:");
         }
     };
 

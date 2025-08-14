@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { TimeSlot } from "@/features/reservation/common/availability/types/timeSlot";
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
+import { StartTimeSlot } from "@/features/reservation/common/availability/types/startTimeSlots";
+import { EndTimeSlot } from "../types/endTimeSlots";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
-import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, reservableTimeOutputBusinessHours } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, generateTimeSlots, isTimeAlignedToInterval } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
@@ -15,6 +16,12 @@ import { ReservationUnavailableTimes } from "@/features/entries/reservation/type
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
 import { getWeekdayEn } from "@/utils/dateUtils";
+import { SlotStatus } from "../types/slotStatus";
+import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
+import { Button } from "@/components/elements/button";
+import { PhoneButton } from "@/components/elements/button/PhoneButton";
+import { toast } from "react-toastify";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 type Props = {
     selectedDate: string;
@@ -27,37 +34,48 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
-    const [isLoadingReservations, setIsLoadingReservations] = useState(true);
-    const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
+    const [isLoadingReservations, setIsLoadingReservations] = useState(false);
+    const [startTimeSlots, setStartTimeSlots] = useState<StartTimeSlot[]>([]);
+    const [endTimeSlots, setEndTimeSlots] = useState<EndTimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");
 
+    // HH:MM形式のタイムスロットボタンに付与された開始時間を受け取り、EndSlotsTimeのフィルターや計算に使用する
     const [reservationStartTimeString, setReservationStartTimeString] = useState<string>("");
+    // HH:MM形式の終了時間を格納し、予約見積もり計算に使用する
     const [reservationEndTimeString, setReservationEndTimeString] = useState<string>("");
 
+    // 実際にselectタグ内で出力する値
     const [reservationStartHour, setReservationStartHour] = useState<string>("--");
-    const [reservationStartMinutes, setReservationStartMinutes] = useState<string>("--");
+    const [reservationStartMinute, setReservationStartMinute] = useState<string>("--");
     const [reservationEndHour, setReservationEndHour] = useState<string>("--");
-    const [reservationEndMinutes, setReservationEndMinutes] = useState<string>("--");
+    const [reservationEndMinute, setReservationEndMinute] = useState<string>("--");
 
+    // 予約時間を時間と分で分けて表示する用の変数
     const [totalReservationHours, setTotalReservationHours] = useState<string>("");
-    const [totalReservationMinute, setTotalReservationMinute] = useState<string>("");
+    const [totalReservationMinutes, setTotalReservationMinutes] = useState<string>("");
 
+    // 現在選択されている曜日の営業時間
     const [operatingHourStartDate, setOperatingHourStartDate] = useState<Date>();
     const [operatingHourEndDate, setOperatingHourEndDate] = useState<Date>();
 
     // reservationDataに格納する値
-    const [reservationStartDateTime, setReservationStartDateTime] = useState<string | undefined>(undefined);
-    const [reservationEndDateTime, setReservationEndDateTime] = useState<string | undefined>(undefined);
+    const [reservationStartDateTimeString, setReservationStartDateTimeString] = useState<string | undefined>(undefined);
+    const [reservationEndDateTimeString, setReservationEndDateTimeString] = useState<string | undefined>(undefined);
     const [participantCount, setParticipantCount] = useState<number>(1);
 
     // 見積もりAPIを格納する変数
     const [estimateData, setEstimateData] = useState<Estimate | undefined>();
-    const [estimateIsLoading, setEstimateIsLoading] = useState<boolean>(true);
+    const [estimateIsLoading, setEstimateIsLoading] = useState<boolean>(false);
 
     // 予約情報の表示可否
     const [reservationResultShow, setReservationResultShow] = useState<boolean>(false);
     const [emptyBlockShow, setEmptyBlockShow] = useState<boolean>(true);
     const [timeGridBlockShow, setTimeGridBlockShow] = useState<boolean>(false);
+
+    // 電話モーダル表示可否
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    const minReservationMinutes = currentRoom?.minReservationMinutes ?? 60;
+    const reservationUnitMinutes = currentRoom?.reservationUnitMinutes ?? 60;
 
     const estimateDefaultData = {
         amount: 0,
@@ -67,9 +85,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         packName: null,
     };
 
-    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png"];
+    const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png", "/reservation/phoneIcon.png"];
 
-    const getStatusIcon = (status: "available" | "unavailable" | "selected") => {
+    const getStatusIcon = (status: "available" | "unavailable" | "selected" | "tel") => {
         switch (status) {
             case "available":
                 return reservationIconPaths[0];
@@ -77,14 +95,46 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 return reservationIconPaths[1];
             case "selected":
                 return reservationIconPaths[2];
+            case "tel":
+                return reservationIconPaths[3];
             default:
                 return "";
         }
     };
 
+    const isWithinDelay = useCallback(
+        (slotDate: Date) => {
+            const diffMs = slotDate.getTime() - Date.now();
+            return diffMs >= 0 && diffMs <= (currentStore?.phoneIconDisplayDelayTime ?? 0) * 60 * 1000;
+        },
+        [currentStore?.phoneIconDisplayDelayTime]
+    );
+
+    // 終了時間の候補を出力
+    const getFilteredEndTimeSlots = (endSlots: EndTimeSlot[], startTimeString: string, minMinutes: number, unitMinutes: number): EndTimeSlot[] => {
+        if (startTimeString === "--") return [];
+        const start = parseTimeToMinutes(startTimeString);
+        return endSlots.filter(({ time }) => {
+            const candidate = parseTimeToMinutes(time);
+            const diff = candidate - start;
+            return candidate > start && diff >= minMinutes && isTimeAlignedToInterval(diff, unitMinutes);
+        });
+    };
+
+    // 終了のタイムスロットを開始時間以降の時間のみにフィルターする
+    const filteredEndTimeSlots = useMemo(() => {
+        return getFilteredEndTimeSlots(endTimeSlots, reservationStartTimeString, minReservationMinutes, reservationUnitMinutes);
+    }, [endTimeSlots, reservationStartTimeString, minReservationMinutes, reservationUnitMinutes]);
+
+    // 終了時間をフィルターして出力
+    const endHourOptions = useMemo(() => [...new Set(filteredEndTimeSlots.map(({ time }) => time.split(":")[0]))].sort((a, b) => +a - +b), [filteredEndTimeSlots]);
+
+    // 終了分をフィルターして出力
+    const endMinuteOptions = useMemo(() => (reservationEndHour === "--" ? [] : [...new Set(filteredEndTimeSlots.filter(({ time }) => time.startsWith(`${reservationEndHour}:`)).map(({ time }) => time.split(":")[1]))].sort((a, b) => +a - +b)), [filteredEndTimeSlots, reservationEndHour]);
+
     // 時間枠の更新とreservationStartTimeを更新して開始時間、開始分、終了時間、終了分を全て更新する
-    const handleTimeSelect = (selectedTime: string) => {
-        setTimeSlots((prev) =>
+    const handleTimeSlotSelect = (selectedTime: string) => {
+        setStartTimeSlots((prev) =>
             prev.map((slot) => ({
                 ...slot,
                 status: slot.time === selectedTime ? (slot.status === "selected" ? "available" : "selected") : slot.status === "selected" ? "available" : slot.status,
@@ -96,19 +146,19 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
         const [hour, minute] = selectedTime.split(":");
         setReservationStartHour(hour);
-        setReservationStartMinutes(minute);
+        setReservationStartMinute(minute);
         setReservationEndHour("--");
-        setReservationEndMinutes("--");
+        setReservationEndMinute("--");
         setEstimateData(estimateDefaultData);
 
         setReservationData({
             startTimeOnly: `${hour}:${minute}`,
-            rentalAmount: 0,
             endTime: "",
             endTimeOnly: "",
             packId: "",
             packName: "",
             regularAmount: 0,
+            rentalAmount: 0,
         });
     };
 
@@ -117,44 +167,44 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         const [hour] = value.split(":");
         setReservationStartTimeString("");
         setReservationStartHour(hour);
-        setReservationStartMinutes("--");
+        setReservationStartMinute("--");
         setReservationEndHour("--");
-        setReservationEndMinutes("--");
+        setReservationEndMinute("--");
         setEstimateData(estimateDefaultData);
 
         setReservationData({
             startTimeOnly: "",
-            rentalAmount: 0,
             endTime: "",
             endTimeOnly: "",
             packId: "",
             packName: "",
             regularAmount: 0,
+            rentalAmount: 0,
         });
     };
 
     // 開始分のドロップダウンから変更された場合
-    const handleStartMinutesChange = (value: string) => {
-        setReservationStartMinutes(value);
-
-        const reservationStartTimeString = `${reservationStartHour}:${value}`;
-
-        setReservationStartTimeString(reservationStartTimeString);
+    const handleStartMinuteChange = (value: string) => {
+        setReservationStartMinute(value);
         setReservationEndHour("--");
-        setReservationEndMinutes("--");
+        setReservationEndMinute("--");
         setEstimateData(estimateDefaultData);
 
+        setReservationData({
+            startTimeOnly: "",
+            endTime: "",
+            endTimeOnly: "",
+            packId: "",
+            packName: "",
+            regularAmount: 0,
+            rentalAmount: 0,
+        });
+
         if (value === "--") {
-            setReservationData({
-                startTimeOnly: "",
-                rentalAmount: 0,
-                endTime: "",
-                endTimeOnly: "",
-                packId: "",
-                packName: "",
-                regularAmount: 0,
-            });
+            setReservationStartTimeString("");
         } else {
+            const reservationStartTimeString = `${reservationStartHour}:${value}`;
+            setReservationStartTimeString(reservationStartTimeString);
             setReservationData({
                 startTimeOnly: reservationStartTimeString,
             });
@@ -164,22 +214,22 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     // 終了時間のドロップダウンから変更された場合
     const handleEndHourChange = (value: string) => {
         setReservationEndHour(value);
-        setReservationEndMinutes("--");
+        setReservationEndMinute("--");
+        setEstimateData(estimateDefaultData);
 
         setReservationData({
-            rentalAmount: 0,
             endTime: "",
             endTimeOnly: "",
             packId: "",
             packName: "",
             regularAmount: 0,
+            rentalAmount: 0,
         });
-        setEstimateData(estimateDefaultData);
     };
 
     // 終了分のドロップダウンから変更された場合
-    const handleEndMinutesChange = (value: string) => {
-        setReservationEndMinutes(value);
+    const handleEndMinuteChange = (value: string) => {
+        setReservationEndMinute(value);
 
         if (value === "--") {
             setReservationData({
@@ -197,12 +247,20 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         }
     };
 
+    // 終了時間セット
+    useEffect(() => {
+        if (reservationEndHour !== "--" && reservationEndMinute !== "--") {
+            setReservationEndTimeString(`${reservationEndHour}:${reservationEndMinute}`);
+        } else {
+            setReservationEndTimeString("");
+        }
+    }, [reservationEndHour, reservationEndMinute]);
+
     useEffect(() => {
         const weekDay = getWeekdayEn(selectedDate) as DayKey;
         const dailyHour = currentRoom?.operatingHours[weekDay];
 
         if (!dailyHour) {
-            console.warn(`operatingHours に ${weekDay} の定義がありません`);
             return;
         }
 
@@ -213,24 +271,14 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setOperatingHourEndDate(result.businessEndDate);
     }, [currentRoom, selectedDate]);
 
-    // 終了時間セット
-    useEffect(() => {
-        if (reservationEndHour !== "--" && reservationEndMinutes !== "--") {
-            setReservationEndTimeString(`${reservationEndHour}:${reservationEndMinutes}`);
-        } else {
-            setReservationEndTimeString("");
-        }
-    }, [reservationEndHour, reservationEndMinutes]);
-
     // 予約終了分入力を監視し、有効な値が入った場合は予約結果を表示する
     useEffect(() => {
-        if (reservationEndMinutes === "--") {
+        if (reservationEndMinute === "--") {
             setReservationResultShow(false);
-            setEstimateIsLoading(true);
         } else {
             setReservationResultShow(true);
         }
-    }, [reservationEndMinutes]);
+    }, [reservationEndMinute]);
 
     // 日付が選択された場合の予約情報取得
     useEffect(() => {
@@ -246,9 +294,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     if (data) {
                         setReservations(data);
                     }
-                } catch (error) {
-                    console.error("予約情報の取得に失敗しました:", error);
+                } catch {
                     setReservations([]);
+                    toast.error("予約情報が取得できませんでした。");
                 } finally {
                     setIsLoadingReservations(false);
                 }
@@ -260,10 +308,10 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
         setReservationStartTimeString("");
         setReservationStartHour("--");
-        setReservationStartMinutes("--");
+        setReservationStartMinute("--");
         setReservationEndTimeString("");
         setReservationEndHour("--");
-        setReservationEndMinutes("--");
+        setReservationEndMinute("--");
 
         setReservationData({
             startTimeOnly: "",
@@ -278,12 +326,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     // 最終時間を終了時刻で選べるように予約時間をセットする
     useEffect(() => {
         if (!currentRoom || !operatingHourStartDate || !operatingHourEndDate || reservations === null) return;
-
-        // 店舗の営業時間のみで算出した予約枠
-        const businessHoursReservableSlots = reservableTimeOutputBusinessHours(operatingHourStartDate, operatingHourEndDate, currentRoom.availableStartMinute ?? "00");
-
-        // 実際に予約可能な時間枠
+        const businessHoursReservableSlots = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, currentRoom.availableStartMinute ?? "00");
         const reservableSlots = getAvailableTimeSlots(operatingHourStartDate, operatingHourEndDate, reservations, currentRoom.availableStartMinute ?? "00");
+        const endTimeDates = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, "15");
 
         const isToday = () => {
             const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -293,35 +338,48 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         const currentTime = new Date();
 
         // 予約不可時間も含まれているbusinessHoursReservableSlotsをreservableSlotsを元に予約可否ステータスを設定
-        setTimeSlots(
+        setStartTimeSlots(
             businessHoursReservableSlots
-                .filter((time) => time >= operatingHourStartDate && time <= operatingHourEndDate && (!isToday || time >= currentTime))
-                .map((time) => ({
-                    time: formatDateToExtendedTimeString(time, selectedDate),
-                    status: reservableSlots.some((slot) => slot.getTime() === time.getTime()) ? "available" : "unavailable",
-                    date: time,
-                }))
+                .filter((date) => date >= operatingHourStartDate && date <= operatingHourEndDate && (!isToday || date >= currentTime))
+                .map((date): StartTimeSlot => {
+                    const isReservable = reservableSlots.some((slot) => slot.getTime() === date.getTime());
+                    const shouldShowTel = currentStore?.isShowPhoneIcon && isReservable && isWithinDelay(date);
+                    const status: SlotStatus = !isReservable ? "unavailable" : shouldShowTel ? "tel" : "available";
+
+                    return {
+                        time: formatDateToExtendedTimeString(date, selectedDate),
+                        status,
+                        date: date,
+                    };
+                })
+        );
+
+        setEndTimeSlots(
+            endTimeDates.map((date) => ({
+                time: formatDateToExtendedTimeString(date, selectedDate),
+                date: date,
+            }))
         );
     }, [currentRoom, operatingHourStartDate, operatingHourEndDate, reservations, selectedDate]);
 
     // 最終的な予約時間を求める
     useEffect(() => {
-        if (reservationStartHour !== "--" && reservationStartMinutes !== "--" && reservationEndHour !== "--" && reservationEndMinutes !== "--") {
-            const { hours, minutes } = reservationTimeCalculation(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes);
+        if (reservationStartHour !== "--" && reservationStartMinute !== "--" && reservationEndHour !== "--" && reservationEndMinute !== "--") {
+            const { hours, minutes } = reservationTimeCalculation(reservationStartHour, reservationStartMinute, reservationEndHour, reservationEndMinute);
             setTotalReservationHours(hours);
-            setTotalReservationMinute(minutes);
+            setTotalReservationMinutes(minutes);
         } else {
             setTotalReservationHours("");
-            setTotalReservationMinute("");
+            setTotalReservationMinutes("");
         }
 
-        const reservableResult = reservableJudge(reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, timeSlots);
+        const reservableResult = reservableJudge(reservationStartHour, reservationStartMinute, reservationEndHour, reservationEndMinute, startTimeSlots);
         setIsReservable(reservableResult);
-    }, [reservationStartHour, reservationStartMinutes, reservationEndHour, reservationEndMinutes, currentRoom?.baseHourlyRate]);
+    }, [reservationStartHour, reservationStartMinute, reservationEndHour, reservationEndMinute, currentRoom?.baseHourlyRate]);
 
     // セレクトボタンから作動する
     useEffect(() => {
-        setTimeSlots((prev) =>
+        setStartTimeSlots((prev) =>
             prev.map((slot) => {
                 if (slot.status === "selected" && slot.time !== reservationStartTimeString) {
                     return { ...slot, status: "available" };
@@ -336,43 +394,44 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
     // 最終的に日付型の予約開始時間と終了時間を格納する
     useEffect(() => {
-        const reservationStartTime = findSlotDates(reservationStartTimeString, timeSlots);
-        const reservationEndTime = findSlotDates(reservationEndTimeString, timeSlots);
+        const reservationStartTime = findSlotDates(reservationStartTimeString, startTimeSlots);
+        const reservationEndTime = findSlotDates(reservationEndTimeString, endTimeSlots);
 
         if (reservationStartTime) {
-            setReservationStartDateTime(toPgTimestamp(reservationStartTime));
+            setReservationStartDateTimeString(toPgTimestamp(reservationStartTime));
         } else {
-            setReservationStartDateTime("");
+            setReservationStartDateTimeString("");
         }
 
         if (reservationEndTime) {
-            setReservationEndDateTime(toPgTimestamp(reservationEndTime));
+            setReservationEndDateTimeString(toPgTimestamp(reservationEndTime));
         } else {
-            setReservationEndDateTime("");
+            setReservationEndDateTimeString("");
         }
-    }, [reservationStartTimeString, reservationEndTimeString, timeSlots]);
+    }, [reservationStartTimeString, reservationEndTimeString, startTimeSlots, endTimeSlots]);
 
-    // 選択された予約の開始時刻、終了時間、人数、計算した金額をreservationDataに格納する
+    // 選択された予約の開始時刻、終了時間、人数、計算した金額を元に見積もりデータを作成、APIに見積もり情報を送信する
     useEffect(() => {
-        if (!reservationStartDateTime || !reservationEndDateTime) return;
+        if (!reservationStartDateTimeString || !reservationEndDateTimeString) return;
 
         const createEstimate = async () => {
             const estimateRequestBody = {
                 storeId: currentStore!.id,
                 roomId: currentRoom!.id,
-                startTime: reservationStartDateTime,
-                endTime: reservationEndDateTime,
+                startTime: reservationStartDateTimeString,
+                endTime: reservationEndDateTimeString,
                 participantCount: participantCount,
             };
 
+            setEstimateIsLoading(true);
             try {
                 const data = await postEstimate(estimateRequestBody);
 
                 if (data) {
                     setEstimateData(data);
                 }
-            } catch (error) {
-                console.error("見積もり情報の取得に失敗しました:", error);
+            } catch {
+                toast.error("見積もり情報の取得に失敗しました");
             } finally {
                 setEstimateIsLoading(false);
             }
@@ -381,11 +440,11 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         createEstimate();
 
         setReservationData({
-            startTime: reservationStartDateTime,
-            endTime: reservationEndDateTime,
+            startTime: reservationStartDateTimeString,
+            endTime: reservationEndDateTimeString,
             participantCount: participantCount,
         });
-    }, [reservationStartDateTime, reservationEndDateTime, participantCount]);
+    }, [reservationStartDateTimeString, reservationEndDateTimeString, participantCount]);
 
     // 見積もりAPIから取得した合計金額を予約情報に入れる
     useEffect(() => {
@@ -411,11 +470,12 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     <h2 className="text-[14px] font-bold lg:text-[18px]">利用時間</h2>
                     {isLoadingReservations ? (
                         <p className="mt-2 text-center">読み込み中...</p>
-                    ) : timeSlots && timeSlots.length > 0 ? (
+                    ) : startTimeSlots && startTimeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
-                            {timeSlots.slice(0, -1).map(({ time, status, date }) => (
-                                <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} handleTimeSelect={handleTimeSelect} getStatusIcon={getStatusIcon} />
-                            ))}
+                            {startTimeSlots.slice(0, -1).map(({ time, status, date }) => {
+                                const onSlotClick = status === "tel" ? () => setIsModalOpen(true) : () => handleTimeSlotSelect(time);
+                                return <ReservationTimeSlotButton key={date.getTime()} time={time} status={status} onClick={onSlotClick} getStatusIcon={getStatusIcon} />;
+                            })}
                         </div>
                     ) : (
                         <p className="mt-2 text-center">利用できる時間がありません。</p>
@@ -428,9 +488,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                             <p className="w-[160px] flex-shrink-0">{selectedDateFormatted}</p>
                         </div>
                         <div className="flex items-center justify-between mt-[12px] max-w-[400px] lg:mt-0">
-                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
+                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:pointer-events-none mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] cursor-pointer mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="開始時間"
                                     value={reservationStartHour}
                                     onChange={(e) => {
@@ -439,12 +499,12 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                         handleStartHourChange(fullTime);
                                     }}
                                 >
-                                    <option value="">--</option>
+                                    <option value="--">--</option>
                                     {[
                                         ...new Set(
-                                            timeSlots
+                                            startTimeSlots
                                                 .slice(0, -1)
-                                                .filter((slot) => slot.status !== "unavailable")
+                                                .filter(({ date, status }) => status !== "unavailable" && !isWithinDelay(date))
                                                 .map(({ time }) => time.split(":")[0])
                                         ),
                                     ].map((hour) => (
@@ -457,13 +517,13 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
                             <span>：</span>
 
-                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
+                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:pointer-events-none mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] cursor-pointer mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="開始分"
-                                    value={reservationStartMinutes}
+                                    value={reservationStartMinute}
                                     onChange={(e) => {
-                                        handleStartMinutesChange(e.target.value);
+                                        handleStartMinuteChange(e.target.value);
                                     }}
                                 >
                                     {reservationStartHour === "--" ? (
@@ -471,8 +531,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     ) : (
                                         <>
                                             <option value="--">--</option>
-                                            {[...new Set(timeSlots.filter((slot) => slot.status !== "unavailable" && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
-                                                .sort((a, b) => parseInt(a) - parseInt(b))
+                                            {[...new Set(startTimeSlots.filter((slot) => slot.status !== "unavailable" && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
+                                                .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
                                                 .map((minute) => (
                                                     <option key={minute} value={minute}>
                                                         {minute}
@@ -485,9 +545,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
                             <span className="block px-[9px] mini:px-[4px] mini:text-[12px]">〜</span>
 
-                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
+                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:pointer-events-none mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] cursor-pointer mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="終了時間"
                                     value={reservationEndHour}
                                     onChange={(e) => {
@@ -499,28 +559,11 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     ) : (
                                         <>
                                             <option value="--">--</option>
-                                            {[
-                                                ...new Set(
-                                                    timeSlots
-                                                        .filter(({ time }) => {
-                                                            // まず、開始時刻が確定している場合にのみ比較する
-                                                            if (reservationStartTimeString === "--") return false;
-                                                            // 終了候補の time（"HH:mm"）を分単位に変換
-                                                            const candidate = parseTimeToMinutes(time);
-                                                            // 開始時刻（reservationStartTimeは "HH:mm" 形式になっていると仮定）も分単位に変換
-                                                            const start = parseTimeToMinutes(reservationStartTimeString);
-                                                            // 終了候補は開始より厳密に大きいものだけを採用する
-                                                            return candidate > start;
-                                                        })
-                                                        .map(({ time }) => time.split(":")[0])
-                                                ),
-                                            ]
-                                                .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
-                                                .map((hour) => (
-                                                    <option key={hour} value={hour}>
-                                                        {hour}
-                                                    </option>
-                                                ))}
+                                            {endHourOptions.map((hour) => (
+                                                <option key={hour} value={hour}>
+                                                    {hour}
+                                                </option>
+                                            ))}
                                         </>
                                     )}
                                 </select>
@@ -528,47 +571,21 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
                             <span>：</span>
 
-                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
+                            <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:pointer-events-none mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
                                 <select
-                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
+                                    className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] cursor-pointer mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]"
                                     title="終了分"
-                                    value={reservationEndMinutes}
+                                    value={reservationEndMinute}
                                     onChange={(e) => {
-                                        handleEndMinutesChange(e.target.value);
+                                        handleEndMinuteChange(e.target.value);
                                     }}
                                 >
-                                    {reservationEndHour === "--" ? (
-                                        <option value="--">--</option>
-                                    ) : (
-                                        <>
-                                            <option value="--">--</option>
-                                            {reservationEndHour === reservationStartHour && reservationStartMinutes !== "--"
-                                                ? [
-                                                      ...new Set(
-                                                          timeSlots
-                                                              .filter(({ time }) => {
-                                                                  const [hour, minute] = time.split(":");
-                                                                  if (hour !== reservationEndHour) return false;
-                                                                  return parseInt(minute, 10) > parseInt(reservationStartMinutes, 10);
-                                                              })
-                                                              .map(({ time }) => time.split(":")[1])
-                                                      ),
-                                                  ]
-                                                      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
-                                                      .map((minute) => (
-                                                          <option key={minute} value={minute}>
-                                                              {minute}
-                                                          </option>
-                                                      ))
-                                                : [...new Set(timeSlots.filter(({ time }) => time.split(":")[0] === reservationEndHour).map(({ time }) => time.split(":")[1]))]
-                                                      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
-                                                      .map((minute) => (
-                                                          <option key={minute} value={minute}>
-                                                              {minute}
-                                                          </option>
-                                                      ))}
-                                        </>
-                                    )}
+                                    <option value="--">--</option>
+                                    {endMinuteOptions.map((min) => (
+                                        <option key={min} value={min}>
+                                            {min}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>
@@ -602,7 +619,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
                                     <div className="flex justify-between gap-x-[20px] w-full">
                                         <div>
-                                            ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinute)}</span>
+                                            ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinutes)}</span>
                                         </div>
                                         <div className="flex gap-4 items-center">
                                             {isReservable ? (
@@ -626,6 +643,27 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     </div>
                 </div>
             </div>
+            <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <div className="text-center">
+                    <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>
+                    <div className="flex flex-col items-center justify-center mt-2 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-4">
+                        <div className="w-full lg:max-w-[300px]">
+                            <PhoneButton phoneNumber="0120444444" />
+                        </div>
+                        <div className="w-full lg:max-w-[300px]">
+                            <Button
+                                intent="cancel"
+                                onClick={() => {
+                                    setIsModalOpen(false);
+                                }}
+                            >
+                                戻る
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </DismissibleModal>
+            <Spinner isLoading={isLoadingReservations || estimateIsLoading} />
         </>
     );
 };

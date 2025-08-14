@@ -6,7 +6,7 @@ import { ProfileChangeLinkButton } from "./ProfileChangeLinkButton";
 import { InputField, RadioField, SelectField } from "@/components/elements/form";
 import { PostalButton } from "../../../../components/elements/button/PostalButton";
 import { Prefecture } from "@/features/entries/prefecture/types";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ProfileData } from "@/features/entries/user/types";
 import { UserProfileData } from "../types/userProfileData";
 import { fetchAddressByPostalcode } from "@/utils/addressByPostalcode";
@@ -28,7 +28,6 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
     const hasProvider = user?.providerData.some((provider) => provider.providerId !== "password" && provider.providerId !== "phone");
     const router = useRouter();
     const { setPatchProfileData } = useMypageContext();
-    const [isInactive, setIsInactive] = useState<boolean>(true);
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [postalCodeError, setPostalCodeError] = useState<string>("");
     const [formData, setFormData] = useState<UserProfileData>({
@@ -47,7 +46,6 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
         isNotificationEnabled: profileData.isNotificationEnabled ?? false,
         email: profileData.email ?? "",
     });
-    const [prefectureName, setPrefectureName] = useState<string>("");
 
     const schema = z.object({
         lastName: z
@@ -95,6 +93,17 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
         email: z.string().email("有効なメールアドレスを入力してください"),
     });
 
+    const prefectureName = useMemo(() => {
+        const code = parseInt(formData.prefectureCode || "", 10);
+        const item = Number.isFinite(code) && code > 0 ? prefectures[code - 1] : undefined;
+        return item?.name ?? "";
+    }, [formData.prefectureCode, prefectures]);
+
+    const isInactive = useMemo(() => {
+        const { firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email } = formData;
+        return [firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email].some((v) => !v);
+    }, [formData]);
+
     useEffect(() => {
         setPatchProfileData({
             firstName: "",
@@ -115,17 +124,6 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
 
         localStorage.removeItem("patchProfileData");
     }, []);
-
-    useEffect(() => {
-        setPrefectureName(prefectures[parseInt(profileData.prefectureCode, 10) - 1].name);
-    }, [prefectures, profileData.prefectureCode]);
-
-    useEffect(() => {
-        const { firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email } = formData;
-        const hasEmpty = [firstName, lastName, firstNameKana, lastNameKana, gender, dateOfBirth, postalCode, prefectureCode, city, streetAddress, email].some((value) => !value);
-
-        setIsInactive(hasEmpty);
-    }, [formData]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, type, value, checked } = e.target;
@@ -187,8 +185,8 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
             } else {
                 setPostalCodeError("該当する住所が見つかりませんでした");
             }
-        } catch (e) {
-            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : "住所が取得できませんでした";
             setPostalCodeError(msg);
         }
     };
@@ -401,7 +399,6 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                                 value={formData.prefectureCode}
                                 onChange={(e) => {
                                     setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }));
-                                    setPrefectureName(e.target.options[e.target.selectedIndex].text);
                                 }}
                                 error={errors.prefectureCode}
                                 className="max-w-[180px]"

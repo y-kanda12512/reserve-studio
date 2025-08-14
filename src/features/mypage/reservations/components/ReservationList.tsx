@@ -7,6 +7,7 @@ import { UserReservation } from "@/features/entries/reservation/types";
 import { ReservationCard } from "@/features/mypage/reservations/components/ReservationCard";
 import { PeriodOption } from "@/features/mypage/reservations/types/periodOption";
 import { TabKey } from "@/features/mypage/reservations/types/tabKey";
+import dayjs from "dayjs";
 import { useEffect, useMemo, useState } from "react";
 
 type Props = {
@@ -15,9 +16,9 @@ type Props = {
 
 const periodList = [
     { value: "all", text: "全ての期間" },
-    { value: "1m", text: "1ヶ月間" },
-    { value: "3m", text: "3ヶ月間" },
-    { value: "6m", text: "6ヶ月間" },
+    { value: "1", text: "1ヶ月間" },
+    { value: "3", text: "3ヶ月間" },
+    { value: "6", text: "6ヶ月間" },
     { value: "12", text: "1年間" },
 ];
 
@@ -27,7 +28,7 @@ const reservationStatusLabels = {
     cancelled: "キャンセル済み",
 };
 
-export default function ReservationList({ reservations }: Props) {
+export const ReservationList = ({ reservations }: Props) => {
     const [currentTab, setCurrentTab] = useState<TabKey>("confirmed");
     const [currentPeriod, setCurrentPeriod] = useState<PeriodOption>("all");
     const [currentPage, setCurrentPage] = useState(1);
@@ -49,50 +50,37 @@ export default function ReservationList({ reservations }: Props) {
         setCurrentPage(1);
     }, [currentPeriod, currentTab]);
 
-    const periodFilteredReservations = useMemo(() => {
-        if (!reservations) return;
-        if (currentPeriod === "all") return reservations;
+    const sortedReservations = useMemo(() => {
+        if (!reservations) return [];
+        if (currentPeriod === "all") {
+            const statusFilteredReservations = reservations.filter((r) => r.status === currentTab);
+            return [...statusFilteredReservations].sort((a, b) => dayjs(a.startTime).valueOf() - dayjs(b.startTime).valueOf());
+        }
 
         const months = parseInt(currentPeriod, 10);
-        const now = new Date();
-        const pastLimit = new Date(now);
-        const futureLimit = new Date(now);
-        pastLimit.setMonth(pastLimit.getMonth() - months);
-        futureLimit.setMonth(futureLimit.getMonth() + months);
+        const now = dayjs();
+        const pastLimit = now.subtract(months, "month");
+        const futureLimit = now.add(months, "month");
 
-        return reservations.filter((r) => {
-            const start = new Date(r.startTime);
+        const periodReservations = reservations.filter((r) => {
+            const start = dayjs(r.startTime);
 
             switch (currentTab) {
                 case "confirmed":
-                    return start >= now && start < futureLimit;
-
+                    return start.isAfter(now) && start.isBefore(futureLimit);
                 case "completed":
-                    return start >= pastLimit && start < now;
-
+                    return start.isAfter(pastLimit) && start.isBefore(now);
                 case "cancelled":
-                    return start >= pastLimit && start < futureLimit;
-
+                    return start.isAfter(pastLimit) && start.isBefore(futureLimit);
                 default:
                     return true;
             }
         });
+
+        return periodReservations.filter((r) => r.status === currentTab).sort((a, b) => dayjs(a.startTime).valueOf() - dayjs(b.startTime).valueOf());
     }, [reservations, currentPeriod, currentTab]);
 
-    const statusFilterdRervations = useMemo(() => {
-        if (!periodFilteredReservations) return;
-        return periodFilteredReservations.filter((reservation) => reservation.status === currentTab);
-    }, [currentTab, periodFilteredReservations]);
-
-    const sortedReservations = useMemo(() => {
-        if (!statusFilterdRervations) return;
-        return [...statusFilterdRervations].sort((a, b) => {
-            return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
-        });
-    }, [statusFilterdRervations]);
-
     const paginated = useMemo(() => {
-        if (!sortedReservations) return;
         const start = (currentPage - 1) * itemsPerPage;
 
         return sortedReservations.slice(start, start + itemsPerPage);
@@ -155,8 +143,8 @@ export default function ReservationList({ reservations }: Props) {
                     <p className="mt-6 font-base font-semibold font-bold text-center lg:mt-8 lg:font-xl">現在{getStatusLabel(reservationStatusLabels, currentTab)}のスタジオはありません</p>
                 )}
 
-                {statusFilterdRervations && statusFilterdRervations.length > 0 && <Pagination totalItems={statusFilterdRervations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" />}
+                {sortedReservations && sortedReservations.length > 0 && <Pagination totalItems={sortedReservations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" />}
             </div>
         </>
     );
-}
+};

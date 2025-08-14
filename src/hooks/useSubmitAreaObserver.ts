@@ -5,7 +5,6 @@ export const useSubmitAreaObserver = () => {
         const submitArea = document.querySelector<HTMLElement>(".submit-area");
         const footer = document.getElementById("footer");
         if (!submitArea || !footer) {
-            console.warn("useSubmitAreaObserver: 対象要素が見つかりませんでした");
             return;
         }
 

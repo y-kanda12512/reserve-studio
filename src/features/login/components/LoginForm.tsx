@@ -14,11 +14,11 @@ import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
-
     const passwordSchema = z
         .string()
         .min(8, "パスワードは8文字以上で入力してください")
@@ -30,6 +30,7 @@ export const LoginForm = () => {
     const [errorMessagePassword, setErrorMessagePassword] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     useEffect(() => {
         const passwordResetEmail = window.localStorage.getItem("passwordResetEmail");
@@ -41,6 +42,7 @@ export const LoginForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
@@ -72,37 +74,27 @@ export const LoginForm = () => {
             const refreshToken = user.refreshToken;
             Cookies.set("refreshToken", refreshToken, cookieOptions);
 
-            try {
-                const idToken = await getIdTokenByClient();
-                if (!idToken) return;
-                const data = await getUserExists(user.uid, idToken);
+            const idToken = await getIdTokenByClient();
+            if (!idToken) return;
+            const data = await getUserExists(user.uid, idToken);
 
-                if (data === null) {
-                    router.push("/signup/information");
-                    return;
-                }
-
-                const currentReservationUrl = localStorage.getItem("currentReservationUrl");
-
-                if (currentReservationUrl) {
-                    router.push(currentReservationUrl);
-                } else {
-                    router.push("/mypage/profile");
-                }
-            } catch (error: unknown) {
-                if (error instanceof Error) {
-                    console.error("user error:", error.message);
-                    console.error(error.stack);
-                } else {
-                    console.error("user unknown error:", error);
-                }
+            if (data === null) {
+                router.push("/signup/information");
+                return;
             }
+
+            const currentReservationUrl = localStorage.getItem("currentReservationUrl");
+
+            if (currentReservationUrl) {
+                router.push(currentReservationUrl);
+            } else {
+                router.push("/mypage/profile");
+            }
+
             toast.success("ログインに成功しました。");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                const firebaseErr = error as FirebaseError;
-
-                switch (firebaseErr.code) {
+                switch (error.code) {
                     case "auth/invalid-credential":
                         setErrorMessage("メールアドレス、またはパスワードが間違ってます。");
                         break;
@@ -115,13 +107,11 @@ export const LoginForm = () => {
                     default:
                         setErrorMessage("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
-            } else if (error instanceof Error) {
-                console.error("Error:", error.message);
-                setErrorMessage("エラーが発生しました: " + error.message);
             } else {
-                console.error("予期せぬエラー:", error);
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -149,7 +139,7 @@ export const LoginForm = () => {
                         </div>
                         <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
-                            <Button type="submit" isAuthPage={true}>
+                            <Button type="submit" isDisabled={isLoading} isAuthPage={true}>
                                 次へ
                             </Button>
                         </div>
@@ -164,6 +154,7 @@ export const LoginForm = () => {
                     </Link>
                 </div>
             </div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

@@ -11,6 +11,7 @@ import { TwoFactorForm } from "./TwoFactorForm";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const MailChangeForm = () => {
     const auth = getAuth(app);
@@ -29,7 +30,8 @@ export const MailChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
+
         if (!auth.currentUser) return;
         const actionCodeSettings = {
             url: `${process.env.NEXT_PUBLIC_BASE_URL}/login`,
@@ -47,24 +49,19 @@ export const MailChangeForm = () => {
             return;
         }
 
-        setIsLoading(true);
+        setError("");
         try {
             await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
             router.push(`/mypage/profile/mailChange/thanks/${encodeURIComponent(newEmail)}`);
-        } catch (error: unknown) {
-            if (error instanceof Error) {
-                console.error("メール変更エラー:", error);
-                setError(error.message);
-            } else {
-                setError("メールの送信に失敗しました。");
-            }
+        } catch {
+            setError("メールの送信に失敗しました。");
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div>
+        <>
             {!isReverification ? (
                 <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
@@ -102,6 +99,7 @@ export const MailChangeForm = () => {
                     </div>
                 </form>
             )}
-        </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

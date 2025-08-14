@@ -14,6 +14,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const PasswordChangeForm = () => {
     const auth = getAuth(app);
@@ -67,7 +68,7 @@ export const PasswordChangeForm = () => {
     };
 
     return (
-        <div>
+        <>
             {!isReverification ? (
                 <InputReverification label="パスワード" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
@@ -101,6 +102,7 @@ export const PasswordChangeForm = () => {
                     </div>
                 </form>
             )}
-        </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

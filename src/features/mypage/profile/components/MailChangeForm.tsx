@@ -11,6 +11,7 @@ import { TwoFactorForm } from "./TwoFactorForm";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const MailChangeForm = () => {
     const auth = getAuth(app);
@@ -59,7 +60,7 @@ export const MailChangeForm = () => {
     };
 
     return (
-        <div>
+        <>
             {!isReverification ? (
                 <InputReverification label="メールアドレス" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
@@ -97,6 +98,7 @@ export const MailChangeForm = () => {
                     </div>
                 </form>
             )}
-        </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

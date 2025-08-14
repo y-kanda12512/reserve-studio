@@ -1,4 +1,4 @@
-import Breadcrumbs from "@/components/elements/breadcrumbs/Breadcrumbs";
+import { Breadcrumbs } from "@/components/elements/breadcrumbs/Breadcrumbs";
 import { getUserBasicProfile, getUserFullName } from "@/features/entries/user/api";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { MypageProvider } from "@/features/mypage/contexts/MypageContext";

@@ -572,7 +572,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     をご確認の上、登録手続きを進めてください。
                 </p>
                 <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
-                    <Button type="submit" isDisabled={isInactive}>
+                    <Button type="submit" isDisabled={isInactive || isPostUserLoading}>
                         登録する
                     </Button>
                 </div>

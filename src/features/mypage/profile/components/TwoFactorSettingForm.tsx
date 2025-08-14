@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 import { app } from "@/libs/firebase/firebaseConfig";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { toE164Japan } from "@/utils/toE164";
@@ -11,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
 
-export default function TwoFactorSettingForm() {
+export const TwoFactorSettingForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
@@ -66,26 +67,29 @@ export default function TwoFactorSettingForm() {
     };
 
     return (
-        <form onSubmit={handleSend} className="mx-auto py-10">
-            <h2 className="text-lg font-semibold mb-4">2段階認証の登録</h2>
-            <div className="border rounded-md">
-                <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
-                    <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">2段階認証の電話番号</div>
-                    <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
-                        <InputFieldLarge type="tel" name="phone" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="08012345678" />
+        <>
+            <form onSubmit={handleSend} className="mx-auto py-10">
+                <h2 className="text-lg font-semibold mb-4">2段階認証の登録</h2>
+                <div className="border rounded-md">
+                    <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">
+                        <div className="grid items-center w-full shrink-0 p-[14px] text-xs font-semibold bg-lightGray3 mini:p-[10px] lg:w-[190px]">2段階認証の電話番号</div>
+                        <div className="grid items-center w-full p-3 text-sm leading-[1.5] lg:p-[14px]">
+                            <InputFieldLarge type="tel" name="phone" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="08012345678" />
+                        </div>
                     </div>
                 </div>
-            </div>
-            {error && <p className="text-red-500 text-sm my-2">{error}</p>}
-            <div className="mt-6 flex justify-center gap-4">
-                <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
-                    戻る
-                </Button>
-                <Button type="submit" isDisabled={isLoading}>
-                    SMSを送信
-                </Button>
-            </div>
-            <div id="recaptcha-container-setup" />
-        </form>
+                {error && <p className="text-red-500 text-sm my-2">{error}</p>}
+                <div className="mt-6 flex justify-center gap-4">
+                    <Button intent="cancel" onClick={handleCancelButton} isDisabled={isLoading}>
+                        戻る
+                    </Button>
+                    <Button type="submit" isDisabled={isLoading}>
+                        SMSを送信
+                    </Button>
+                </div>
+                <div id="recaptcha-container-setup" />
+            </form>
+            <Spinner isLoading={isLoading} />
+        </>
     );
-}
+};

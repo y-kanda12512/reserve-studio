@@ -1,7 +1,7 @@
-import { ReservationData } from "@/features/reservation/common/contexts/ReservationContext";
 import { deleteSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { toast } from "react-toastify";
+import { ReservationData } from "../types/reservationData";
 
 export const checkReservationSelectedDate = (reservationData: ReservationData, redirectPath: string, router: AppRouterInstance) => {
     if (!reservationData.selectedDate || !reservationData.startTime || !reservationData.endTime) {

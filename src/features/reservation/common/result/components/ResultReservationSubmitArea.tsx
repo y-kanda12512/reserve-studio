@@ -27,7 +27,7 @@ export const ResultReservationSubmitArea = ({ privacyCheck, handleSubmit, prevPa
                     </div>
                     <div className="w-full lg:max-w-[320px]">
                         <Button isDisabled={!privacyCheck || isLoading} onClick={handleSubmit} onContextMenu={(e) => e.preventDefault()}>
-                            {isLoading ? "予約処理中" : "予約確定"}
+                            予約確定
                         </Button>
                     </div>
                 </div>

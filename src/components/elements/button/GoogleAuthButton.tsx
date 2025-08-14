@@ -46,8 +46,8 @@ export const GoogleAuthButton = ({ auth }: Props) => {
                 return;
             }
 
+            // 予約ステップの途中でログイン画面に遷移していた場合は途中から再開するように画面遷移
             const currentReservationUrl = localStorage.getItem("currentReservationUrl");
-
             if (currentReservationUrl) {
                 router.push(currentReservationUrl);
             } else {
@@ -57,7 +57,6 @@ export const GoogleAuthButton = ({ auth }: Props) => {
             toast.success("ログインしました。");
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {
-                auth.currentUser?.delete();
                 toast.error("Googleログインに失敗しました、\nしばらく経ってからお試しください。");
 
                 if (pathname.startsWith("/login")) {

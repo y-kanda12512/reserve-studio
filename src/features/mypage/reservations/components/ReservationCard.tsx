@@ -4,7 +4,7 @@ import { formatDateToShortTimeString, getDay, getMonth, getWeekday, getYear } fr
 import dayjs from "dayjs";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Props = {
     reservationId: string;
@@ -26,15 +26,10 @@ type Props = {
 
 export const ReservationCard = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
     const router = useRouter();
-    const [reservationDateTime, setReservationDateTime] = useState<Date>();
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
-    useEffect(() => {
-        setReservationDateTime(new Date(startTime));
-    }, [startTime]);
-
     const handleCancelClick = () => {
-        if (reservationDateTime && dayjs().isBefore(dayjs(reservationDateTime).subtract(7, "day"))) {
+        if (startTime && dayjs().isBefore(dayjs(startTime).subtract(7, "day"))) {
             router.push(`/mypage/reservations/detail/${reservationId}/cancel`);
         } else {
             setIsCancelModalOpen(true);

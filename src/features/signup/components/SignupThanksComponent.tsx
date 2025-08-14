@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-export default function SignupThanksComponent() {
+export const SignupThanksComponent = () => {
     const router = useRouter();
     const [email, setEmail] = useState<string | null>(null);
 
@@ -44,4 +44,4 @@ export default function SignupThanksComponent() {
             </div>
         </>
     );
-}
+};

@@ -10,6 +10,7 @@ import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const PasswordResetForm = () => {
     const auth = getAuth(app);
@@ -18,6 +19,7 @@ export const PasswordResetForm = () => {
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
     const [errorMessageEmail, setErrorMessageEmail] = useState("");
     const [errorMessage, setErrorMessage] = useState<string>("");
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handlePasswordResetSendEmail = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -33,6 +35,7 @@ export const PasswordResetForm = () => {
             return;
         }
 
+        setIsLoading(true);
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (!exists) {
@@ -59,6 +62,8 @@ export const PasswordResetForm = () => {
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -76,13 +81,14 @@ export const PasswordResetForm = () => {
                         </div>
                         <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
-                            <Button type="submit" isAuthPage={true}>
+                            <Button type="submit" isAuthPage={true} isDisabled={isLoading}>
                                 メールを送信する
                             </Button>
                         </div>
                     </form>
                 </div>
             </div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

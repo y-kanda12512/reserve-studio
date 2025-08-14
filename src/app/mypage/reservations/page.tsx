@@ -1,5 +1,5 @@
 import { getUserReservations } from "@/features/entries/reservation/api";
-import ReservationList from "@/features/mypage/reservations/components/ReservationList";
+import { ReservationList } from "@/features/mypage/reservations/components/ReservationList";
 import { getIdToken } from "@/utils/getIdToken";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";

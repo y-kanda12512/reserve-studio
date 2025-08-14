@@ -7,8 +7,6 @@ export const getWeekday = (selectedDate: string): string => {
 };
 
 export const getWeekdayEn = (selectedDate: string): string => {
-    console.log(dayjs(selectedDate).locale("en").format("ddd").toLowerCase());
-
     return dayjs(selectedDate).locale("en").format("ddd").toLowerCase();
 };
 

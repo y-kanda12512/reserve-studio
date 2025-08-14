@@ -1,6 +1,6 @@
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { ReservationData } from "../../contexts/ReservationContext";
 import { ReservationPostData } from "@/features/entries/reservation/types";
+import { ReservationData } from "../../types/reservationData";
 
 export const buildReservationPostData = (reservationData: ReservationData, userId: string, storeId: string): ReservationPostData => {
     const paymentMethodCode = reservationData.paymentMethod === PaymentMethod.LocalPayment ? "onsite" : "web_card";

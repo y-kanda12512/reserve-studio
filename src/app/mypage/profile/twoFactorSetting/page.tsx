@@ -1,4 +1,4 @@
-import TwoFactorSettingForm from "@/features/mypage/profile/components/TwoFactorSettingForm";
+import { TwoFactorSettingForm } from "@/features/mypage/profile/components/TwoFactorSettingForm";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 

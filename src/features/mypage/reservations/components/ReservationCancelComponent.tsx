@@ -186,13 +186,13 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
 
                 <div className="flex flex-col-reverse justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
                     <div className="w-full lg:max-w-[300px]">
-                        <Button intent="cancel" onClick={() => router.push(`/mypage/reservations/detail/${reservation.id}`)}>
+                        <Button intent="cancel" onClick={() => router.push(`/mypage/reservations/detail/${reservation.id}`)} isDisabled={isLoading}>
                             戻る
                         </Button>
                     </div>
                     <div className="w-full lg:max-w-[300px]">
                         <Button intent="confirm" onClick={() => setIsModalOpen(true)} isDisabled={isLoading}>
-                            {isLoading ? "処理中" : "予約を取り消す"}
+                            予約を取り消す
                         </Button>
                     </div>
                 </div>
@@ -211,13 +211,14 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                                 onClick={() => {
                                     setIsModalOpen(false);
                                 }}
+                                isDisabled={isLoading}
                             >
                                 戻る
                             </Button>
                         </div>
                         <div className={`w-full lg:max-w-[300px] ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
                             <Button intent="confirm" onClick={handleCancel} isDisabled={isLoading}>
-                                {isLoading ? "処理中" : "予約を取り消す"}
+                                予約を取り消す
                             </Button>
                         </div>
                     </div>

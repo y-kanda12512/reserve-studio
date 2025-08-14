@@ -16,7 +16,7 @@ import { postReservation } from "@/features/entries/reservation/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { Elements } from "@stripe/react-stripe-js";
 import { stripePromise } from "@/libs/stripe/stripeClient";
-import CheckoutForm from "@/features/stripe/components/CheckOutForm";
+import { CheckoutForm } from "@/features/stripe/components/CheckOutForm";
 import { ResultReservationSubmitArea } from "@/features/reservation/common/result/components/ResultReservationSubmitArea";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { DetailInfoRow } from "@/components/elements/table";

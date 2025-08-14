@@ -10,7 +10,7 @@ type Props = {
     redirectPath: string;
 };
 
-export default function CheckoutForm({ onComplete, redirectPath }: Props) {
+export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
     const stripe = useStripe();
     const elements = useElements();
     const [isLoading, setIsLoading] = useState(false);
@@ -54,4 +54,4 @@ export default function CheckoutForm({ onComplete, redirectPath }: Props) {
             <Spinner isLoading={isLoading} />
         </>
     );
-}
+};

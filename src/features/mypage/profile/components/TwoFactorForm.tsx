@@ -11,6 +11,7 @@ import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
 import { toast } from "react-toastify";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 type Props = {
     onSuccess: () => void;
@@ -33,9 +34,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
 
     const sendVerificationCode = async () => {
         if (cooldown > 0) return;
+        setIsLoading(true);
 
         try {
-            setIsLoading(true);
             setError("");
             const verifier = await buildRecaptcha(auth, "recaptcha-container-stepup");
             const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
@@ -95,6 +96,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
 
         if (!auth.currentUser || !confirmationResult) return;
 
+        setIsLoading(true);
         try {
             await confirmationResult.confirm(parsed.data);
             toast.success("認証が完了しました。");
@@ -144,7 +146,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
                 {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
-                    <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
+                    <Button intent="cancel" onClick={handleCancelButton} isDisabled={isLoading}>
                         戻る
                     </Button>
                     <Button type="submit" isDisabled={isLoading}>
@@ -165,6 +167,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
             </form>
             <div id="recaptcha-container-stepup"></div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

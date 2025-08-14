@@ -14,11 +14,11 @@ import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
-
     const passwordSchema = z
         .string()
         .min(8, "パスワードは8文字以上で入力してください")
@@ -30,6 +30,7 @@ export const LoginForm = () => {
     const [errorMessagePassword, setErrorMessagePassword] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     useEffect(() => {
         const passwordResetEmail = window.localStorage.getItem("passwordResetEmail");
@@ -60,6 +61,7 @@ export const LoginForm = () => {
             return;
         }
 
+        setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             if (!userCredential.user.emailVerified) {
@@ -108,6 +110,8 @@ export const LoginForm = () => {
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -135,7 +139,7 @@ export const LoginForm = () => {
                         </div>
                         <p className="mt-2 text-textAttention">{errorMessage}</p>
                         <div className="mt-[40px] lg:mt-[24px]">
-                            <Button type="submit" isAuthPage={true}>
+                            <Button type="submit" isDisabled={isLoading} isAuthPage={true}>
                                 次へ
                             </Button>
                         </div>
@@ -150,6 +154,7 @@ export const LoginForm = () => {
                     </Link>
                 </div>
             </div>
+            <Spinner isLoading={isLoading} />
         </>
     );
 };

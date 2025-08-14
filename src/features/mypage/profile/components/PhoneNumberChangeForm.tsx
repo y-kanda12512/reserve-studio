@@ -15,6 +15,7 @@ import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
+import { Spinner } from "@/components/elements/spinner/Spinner";
 
 export const PhoneNumberChangeForm = () => {
     const auth = getAuth(app);
@@ -80,7 +81,7 @@ export const PhoneNumberChangeForm = () => {
     };
 
     return (
-        <div>
+        <>
             {!isReverification ? (
                 <InputReverification label="電話番号" setIsReverification={setIsReverification} />
             ) : !isTwoFactor ? (
@@ -114,6 +115,7 @@ export const PhoneNumberChangeForm = () => {
                 </form>
             )}
             <div id="recaptcha-container-change"></div>
-        </div>
+            <Spinner isLoading={isLoading} />
+        </>
     );
 };

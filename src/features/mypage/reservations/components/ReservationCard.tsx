@@ -4,7 +4,7 @@ import { formatDateToShortTimeString, getDay, getMonth, getWeekday, getYear } fr
 import dayjs from "dayjs";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 type Props = {
     reservationId: string;
@@ -24,7 +24,7 @@ type Props = {
     isInactive: boolean;
 };
 
-export const ReservationCard = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
+const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
     const router = useRouter();
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
@@ -147,3 +147,5 @@ export const ReservationCard = ({ reservationId, reservationNumber, storeId, sta
         </>
     );
 };
+
+export const ReservationCard = memo(ReservationCardComponent);

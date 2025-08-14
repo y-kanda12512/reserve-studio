@@ -18,7 +18,7 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
     const auth = getAuth(app);
     const [password, setPassword] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const [errorMessagePassword, setErrorMessagePassword] = useState<string>("");
+    const [error, setError] = useState<string>("");
     const passwordSchema = z
         .string()
         .min(8, "パスワードは8文字以上で入力してください")
@@ -29,19 +29,18 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         const parsedPassword = passwordSchema.safeParse(password);
         if (!auth.currentUser?.email) {
             return;
         }
         if (!parsedPassword.success) {
-            setErrorMessagePassword(parsedPassword.error.issues[0].message);
+            setError(parsedPassword.error.issues[0].message);
             return;
-        } else {
-            setErrorMessagePassword("");
         }
 
+        setError("");
+        setIsLoading(true);
         try {
             const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
             await reauthenticateWithCredential(auth.currentUser, credential);
@@ -50,19 +49,19 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
             if (error instanceof FirebaseError) {
                 switch (error.code) {
                     case "auth/invalid-credential":
-                        setErrorMessagePassword("パスワードが間違っています。");
+                        setError("パスワードが間違っています。");
                         break;
                     case "auth/user-not-found":
-                        setErrorMessagePassword("ユーザーが見つかりません。");
+                        setError("ユーザーが見つかりません。");
                         break;
                     case "auth/wrong-password":
-                        setErrorMessagePassword("パスワードが正しくありません。");
+                        setError("パスワードが正しくありません。");
                         break;
                     default:
-                        setErrorMessagePassword("再認証に失敗しました。");
+                        setError("再認証に失敗しました。");
                 }
             } else {
-                setErrorMessagePassword("再認証中に予期しないエラーが発生しました。");
+                setError("再認証中に予期しないエラーが発生しました。");
             }
         } finally {
             setIsLoading(false);
@@ -88,7 +87,7 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
                 )}
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">パスワード</label>
-                    <InputField type="password" name="password" onChange={handleChange} value={password} placeholder="パスワードを入力してください" error={errorMessagePassword} />
+                    <InputField type="password" name="password" onChange={handleChange} value={password} placeholder="パスワードを入力してください" error={error} />
                 </div>
                 <Button type="submit" className="w-full flex-1 px-6 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700" isDisabled={isLoading}>
                     再認証

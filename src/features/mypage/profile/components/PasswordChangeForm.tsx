@@ -39,7 +39,6 @@ export const PasswordChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         if (!auth.currentUser) return;
 
@@ -55,6 +54,7 @@ export const PasswordChangeForm = () => {
         }
 
         setError("");
+        setIsLoading(true);
         try {
             await updatePassword(auth.currentUser, newPassword);
             await logoutUser(auth, router);

@@ -8,7 +8,6 @@ import { app } from "@/libs/firebase/firebaseConfig";
 import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";
-import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { TwoFactorForm } from "./TwoFactorForm";
 import { toE164Japan } from "@/utils/toE164";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
@@ -35,7 +34,6 @@ export const PhoneNumberChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         if (!auth.currentUser) return;
 
@@ -43,19 +41,15 @@ export const PhoneNumberChangeForm = () => {
         if (!parsedPhoneNumber.success) {
             setError(parsedPhoneNumber.error.issues[0].message);
             return;
-        } else {
-            setError("");
         }
 
-        const idToken = await getIdTokenByClient();
-        if (!idToken) return;
-
+        setError("");
+        setIsLoading(true);
         try {
             const phoneE164 = toE164Japan(parsedPhoneNumber.data!);
             const verifier = await buildRecaptcha(auth, "recaptcha-container-change");
             const provider = new PhoneAuthProvider(auth);
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
-
             router.push(`/mypage/profile/phoneNumberChange/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(newPhoneNumber)}`);
         } catch (error: unknown) {
             if (error instanceof FirebaseError) {

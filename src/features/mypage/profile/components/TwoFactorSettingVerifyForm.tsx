@@ -29,24 +29,22 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
 
     const handleVerify = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         if (!verificationId) return;
         const parsed = codeSchema.safeParse(code);
         if (!parsed.success) {
             setError(parsed.error.issues[0].message);
             return;
-        } else {
-            setError("");
         }
 
-        const idToken = await getIdTokenByClient();
-        if (!idToken) return;
-
+        setError("");
+        setIsLoading(true);
         try {
             if (!auth.currentUser) return;
             const cred = PhoneAuthProvider.credential(verificationId, code);
             await linkWithCredential(auth.currentUser!, cred);
+            const idToken = await getIdTokenByClient();
+            if (!idToken) return;
             await patchUser(auth.currentUser.uid, { phoneNumber: phoneNumber, isTwoFactorEnabled: true }, idToken);
 
             toast.success("2段階認証の登録が完了しました。");

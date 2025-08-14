@@ -34,9 +34,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
 
     const sendVerificationCode = async () => {
         if (cooldown > 0) return;
-        setIsLoading(true);
-        setError("");
 
+        setError("");
+        setIsLoading(true);
         try {
             const verifier = await buildRecaptcha(auth, "recaptcha-container-stepup");
             const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
@@ -86,18 +86,17 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         const parsed = codeSchema.safeParse(authCode);
         if (!parsed.success) {
             setError(parsed.error.issues[0].message);
             return;
-        } else {
-            setError("");
         }
 
         if (!auth.currentUser || !confirmationResult) return;
 
+        setError("");
+        setIsLoading(true);
         try {
             await confirmationResult.confirm(parsed.data);
             toast.success("認証が完了しました。");

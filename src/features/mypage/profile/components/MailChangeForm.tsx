@@ -30,7 +30,6 @@ export const MailChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         if (!auth.currentUser) return;
         const actionCodeSettings = {
@@ -50,6 +49,7 @@ export const MailChangeForm = () => {
         }
 
         setError("");
+        setIsLoading(true);
         try {
             await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
             router.push(`/mypage/profile/mailChange/thanks/${encodeURIComponent(newEmail)}`);

@@ -17,26 +17,25 @@ export const SignupForm = () => {
     const auth = getAuth(app);
     const emailSchema = z.string().email("有効なメールアドレスを入力してください");
     const [email, setEmail] = useState<string>("");
-    const [errorMessageEmail, setErrorMessageEmail] = useState<string>("");
+    const [error, setError] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string>("");
     const router = useRouter();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
-            setErrorMessageEmail(parsedEmail.error.issues[0].message);
-        } else {
-            setErrorMessageEmail("");
+            setError(parsedEmail.error.issues[0].message);
         }
 
         if (!parsedEmail.success) {
             return;
         }
 
+        setError("");
+        setIsLoading(true);
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (exists) {
@@ -80,7 +79,7 @@ export const SignupForm = () => {
                     <form onSubmit={handleSubmit}>
                         <div className="flex flex-col gap-y-4">
                             <div>
-                                <InputFieldLarge type="text" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メールアドレスを入力" error={errorMessageEmail} />
+                                <InputFieldLarge type="text" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メールアドレスを入力" error={error} />
                                 <p className="mt-[8px] font-light">例） gio@blastout.com</p>
                             </div>
                         </div>

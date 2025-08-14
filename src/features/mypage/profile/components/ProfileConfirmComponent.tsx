@@ -21,14 +21,13 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
-        const idToken = await getIdTokenByClient();
         if (!patchProfileData) return;
         const { prefectureName: _, ...updates } = patchProfileData;
 
-        if (!updates || !idToken) return;
-
+        setIsLoading(true);
         try {
+            const idToken = await getIdTokenByClient();
+            if (!idToken) return;
             await patchUser(userId, updates, idToken);
         } catch {
             toast.error("会員情報の更新に失敗しました。");

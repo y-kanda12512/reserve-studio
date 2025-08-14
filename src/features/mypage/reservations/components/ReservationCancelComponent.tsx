@@ -28,7 +28,6 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
 
     const handleCancel = async () => {
         setIsLoading(true);
-
         try {
             if (reservation.status !== "confirmed") {
                 toast.error("この予約はキャンセル、もしくは利用済みです。");

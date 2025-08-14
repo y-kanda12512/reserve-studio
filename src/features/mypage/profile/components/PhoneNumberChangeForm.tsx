@@ -35,7 +35,8 @@ export const PhoneNumberChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
+
         if (!auth.currentUser) return;
 
         const parsedPhoneNumber = phoneNumberSchema.safeParse(newPhoneNumber);
@@ -50,7 +51,6 @@ export const PhoneNumberChangeForm = () => {
         if (!idToken) return;
 
         try {
-            setIsLoading(true);
             const phoneE164 = toE164Japan(parsedPhoneNumber.data!);
             const verifier = await buildRecaptcha(auth, "recaptcha-container-change");
             const provider = new PhoneAuthProvider(auth);

@@ -16,8 +16,8 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
     const [isLoading, setIsLoading] = useState(false);
 
     const handlePay = async () => {
-        if (!stripe || !elements) return;
         setIsLoading(true);
+        if (!stripe || !elements) return;
 
         const { error: submitError } = await elements.submit();
         if (submitError) {

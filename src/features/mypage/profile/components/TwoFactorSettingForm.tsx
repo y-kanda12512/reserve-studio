@@ -26,7 +26,8 @@ export const TwoFactorSettingForm = () => {
 
     const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
+
         const parsedPhoneNumber = phoneNumberSchema.safeParse(phoneNumber);
         if (!parsedPhoneNumber.success) {
             setError(parsedPhoneNumber.error.issues[0].message);
@@ -35,7 +36,6 @@ export const TwoFactorSettingForm = () => {
             setError("");
         }
 
-        setIsLoading(true);
         try {
             const phoneE164 = toE164Japan(parsedPhoneNumber.data!);
             const verifier = await buildRecaptcha(auth, "recaptcha-container-setup");

@@ -63,12 +63,13 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     };
 
     const handleSubmit = async () => {
+        setIsLoading(true);
+
         if (!currentUser || !currentStore || !currentRoom) {
             toast.error("ログインまたは店舗情報がありません");
             return;
         }
         const idToken = await getIdTokenByClient();
-        setIsLoading(true);
 
         try {
             const reservationPostData = buildReservationPostData(reservationData, currentUser.id, currentStore.id);

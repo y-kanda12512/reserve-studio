@@ -42,6 +42,7 @@ export const LoginForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
@@ -61,7 +62,6 @@ export const LoginForm = () => {
             return;
         }
 
-        setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             if (!userCredential.user.emailVerified) {

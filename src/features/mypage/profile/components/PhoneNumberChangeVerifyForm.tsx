@@ -29,18 +29,19 @@ export const PhoneNumberChangeVerifyForm = ({ verificationId, phoneNumber }: Pro
 
     const handleVerify = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
         if (!verificationId) return;
         const parsed = codeSchema.safeParse(code);
         if (!parsed.success) {
             setError(parsed.error.issues[0].message);
             return;
+        } else {
+            setError("");
         }
 
         const idToken = await getIdTokenByClient();
         if (!idToken) return;
-        setError("");
-        setIsLoading(true);
 
         try {
             if (!auth.currentUser) return;

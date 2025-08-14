@@ -24,6 +24,7 @@ export const SignupForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
 
         const parsedEmail = emailSchema.safeParse(email);
         if (!parsedEmail.success) {
@@ -36,7 +37,6 @@ export const SignupForm = () => {
             return;
         }
 
-        setIsLoading(true);
         try {
             const exists = await firebaseGetUserByEmail(email);
             if (exists) {

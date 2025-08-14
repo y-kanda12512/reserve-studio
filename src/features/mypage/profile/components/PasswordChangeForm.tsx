@@ -39,15 +39,14 @@ export const PasswordChangeForm = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError("");
+        setIsLoading(true);
+
         if (!auth.currentUser) return;
 
         const parsedPassword = passwordSchema.safeParse(newPassword);
         if (!parsedPassword.success) {
             setError("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
             return;
-        } else {
-            setError("");
         }
 
         if (newPassword !== newPasswordConfirm) {
@@ -55,7 +54,7 @@ export const PasswordChangeForm = () => {
             return;
         }
 
-        setIsLoading(true);
+        setError("");
         try {
             await updatePassword(auth.currentUser, newPassword);
             await logoutUser(auth, router);

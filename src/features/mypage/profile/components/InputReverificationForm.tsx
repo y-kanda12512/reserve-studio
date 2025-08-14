@@ -29,6 +29,8 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
+
         const parsedPassword = passwordSchema.safeParse(password);
         if (!auth.currentUser?.email) {
             return;
@@ -39,8 +41,8 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
         } else {
             setErrorMessagePassword("");
         }
+
         try {
-            setIsLoading(true);
             const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
             await reauthenticateWithCredential(auth.currentUser, credential);
             setIsReverification(true);

@@ -1,27 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import { app } from "@/libs/firebase/firebaseConfig";
 import { useRouter } from "next/navigation";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
+import clsx from "clsx";
 
 export const Header = () => {
     const auth = getAuth(app);
     const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [isOpen, setIsOpen] = useState(false);
+    const drawerRef = useRef<HTMLDivElement | null>(null);
     const router = useRouter();
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setCurrentUser(user);
-            } else {
-                setCurrentUser(null);
-            }
+            setCurrentUser(user ?? null);
         });
         return unsubscribe;
     }, [auth]);
@@ -37,9 +35,35 @@ export const Header = () => {
         }
     };
 
+    const openMenu = useCallback(() => {
+        setIsOpen(true);
+    }, []);
+
+    const closeMenu = useCallback(() => {
+        setIsOpen(false);
+    }, []);
+
+    useEffect(() => {
+        const body = document.body;
+        if (isOpen) {
+            body.classList.add("no-scroll");
+        } else {
+            body.classList.remove("no-scroll");
+        }
+        return () => {
+            body.classList.remove("no-scroll");
+        };
+    }, [isOpen]);
+
+    const onDrawerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        const target = e.target as HTMLElement;
+        if (target.closest("a, button")) {
+            closeMenu();
+        }
+    };
+
     return (
         <>
-            <Script src="/js/drawerAnimation.js" strategy="afterInteractive" />
             <header className="w-full fixed left-0 top-0 bg-[rgba(0,0,0,0.85)] z-[100]">
                 <div className="flex justify-between items-center py-[9px] px-[24px] lg:px-[14px]">
                     <Link href="/" className="text-white transition-opacity duration-300 ease hover:opacity-70">
@@ -89,24 +113,24 @@ export const Header = () => {
                             </ul>
                         )}
                     </nav>
-                    <button className="drawer__icon lg:hidden">
+                    <button className="lg:hidden" onClick={openMenu}>
                         <Image className="w-6 h-4" width={24} height={16} src="/common/drawerOpenIcon.png" alt="ドロワーアイコン" />
                     </button>
                 </div>
             </header>
 
-            <div className="drawer-background w-full h-full fixed top-0 right-0 bg-black bg-opacity-40 z-[101] invisible opacity-0 transition-all duration-300 ease"></div>
+            <div className={clsx("w-full h-full fixed top-0 right-0 bg-black bg-opacity-40 z-[101] transition-all duration-300 ease", isOpen ? "visible opacity-100 block" : "invisible opacity-0 pointer-events-none")} onClick={closeMenu} />
 
-            <div className="drawer w-full h-full max-w-[378px] fixed top-0 right-0 bg-black z-[102] transform translate-x-full transition-transform duration-300 ease">
+            <div id="drawer" ref={drawerRef} className={clsx("w-full h-full max-w-[378px] fixed top-0 right-0 bg-black z-[102] transform transition-transform duration-300 ease", isOpen ? "translate-x-0" : "translate-x-full")} onClick={onDrawerClick}>
                 <div className="flex justify-between items-center pt-[40px] pr-[29px] pb-[24px] pl-[14px]">
                     <Link href="/">
                         <Image className="object-contain w-[194px] h-[58px]" width={194} height={58} src="/common/blastOut.png" alt="BlastOut" />
                     </Link>
-                    <button className="drawer__head-close">
+                    <button onClick={closeMenu}>
                         <Image className="w-4 h-4" width={16} height={16} src="/common/drawerCloseIcon.png" alt="バツ印アイコン" />
                     </button>
                 </div>
-                <div className="drawer__body">
+                <div>
                     {currentUser ? (
                         <>
                             <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">

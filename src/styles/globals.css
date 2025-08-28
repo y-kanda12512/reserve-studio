@@ -9,15 +9,6 @@ body.no-scroll {
     overflow: hidden;
 }
 
-/* ドロワーアイコン */
-.drawer.js-show {
-    transform: translateX(0);
-}
-.drawer-background.js-show {
-    opacity: 1;
-    visibility: visible;
-    display: block;
-}
 .submit-area.js-show {
     opacity: 1;
     visibility: visible;

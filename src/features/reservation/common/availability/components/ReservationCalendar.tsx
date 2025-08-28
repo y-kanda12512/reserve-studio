@@ -44,7 +44,7 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
             const dateStr = el.getAttribute("data-date");
             if (!dateStr) return;
             const isHoliday = holidays.some((holiday) => holiday === getWeekdayEn(dateStr));
-            const isUnReleaseDate = dateStr <= releaseDateYmd && now < releaseDate;
+            const isUnReleaseDate = releaseDateYmd <= dateStr && now < releaseDate;
 
             return (dateStr && dateStr < today) || isHoliday || isUnReleaseDate;
         });
@@ -68,7 +68,7 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
             })
             .replace(/\//g, "-");
 
-        if (clickedDate <= releaseDateYmd && now < releaseDate) {
+        if (releaseDateYmd <= clickedDate && now < releaseDate) {
             return true;
         }
 

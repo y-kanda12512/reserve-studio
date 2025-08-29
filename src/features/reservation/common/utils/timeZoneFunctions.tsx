@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import { EndTimeSlot } from "../availability/types/endTimeSlots";
 
 // 部屋ごとの予約可能な時間を出力する
-export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: string) => {
+export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: number) => {
     // まず営業時間から予約の可能な時間を配列で割り出す
     // 出力の単位はavailableStartMinuteで選択された値
     const reservableBusinessHours = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, availableStartMinute);
@@ -17,9 +17,8 @@ export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHou
 };
 
 // 営業時間から予約可能な時間を算出する
-export const generateTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, timeUnit: string): Date[] => {
-    const plusMinutes = parseInt(timeUnit, 10);
-    if (!Number.isFinite(plusMinutes) || plusMinutes <= 0) return [];
+export const generateTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, intervalMinutes: number): Date[] => {
+    if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) return [];
 
     const slots: Date[] = [];
     let cur = dayjs(operatingHourStartDate);
@@ -27,7 +26,7 @@ export const generateTimeSlots = (operatingHourStartDate: Date, operatingHourEnd
 
     while (cur.isBefore(end) || cur.isSame(end)) {
         slots.push(cur.toDate());
-        cur = cur.add(plusMinutes, "minute");
+        cur = cur.add(intervalMinutes, "minute");
     }
 
     return slots;

@@ -51,6 +51,7 @@ export const GoogleAuthButton = ({ auth }: Props) => {
             if (currentReservationUrl) {
                 router.push(currentReservationUrl);
             } else {
+                await new Promise((resolve) => setTimeout(resolve, 500));
                 router.push("/mypage/profile");
             }
 

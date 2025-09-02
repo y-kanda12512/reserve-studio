@@ -331,11 +331,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
     useEffect(() => {
         if (isPostUserLoading) return;
-        if (!user) {
-            router.push("/signup");
-            return;
-        }
-
         if (user) {
             setFormData((prev) => ({
                 ...prev,
@@ -383,12 +378,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     return;
                 }
 
-                if (!auth.currentUser) {
-                    router.push("/signup");
-                    return;
-                }
-
-                const isSocial = auth.currentUser.providerData.some((p) => p.providerId !== "password");
+                const isSocial = auth.currentUser?.providerData.some((p) => p.providerId !== "password");
 
                 if (isSocial) {
                     toast.success("認証が完了しました。");

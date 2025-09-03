@@ -330,7 +330,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     }, [auth]);
 
     useEffect(() => {
-        if (isPostUserLoading) return;
         if (user) {
             setFormData((prev) => ({
                 ...prev,
@@ -338,7 +337,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                 email: user.email ?? "",
             }));
         }
-    }, [isPostUserLoading]);
+    }, [user]);
 
     useEffect(() => {
         const completeSignIn = async () => {

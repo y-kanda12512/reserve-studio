@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getAuth, PhoneAuthProvider } from "firebase/auth";
 import { app } from "@/libs/firebase/firebaseConfig";
-import { InputReverification } from "./InputReverificationForm";
 import { InputFieldLarge } from "@/components/elements/form";
 import { z } from "zod";
 import { TwoFactorForm } from "./TwoFactorForm";
@@ -20,7 +19,6 @@ export const PhoneNumberChangeForm = () => {
     const auth = getAuth(app);
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
-    const [isReverification, setIsReverification] = useState(false);
     const [isTwoFactor, setIsTwoFactor] = useState(false);
     const [newPhoneNumber, setNewPhoneNumber] = useState("");
     const [error, setError] = useState("");
@@ -76,9 +74,7 @@ export const PhoneNumberChangeForm = () => {
 
     return (
         <>
-            {!isReverification ? (
-                <InputReverification label="電話番号" setIsReverification={setIsReverification} />
-            ) : !isTwoFactor ? (
+            {!isTwoFactor ? (
                 <TwoFactorForm onSuccess={() => setIsTwoFactor(true)} />
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-xl mx-auto px-4 py-8">

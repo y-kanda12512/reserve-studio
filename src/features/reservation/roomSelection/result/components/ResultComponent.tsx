@@ -39,7 +39,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const [clientSecret, setClientSecret] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const formattedDate = useMemo(() => {
-        return reservationData.selectedDate ? formatSelectedDate(reservationData.selectedDate) : "--年--月--日(--";
+        return reservationData.selectedDate ? formatSelectedDate(reservationData.selectedDate) : "--年--月--日(--)";
     }, [reservationData.selectedDate]);
 
     useEffect(() => {

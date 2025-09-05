@@ -407,18 +407,18 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             <p className="mt-[24px] text-center text-[14px] font-semibold lg:mt-[48px] lg:text-[24px]">新規ユーザー登録</p>
             <p className="mt-[14px] text-center text-[14px] lg:mt-[8px]">必要事項を入力してください</p>
             {errorMessage && <p className="mt-[14px] text-center text-[14px] text-red-600 lg:mt-[8px]">{errorMessage}</p>}
-            <form onSubmit={handleSubmit} className="mt-[38px]">
+            <form autoComplete="on" onSubmit={handleSubmit} className="mt-[38px]">
                 <div className="flex flex-col gap-y-[14px] lg:gap-y-0 lg:border lg:border-lightGray4">
                     {/* お名前 */}
                     <SignupProfileRecord label="お名前">
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
                             <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">姓</div>
-                                <InputField type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="田中" error={errors.lastName} />
+                                <InputField type="text" name="lastName" autoComplete="family-name" value={formData.lastName} onChange={handleChange} placeholder="田中" error={errors.lastName} />
                             </div>
                             <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">名</div>
-                                <InputField type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="太郎" error={errors.firstName} />
+                                <InputField type="text" name="firstName" autoComplete="given-name" value={formData.firstName} onChange={handleChange} placeholder="太郎" error={errors.firstName} />
                             </div>
                         </div>
                     </SignupProfileRecord>
@@ -428,11 +428,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         <div className="flex justify-between gap-x-[calc((14/354)*100%)] lg:flex-row lg:gap-4 lg:justify-start">
                             <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">セイ</div>
-                                <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" error={errors.lastNameKana} />
+                                <InputField type="text" name="lastNameKana" autoComplete="off" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" error={errors.lastNameKana} />
                             </div>
                             <div className="w-full">
                                 <div className="hidden lg:block w-[40px]">メイ</div>
-                                <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" error={errors.firstNameKana} />
+                                <InputField type="text" name="firstNameKana" autoComplete="off" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" error={errors.firstNameKana} />
                             </div>
                         </div>
                     </SignupProfileRecord>
@@ -441,7 +441,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     <SignupProfileRecord label="生年月日">
                         <div className="flex gap-x-2 lg:gap-x-4">
                             <div className="flex items-center gap-x-2">
-                                <SelectField name="birth-year" value={formData.dateOfBirth.split("-")[0]} onChange={(e) => handleDobChange("year", e.target.value)}>
+                                <SelectField name="birth-year" autoComplete="bday-year" value={formData.dateOfBirth.split("-")[0]} onChange={(e) => handleDobChange("year", e.target.value)}>
                                     <option value="">--</option>
                                     {Array.from({ length: 100 }, (_, i) => 2025 - i).map((year) => (
                                         <option key={year} value={String(year)}>
@@ -452,7 +452,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                                 年
                             </div>
                             <div className="flex items-center gap-x-2">
-                                <SelectField name="birth-month" value={formData.dateOfBirth.split("-")[1]} onChange={(e) => handleDobChange("month", e.target.value)}>
+                                <SelectField name="birth-month" autoComplete="bday-month" value={formData.dateOfBirth.split("-")[1]} onChange={(e) => handleDobChange("month", e.target.value)}>
                                     <option value="">--</option>
                                     {[...Array(12)].map((_, i) => {
                                         const month = String(i + 1).padStart(2, "0");
@@ -466,7 +466,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                                 月
                             </div>
                             <div className="flex items-center gap-x-2">
-                                <SelectField name="birth-day" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
+                                <SelectField name="birth-day" autoComplete="bday-day" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
                                     <option value="">--</option>
                                     {[...Array(31)].map((_, i) => {
                                         const day = String(i + 1).padStart(2, "0");
@@ -486,9 +486,9 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     {/* 性別 */}
                     <SignupProfileRecord label="性別">
                         <div className="flex items-center gap-x-4">
-                            <RadioField label="男性" name="gender" value="1" onChange={handleChange} />
-                            <RadioField label="女性" name="gender" value="2" onChange={handleChange} />
-                            <RadioField label="選択なし" name="gender" value="3" onChange={handleChange} />
+                            <RadioField label="男性" name="gender" autoComplete="sex" value="1" onChange={handleChange} />
+                            <RadioField label="女性" name="gender" autoComplete="sex" value="2" onChange={handleChange} />
+                            <RadioField label="選択なし" name="gender" autoComplete="sex" value="3" onChange={handleChange} />
                         </div>
                         {errors.gender && <p className="text-textAttention text-xs mt-1">{errors.gender}</p>}
                     </SignupProfileRecord>
@@ -497,7 +497,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     <SignupProfileRecord label="郵便番号">
                         <div className="flex items-start flex-col justify-between gap-y-2 lg:flex-row lg:justify-start lg:gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
+                                <InputField type="text" name="postalCode" autoComplete="postal-code" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
                                 <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
                                 <p className="text-textAttention text-xs mt-1">{errors.postalCode}</p>
                             </div>
@@ -507,7 +507,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 都道府県 */}
                     <SignupProfileRecord label="都道府県">
-                        <SelectField name="prefectureCode" value={formData.prefectureCode} onChange={(e) => setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }))} error={errors.prefectureCode} className="max-w-[180px]">
+                        <SelectField name="prefectureCode" autoComplete="address-level1" value={formData.prefectureCode} onChange={(e) => setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }))} error={errors.prefectureCode} className="max-w-[180px]">
                             <option value="">--</option>
                             {prefectures?.map((prefecture) => (
                                 <option key={prefecture.code} value={String(prefecture.code)}>
@@ -519,35 +519,35 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 市区町村郡 */}
                     <SignupProfileRecord label="市区町村郡">
-                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="新宿区" error={errors.city} />
+                        <InputField type="text" name="city" autoComplete="address-level2" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="新宿区" error={errors.city} />
                     </SignupProfileRecord>
 
                     {/* 町域・番地 */}
                     <SignupProfileRecord label="町域・番地">
-                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="西新宿3丁目7-30" error={errors.streetAddress} />
+                        <InputField type="text" name="streetAddress" autoComplete="address-line1" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="西新宿3丁目7-30" error={errors.streetAddress} />
                     </SignupProfileRecord>
 
                     {/* 建物名 */}
                     <SignupProfileRecord label="建物名">
-                        <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
+                        <InputField type="text" name="building" autoComplete="address-line2" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
                     </SignupProfileRecord>
 
                     {/* メールアドレス */}
                     <SignupProfileRecord label="メールアドレス">
-                        <p>{auth.currentUser?.email && auth.currentUser.email}</p>
+                        <InputField type="email" name="email" autoComplete="email" value={auth.currentUser?.email ?? ""} onChange={() => {}} readOnly />
                     </SignupProfileRecord>
 
                     {/* パスワード */}
                     {!socialLoginFlag && (
                         <SignupProfileRecord label="パスワード">
-                            <InputField type="password" name="password" value={formData.password} onChange={handleChange} placeholder="新しいパスワード" error={errors.password} />
+                            <InputField type="password" name="password" autoComplete="new-password" value={formData.password} onChange={handleChange} placeholder="新しいパスワード" error={errors.password} />
                             <p className="mt-2 text-darkGray7 text-[11px] lg:text-[16px]">半角の英字と数字を含む8文字以上の文字列</p>
                         </SignupProfileRecord>
                     )}
 
                     {/* 電話番号 */}
                     <SignupProfileRecord label="電話番号">
-                        <InputField type="text" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} placeholder="例） 0123456789" error={errors.phoneNumber} />
+                        <InputField type="text" name="phoneNumber" autoComplete="tel" value={formData.phoneNumber} onChange={handleChange} placeholder="例） 0123456789" error={errors.phoneNumber} />
                     </SignupProfileRecord>
                 </div>
                 <p className="mt-6 text-[14px] lg:text-[16px] lg:mt-10">

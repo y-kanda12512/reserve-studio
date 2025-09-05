@@ -297,14 +297,14 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                             <div className="w-full">
                                 <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">姓</p>
-                                    <InputField type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="田中" />
+                                    <InputField type="text" name="lastName" autoComplete="family-name" value={formData.lastName} onChange={handleChange} placeholder="田中" />
                                     {errors.lastName && <p className="text-textAttention text-xs mt-1">{errors.lastName}</p>}
                                 </div>
                             </div>
                             <div className="w-full">
                                 <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">名</p>
-                                    <InputField type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="太郎" />
+                                    <InputField type="text" name="firstName" autoComplete="given-name" value={formData.firstName} onChange={handleChange} placeholder="太郎" />
                                 </div>
                                 {errors.firstName && <p className="text-textAttention text-xs mt-1">{errors.firstName}</p>}
                             </div>
@@ -315,14 +315,14 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                             <div className="w-full">
                                 <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">セイ</p>
-                                    <InputField type="text" name="lastNameKana" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" />
+                                    <InputField type="text" name="lastNameKana" autoComplete="off" value={formData.lastNameKana} onChange={handleChange} placeholder="タナカ" />
                                 </div>
                                 {errors.lastNameKana && <p className="text-textAttention text-xs mt-1">{errors.lastNameKana}</p>}
                             </div>
                             <div className="w-full">
                                 <div className="w-full flex items-start flex-col gap-y-2 lg:items-center lg:flex-row lg:gap-x-2">
                                     <p className="w-[28px] shrink-0">メイ</p>
-                                    <InputField type="text" name="firstNameKana" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" />
+                                    <InputField type="text" name="firstNameKana" autoComplete="off" value={formData.firstNameKana} onChange={handleChange} placeholder="タロウ" />
                                 </div>
                                 {errors.firstNameKana && <p className="text-textAttention text-xs mt-1">{errors.firstNameKana}</p>}
                             </div>
@@ -332,7 +332,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                         <div className="flex items-center gap-x-4">
                             <div className="flex gap-x-2 lg:gap-x-4">
                                 <div className="flex items-center gap-x-2">
-                                    <SelectField name="birth-year" value={formData.dateOfBirth.split("-")[0]} onChange={(e) => handleDobChange("year", e.target.value)}>
+                                    <SelectField name="birth-year" autoComplete="bday-year" value={formData.dateOfBirth.split("-")[0]} onChange={(e) => handleDobChange("year", e.target.value)}>
                                         <option value="">--</option>
                                         {Array.from({ length: 100 }, (_, i) => 2025 - i).map((year) => (
                                             <option key={year} value={String(year)}>
@@ -343,7 +343,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                                     年
                                 </div>
                                 <div className="flex items-center gap-x-2">
-                                    <SelectField name="birth-month" value={formData.dateOfBirth.split("-")[1]} onChange={(e) => handleDobChange("month", e.target.value)}>
+                                    <SelectField name="birth-month" autoComplete="bday-month" value={formData.dateOfBirth.split("-")[1]} onChange={(e) => handleDobChange("month", e.target.value)}>
                                         <option value="">--</option>
                                         {[...Array(12)].map((_, i) => {
                                             const month = String(i + 1).padStart(2, "0");
@@ -357,7 +357,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                                     月
                                 </div>
                                 <div className="flex items-center gap-x-2">
-                                    <SelectField name="birth-day" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
+                                    <SelectField name="birth-day" autoComplete="bday-day" value={formData.dateOfBirth.split("-")[2]} onChange={(e) => handleDobChange("day", e.target.value)}>
                                         <option value="">--</option>
                                         {[...Array(31)].map((_, i) => {
                                             const day = String(i + 1).padStart(2, "0");
@@ -376,16 +376,16 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                     </ProfileInfoRow>
                     <ProfileInfoRow label="性別">
                         <div className="flex items-center gap-x-4">
-                            <RadioField label="男性" name="gender" value="1" onChange={handleChange} checked={formData.gender === "1"} />
-                            <RadioField label="女性" name="gender" value="2" onChange={handleChange} checked={formData.gender === "2"} />
-                            <RadioField label="選択なし" name="gender" value="3" onChange={handleChange} checked={formData.gender === "3"} />
+                            <RadioField label="男性" name="gender" autoComplete="sex" value="1" onChange={handleChange} checked={formData.gender === "1"} />
+                            <RadioField label="女性" name="gender" autoComplete="sex" value="2" onChange={handleChange} checked={formData.gender === "2"} />
+                            <RadioField label="選択なし" name="gender" autoComplete="sex" value="3" onChange={handleChange} checked={formData.gender === "3"} />
                             {errors.gender && <p className="text-textAttention text-xs mt-1">{errors.gender}</p>}
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="郵便番号">
                         <div className="flex items-start flex-col justify-between gap-y-2 lg:flex-row lg:justify-start lg:gap-x-6">
                             <div>
-                                <InputField type="text" name="postalCode" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
+                                <InputField type="text" name="postalCode" autoComplete="postal-code" value={formData.postalCode} onChange={handlePostalInput} placeholder="1234567" className="max-w-[180px]" />
                                 <p className="text-textAttention text-xs mt-1">{postalCodeError}</p>
                                 <p className="text-textAttention text-xs mt-1">{errors.postalCode}</p>
                             </div>
@@ -396,6 +396,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                         <div className="flex items-center justify-between gap-x-2">
                             <SelectField
                                 name="prefectureCode"
+                                autoComplete="address-level1"
                                 value={formData.prefectureCode}
                                 onChange={(e) => {
                                     setFormData((prev) => ({ ...prev, prefectureCode: e.target.value }));
@@ -413,16 +414,16 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="市区町村郡">
-                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="新宿区" error={errors.city} />
+                        <InputField type="text" name="city" autoComplete="address-level2" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="新宿区" error={errors.city} />
                     </ProfileInfoRow>
                     <ProfileInfoRow label="町域・番地">
-                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="西新宿3丁目7-30" error={errors.streetAddress} />
+                        <InputField type="text" name="streetAddress" autoComplete="address-line1" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="西新宿3丁目7-30" error={errors.streetAddress} />
                     </ProfileInfoRow>
                     <ProfileInfoRow label="建物名">
-                        <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
+                        <InputField type="text" name="building" autoComplete="address-line2" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
                     </ProfileInfoRow>
                     <ProfileInfoRow label="配信用メールアドレス">
-                        <InputField type="email" name="email" value={formData.email} onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))} placeholder="gio@blastout.com" error={errors.email} />
+                        <InputField type="email" name="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))} placeholder="gio@blastout.com" error={errors.email} />
                     </ProfileInfoRow>
                 </div>
             </div>

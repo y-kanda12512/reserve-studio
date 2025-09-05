@@ -519,12 +519,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                     {/* 市区町村郡 */}
                     <SignupProfileRecord label="市区町村郡">
-                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="東京都" error={errors.city} />
+                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="新宿区" error={errors.city} />
                     </SignupProfileRecord>
 
                     {/* 町域・番地 */}
                     <SignupProfileRecord label="町域・番地">
-                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="新宿区西新宿3丁目7-30" error={errors.streetAddress} />
+                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="西新宿3丁目7-30" error={errors.streetAddress} />
                     </SignupProfileRecord>
 
                     {/* 建物名 */}

@@ -413,10 +413,10 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="市区町村郡">
-                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="東京都" error={errors.city} />
+                        <InputField type="text" name="city" value={formData.city} onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))} placeholder="新宿区" error={errors.city} />
                     </ProfileInfoRow>
                     <ProfileInfoRow label="町域・番地">
-                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="新宿区西新宿3丁目7-30" error={errors.streetAddress} />
+                        <InputField type="text" name="streetAddress" value={formData.streetAddress} onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))} placeholder="西新宿3丁目7-30" error={errors.streetAddress} />
                     </ProfileInfoRow>
                     <ProfileInfoRow label="建物名">
                         <InputField type="text" name="building" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />

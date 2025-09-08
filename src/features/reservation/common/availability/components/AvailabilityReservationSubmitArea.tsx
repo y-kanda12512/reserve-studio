@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
-import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 import { Button } from "@/components/elements/button";
+import { ReservationSubmitComponent } from "../../components/ReservationSubmitComponent";
 
 type Props = {
     isReservable: boolean;
@@ -14,8 +14,6 @@ export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }
     const { reservationData } = useReservationContext();
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
-    useSubmitAreaObserver();
-
     useEffect(() => {
         if (reservationData.selectedDate !== "" && reservationData.startTime && reservationData.endTime && reservationData.participantCount !== 0 && reservationData.rentalAmount !== 0 && isReservable) {
             setIsDisabled(false);
@@ -25,14 +23,12 @@ export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }
     }, [reservationData.selectedDate, reservationData.startTime, reservationData.endTime, reservationData.participantCount, reservationData.rentalAmount]);
 
     return (
-        <div className="submit-area res-info-form__submit-area fixed bottom-0 left-0 w-full bg-white opacity-0 transition-all duration-300 ease-linear z-[100] js-show:opacity-100 js-show">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-y-5 lg:gap-y-0 lg:gap-x-5 p-5 lg:px-5 lg:py-10 max-w-[800px] mx-auto border-accent">
-                <div className="w-full">
-                    <Button onClick={handleSubmit} isDisabled={isDisabled} onContextMenu={(e) => e.preventDefault()}>
-                        選択の日付で予約する
-                    </Button>
-                </div>
+        <ReservationSubmitComponent>
+            <div className="w-full">
+                <Button onClick={handleSubmit} isDisabled={isDisabled} onContextMenu={(e) => e.preventDefault()}>
+                    選択の日付で予約する
+                </Button>
             </div>
-        </div>
+        </ReservationSubmitComponent>
     );
 };

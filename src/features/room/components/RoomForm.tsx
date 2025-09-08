@@ -5,12 +5,10 @@ import { RoomDetail } from "@/features/entries/room/types";
 import { StoreDetail } from "@/features/entries/store/types";
 import { PictureSlider } from "@/components/elements/form/PictureSlider";
 import { useRouter } from "next/navigation";
-import { useSubmitAreaObserver } from "@/hooks/useSubmitAreaObserver";
 import { formatBusinessHours } from "@/features/reservation/common/utils/formatBusinessHours";
 
 export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDetail; currentRoom: RoomDetail }) => {
     const router = useRouter();
-    useSubmitAreaObserver();
 
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
     const fullAddress = `${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}${currentStore.addressLine2}`;
@@ -77,8 +75,8 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                         </div>
                     </section>
                 </div>
-                <div className="submit-area fixed w-full p-4 border-t border-lightGray4 bg-white transition-all duration-300 ease-linear z-50 bottom-0 left-0 opacity-0 lg:opacity-1 lg:static lg:border-none lg:transition-none lg:p-0 lg:w-1/3">
-                    <div className="flex lg:block">
+                <div className="w-full p-4 border-t border-lightGray4 bg-white lg:border-none lg:p-0 lg:w-1/3">
+                    <div className="flex lg:flex-col lg:gap-y-6">
                         <div className="w-full">
                             <div className="mt-2 flex items-center space-x-2">
                                 <h2 className="text-base lg:text-md">部屋</h2>
@@ -91,11 +89,9 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                             </div>
                         </div>
                         <div className="w-full">
-                            <div className="mt-2 flex justify-end lg:justify-center">
-                                <Button onClick={handleSubmit} isAuthPage={true}>
-                                    予約へ進む
-                                </Button>
-                            </div>
+                            <Button onClick={handleSubmit} isAuthPage={true}>
+                                予約へ進む
+                            </Button>
                         </div>
                     </div>
                 </div>

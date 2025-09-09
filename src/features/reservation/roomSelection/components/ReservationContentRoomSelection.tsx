@@ -22,7 +22,7 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
 
     const selectRoomButton = (roomId: string) => {
         setRoomId(roomId);
-        setReservationData({ startTime: "", startTimeOnly: "", endTime: "", endTimeOnly: "", participantCount: 1, rentalAmount: 0, packName: null, packId: "", regularAmount: 0 });
+        setReservationData({ startTime: "", startTimeOnly: "", endTime: "", endTimeOnly: "", participantCount: 1, rentalAmount: 0, packName: null, packId: null, regularAmount: 0 });
     };
 
     const hideHeaderRoutes = ["result", "thanks"];

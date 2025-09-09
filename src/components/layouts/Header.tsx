@@ -64,7 +64,7 @@ export const Header = () => {
 
     return (
         <>
-            <header className="w-full fixed left-0 top-0 bg-[rgba(0,0,0,0.85)] z-[999]">
+            <header className="w-full fixed left-0 top-0 bg-[rgba(0,0,0,0.85)] z-[101]">
                 <div className="flex justify-between items-center py-[9px] px-[24px] lg:px-[14px]">
                     <Link href="/" className="text-white transition-opacity duration-300 ease hover:opacity-70">
                         <Image src="/common/blastOut.png" alt="Blast Out" width={105} height={32} className="rounded-lg shadow-lg w-[105px] h-[32px] object-contain lg:w-[125px] lg:h-[38px]" />
@@ -77,20 +77,25 @@ export const Header = () => {
                                         ヘルプ
                                     </Link>
                                 </li> */}
-                                <li>
-                                    <Link href="/mypage/reservations" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
-                                        予約確認
-                                    </Link>
-                                </li>
                                 {/* <li>
                                     <Link href="/history" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         閲覧履歴
                                     </Link>
                                 </li> */}
                                 <li>
+                                    <Link href="/mypage/reservations" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        予約確認
+                                    </Link>
+                                </li>
+                                <li>
                                     <Link href="/mypage/profile" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         マイページ
                                     </Link>
+                                </li>
+                                <li>
+                                    <button onClick={handleLogout} className="text-white transition-colors duration-300 ease hover:text-lightGray1">
+                                        ログアウト
+                                    </button>
                                 </li>
                             </ul>
                         ) : (

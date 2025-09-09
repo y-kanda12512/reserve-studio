@@ -6,19 +6,19 @@ export type ReservationData = {
     // 選択日付（YYYY-MM-DD形式）
     selectedDate: string;
     // 予約開始時刻
-    startTime?: string;
+    startTime: string;
     // 予約終了時刻
-    endTime?: string;
+    endTime: string;
     // 予約人数
     participantCount: number;
     // パック名
-    packName?: string | null;
+    packName: string | null;
     // パックID
     packId: string | null;
     // 予約開始時刻（HH:MMの形式）
-    startTimeOnly?: string;
+    startTimeOnly: string;
     // 予約終了時刻（HH:MMの形式）
-    endTimeOnly?: string;
+    endTimeOnly: string;
     // オプション機材リスト
     options: ReservationOption[];
     // 支払い方法

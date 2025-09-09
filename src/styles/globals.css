@@ -9,12 +9,6 @@ body.no-scroll {
     overflow: hidden;
 }
 
-.submit-area.js-show {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-}
-
 /* オプション選択画面 */
 .js-details[open] .res-info-form__option-title::before {
     transform: rotate(0deg) translateY(-50%);

@@ -10,7 +10,7 @@ export const defaultData: ReservationData = {
     endTime: "",
     participantCount: 1,
     packName: null,
-    packId: "",
+    packId: null,
     startTimeOnly: "",
     endTimeOnly: "",
     options: [],

@@ -105,9 +105,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const isWithinDelay = useCallback(
         (slotDate: Date) => {
             const diffMs = slotDate.getTime() - Date.now();
-            return diffMs >= 0 && diffMs <= (currentStore?.phoneIconDisplayDelayTime ?? 0) * 60 * 1000;
+            return diffMs >= 0 && diffMs <= (currentStore?.webReservationDeadlineMinutes ?? 0) * 60 * 1000;
         },
-        [currentStore?.phoneIconDisplayDelayTime]
+        [currentStore?.webReservationDeadlineMinutes]
     );
 
     // 終了時間の候補を出力
@@ -343,7 +343,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 .filter((date) => date >= operatingHourStartDate && date <= operatingHourEndDate && (!isToday || date >= currentTime))
                 .map((date): StartTimeSlot => {
                     const isReservable = reservableSlots.some((slot) => slot.getTime() === date.getTime());
-                    const shouldShowTel = currentStore?.isShowPhoneIcon && isReservable && isWithinDelay(date);
+                    const shouldShowTel = currentStore?.phoneIconVisible && isReservable && isWithinDelay(date);
                     const status: SlotStatus = !isReservable ? "unavailable" : shouldShowTel ? "tel" : "available";
 
                     return {
@@ -504,7 +504,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                         ...new Set(
                                             startTimeSlots
                                                 .slice(0, -1)
-                                                .filter(({ date, status }) => status !== "unavailable" && !isWithinDelay(date))
+                                                .filter((slot) => slot.status !== "unavailable" && !isWithinDelay(slot.date))
                                                 .map(({ time }) => time.split(":")[0])
                                         ),
                                     ].map((hour) => (
@@ -531,7 +531,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     ) : (
                                         <>
                                             <option value="--">--</option>
-                                            {[...new Set(startTimeSlots.filter((slot) => slot.status !== "unavailable" && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
+                                            {[...new Set(startTimeSlots.filter((slot) => slot.status !== "unavailable" && !isWithinDelay(slot.date) && slot.time.split(":")[0] === reservationStartHour).map(({ time }) => time.split(":")[1]))]
                                                 .sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
                                                 .map((minute) => (
                                                     <option key={minute} value={minute}>

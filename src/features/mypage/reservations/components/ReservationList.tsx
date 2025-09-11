@@ -88,7 +88,7 @@ export const ReservationList = ({ reservations }: Props) => {
 
     return (
         <>
-            <div className="flex justify-end items-center gap-x-2.5 mt-1 text-darkGray2 text-sm font-light">
+            <div className="flex justify-end items-center gap-x-2.5 mt-2 text-darkGray2 text-sm font-light">
                 <div className="text-darkGray2 text-sm font-light">表示期間：</div>
                 <div className="relative w-fit h-fit text-darkGray2 text-sm font-light before:content-[''] before:absolute before:top-1/2 before:right-[2px] before:-translate-y-1/2 before:z-10 before:w-0 before:h-0 before:border-solid before:border-t-[7px] before:border-r-[5.5px] before:border-b-0 before:border-l-[5.5px] before:border-t-black before:border-r-transparent before:border-b-transparent before:border-l-transparent">
                     <select onChange={handleChangePeriod} className="pt-1 pr-[19px] pb-1 pl-1 border-none appearance-none bg-transparent">

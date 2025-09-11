@@ -1,10 +1,10 @@
 "use client";
 
 type Props = {
-    isLoading: boolean;
+    isLoading?: boolean;
 };
 
-export const Spinner = ({ isLoading }: Props) => {
+export const Spinner = ({ isLoading = true }: Props) => {
     if (!isLoading) return null;
 
     return (

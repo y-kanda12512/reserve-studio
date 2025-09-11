@@ -1,6 +1,16 @@
 // import Image from "next/image";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-export default function Home() {
+export default async function Home() {
+    const cookieStore = await cookies();
+    const userId = cookieStore.get("userId")?.value;
+    if (userId) {
+        redirect("/mypage/profile");
+    } else {
+        redirect("/login");
+    }
+
     // const areaButtons = [
     //     { img: "/top/tokyo.png", alt: "東京都", label: "東京都" },
     //     { img: "/top/tokyo.png", alt: "東京都", label: "東京都" },

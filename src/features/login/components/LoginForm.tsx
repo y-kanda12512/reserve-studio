@@ -79,6 +79,7 @@ export const LoginForm = () => {
             const data = await getUserExists(user.uid, idToken);
 
             if (data === null) {
+                toast.warning("会員情報が入力されていません\n会員情報を登録してください");
                 router.push("/signup/information");
                 return;
             }

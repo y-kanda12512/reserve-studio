@@ -1,11 +1,11 @@
 import { Breadcrumbs } from "@/components/elements/breadcrumbs/Breadcrumbs";
-import { getUserBasicProfile, getUserFullName } from "@/features/entries/user/api";
+import { Spinner } from "@/components/elements/spinner/Spinner";
+import { MypageHeader } from "@/features/mypage/components/MypageHeader";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
-import { MypageProvider } from "@/features/mypage/contexts/MypageContext";
-import { MypageHeadTitleComponent } from "@/features/mypage/profile/components/MypageHeadTitleComponent";
-import { MypageHeadLabels } from "@/features/mypage/profile/types/mypageHeadLabels";
+import { ProfileProviderWrapper } from "@/features/mypage/components/ProfileProviderWrapper";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage": "マイページ",
@@ -22,36 +22,22 @@ const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage/reservations/detail": "予約詳細",
 };
 
-const mypageHeadLabels: MypageHeadLabels = {
-    reservation: "予約情報",
-    profile: "会員情報",
-};
-
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
     if (!userId) redirect("/login");
-    const currentUserInfo = await getUserFullName(userId);
-    const profileData = await getUserBasicProfile(userId);
 
     return (
         <>
             <Breadcrumbs breadcrumbMap={mypageBreadcrumbMap} />
             <div className="flex flex-col lg:flex-row justify-between items-start gap-y-8 mt-6 lg:gap-x-8">
                 <div className="w-full lg:w-[calc(800/1200*100%)]">
-                    <h1 className="text-lg font-semibold text-center lg:text-2xl">
-                        <span>
-                            {currentUserInfo?.lastName}
-                            {currentUserInfo?.firstName}
-                        </span>
-                        <span>
-                            さんの
-                            <MypageHeadTitleComponent mypageHeadLabels={mypageHeadLabels} />
-                        </span>
-                    </h1>
-                    <div className="mt-6">
-                        <MypageProvider profileData={profileData}>{children}</MypageProvider>
-                    </div>
+                    <Suspense fallback={<div className="h-8" />}>
+                        <MypageHeader userId={userId} />
+                    </Suspense>
+                    <Suspense fallback={<Spinner />}>
+                        <ProfileProviderWrapper userId={userId}>{children}</ProfileProviderWrapper>
+                    </Suspense>
                 </div>
                 <MypageSideMenu />
             </div>

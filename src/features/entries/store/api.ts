@@ -2,7 +2,7 @@ import { buildQueryString } from "@/utils/buildQueryString";
 import { StoreDetail, StoreReservationInfo } from "./types";
 
 export const getStoreReservationInfo = async (storeId: string): Promise<StoreReservationInfo> => {
-    const queryString = buildQueryString({ fields: ["id", "name", "hasParking", "phoneNumber", "businessHours", "phoneIconVisible", "webReservationDeadlineMinutes"] });
+    const queryString = buildQueryString({ fields: ["id", "name", "hasParking", "phone", "businessHours", "phoneIconVisible", "webReservationDeadlineMinutes"] });
     const response = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
 
     if (!response.ok) {

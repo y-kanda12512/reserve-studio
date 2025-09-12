@@ -4,7 +4,7 @@ export type StoreReservationInfo = {
     id: string;
     name: string;
     hasParking: boolean;
-    phoneNumber: string;
+    phone: string;
     businessHours: BusinessHours[];
     phoneIconVisible: boolean;
     webReservationDeadlineMinutes: number;

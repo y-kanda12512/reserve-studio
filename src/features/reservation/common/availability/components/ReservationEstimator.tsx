@@ -648,7 +648,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>
                     <div className="flex flex-col items-center justify-center mt-2 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-4">
                         <div className="w-full lg:max-w-[300px]">
-                            <PhoneButton phoneNumber="0120444444" />
+                            <PhoneButton phoneNumber={currentStore?.phone ?? ""} />
                         </div>
                         <div className="w-full lg:max-w-[300px]">
                             <Button

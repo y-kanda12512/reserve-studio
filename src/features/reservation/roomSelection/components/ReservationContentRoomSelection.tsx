@@ -81,7 +81,7 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
                                 ))}
                             </Swiper>
                         ) : (
-                            <></>
+                            <p className="text-center mt-4 lg:mt-8">現在公開中の店舗はありません</p>
                         )
                     ) : (
                         <></>

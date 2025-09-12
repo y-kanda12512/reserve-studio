@@ -3,6 +3,7 @@ import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { formatDateToShortTimeString, getDay, getMonth, getWeekday, getYear } from "@/utils/dateUtils";
 import dayjs from "dayjs";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useState } from "react";
 
@@ -78,9 +79,9 @@ const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, s
                                 </div>
                                 <div className="w-full flex justify-between items-center text-sm">
                                     <div className="flex items-center justify-between gap-x-[20px] w-full">
-                                        <a href="" className="text-accent font-semibold transition-opacity duration-300 ease hover:opacity-70">
+                                        <Link href={`/stores/${storeId}`} className="text-accent font-semibold transition-opacity duration-300 ease hover:opacity-70">
                                             {storeName}
-                                        </a>
+                                        </Link>
                                         <div>{storePhone}</div>
                                     </div>
                                 </div>

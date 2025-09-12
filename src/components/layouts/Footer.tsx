@@ -48,14 +48,14 @@ export const Footer = () => {
                                 <Link href="/" className="block transition-opacity duration-300 hover:opacity-70">
                                     <Image src="/common/blastOut.png" alt="Blast Out" width={125} height={38} className="rounded-lg shadow-lg w-[125px] h-[38px] object-contain lg:w-[160px] lg:h-[40px]" />
                                 </Link>
-                                <div className="flex items-center gap-[14px] lg:hidden">
+                                {/* <div className="flex items-center gap-[14px] lg:hidden">
                                     <Link href="" className="transition-opacity duration-300 hover:opacity-70">
                                         <Image src="/common/x-icon.png" alt="X" width={24} height={24} className="w-6" />
                                     </Link>
                                     <Link href="" className="transition-opacity duration-300 hover:opacity-70">
                                         <Image src="/common/instagramIcon.png" alt="instagram" width={24} height={24} className="w-6" />
                                     </Link>
-                                </div>
+                                </div> */}
                             </div>
                             <ul className="flex flex-wrap gap-x-3 mt-[14px]">
                                 {businessLinks.map(({ text, href }) => (
@@ -71,14 +71,14 @@ export const Footer = () => {
                         <small className="block mt-4 text-[14px] font-light">&copy; GIO Technologies Inc.</small>
                     </div>
 
-                    <div className="hidden lg:flex lg:gap-5">
+                    {/* <div className="hidden lg:flex lg:gap-5">
                         <Link href="" className="transition-opacity duration-300 hover:opacity-70">
                             <Image src="/common/x-icon.png" alt="X" width={32} height={32} className="w-8 h-8 object-contain" />
                         </Link>
                         <Link href="" className="transition-opacity duration-300 hover:opacity-70">
                             <Image src="/common/instagramIcon.png" alt="instagram" width={32} height={32} className="w-8 h-8 object-contain" />
                         </Link>
-                    </div>
+                    </div> */}
                 </div>
             </footer>
         </>

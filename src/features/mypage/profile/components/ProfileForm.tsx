@@ -185,8 +185,8 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
             } else {
                 setPostalCodeError("該当する住所が見つかりませんでした");
             }
-        } catch (error) {
-            const msg = error instanceof Error ? error.message : "住所が取得できませんでした";
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
             setPostalCodeError(msg);
         }
     };
@@ -211,9 +211,9 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
 
         try {
             await fetchAddressByPostalcode(formData.postalCode);
-        } catch (error) {
+        } catch (e) {
             clearZodPostalError();
-            const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
+            const msg = e instanceof Error ? e.message : "該当する住所が見つかりませんでした";
             setPostalCodeError(msg);
             return;
         }

@@ -4,7 +4,7 @@ export async function POST(req: NextRequest) {
     const authHeader = req.headers.get("authorization") || "";
     const body = await req.json();
 
-    const response = await fetch(`${process.env.API_URL}/reservations/estimate`, {
+    const res = await fetch(`${process.env.API_URL}/reservations/estimate`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -13,9 +13,9 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify(body),
     });
 
-    if (!response.ok) {
-        return NextResponse.json({ error: "Internal error" }, { status: response.status });
+    if (!res.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return NextResponse.json(await response.json());
+    return NextResponse.json(await res.json());
 }

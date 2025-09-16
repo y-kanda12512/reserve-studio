@@ -49,9 +49,9 @@ export const PhoneNumberChangeForm = () => {
             const provider = new PhoneAuthProvider(auth);
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
             router.push(`/mypage/profile/phoneNumberChange/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(newPhoneNumber)}`);
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/credential-already-in-use":
                         setError("その電話番号は別のアカウントで使用されています。");
                         break;

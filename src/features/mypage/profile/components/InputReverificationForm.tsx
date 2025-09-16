@@ -45,9 +45,9 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
             const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
             await reauthenticateWithCredential(auth.currentUser, credential);
             setIsReverification(true);
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-credential":
                         setError("パスワードが間違っています。");
                         break;

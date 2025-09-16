@@ -42,9 +42,9 @@ export const TwoFactorSettingForm = () => {
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
 
             router.push(`/mypage/profile/twoFactorSetting/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(phoneNumber)}`);
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-phone-number":
                         setError("電話番号の形式が正しくありません。");
                         break;

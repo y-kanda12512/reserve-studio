@@ -2,14 +2,14 @@ import { EstimateRequestBody } from "@/features/reservation/common/availability/
 import { Estimate } from "./types";
 
 export const postEstimate = async (estimateRequestBody: EstimateRequestBody): Promise<Estimate> => {
-    const response = await fetch("/api/reservations/estimate", {
+    const res = await fetch("/api/reservations/estimate", {
         method: "POST",
         body: JSON.stringify(estimateRequestBody),
     });
 
-    if (!response.ok) {
-        throw new Error(`Failed to post estimate: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to post estimate: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };

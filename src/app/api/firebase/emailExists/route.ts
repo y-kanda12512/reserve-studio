@@ -13,11 +13,11 @@ export async function POST(req: NextRequest) {
     try {
         await adminAuth.getUserByEmail(email);
         return NextResponse.json({ exists: true });
-    } catch (error: unknown) {
-        if (error instanceof FirebaseAuthError && error.code === "auth/user-not-found") {
+    } catch (e: unknown) {
+        if (e instanceof FirebaseAuthError && e.code === "auth/user-not-found") {
             return NextResponse.json({ exists: false });
         }
-        console.error("Admin SDK error:", error);
+        console.error("Admin SDK error:", e);
         return NextResponse.json({ error: "Internal Error" }, { status: 500 });
     }
 }

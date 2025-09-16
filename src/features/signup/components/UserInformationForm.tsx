@@ -223,8 +223,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             } else {
                 setPostalCodeError("該当する住所が見つかりませんでした");
             }
-        } catch (error) {
-            const msg = error instanceof Error ? error.message : "住所が取得できませんでした";
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : "住所が取得できませんでした";
             setPostalCodeError(msg);
         }
     };
@@ -255,8 +255,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
         try {
             await fetchAddressByPostalcode(formData.postalCode);
-        } catch (error) {
-            const msg = error instanceof Error ? error.message : "該当する住所が見つかりませんでした";
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : "該当する住所が見つかりませんでした";
             setPostalCodeError(msg);
             setIsPostUserLoading(false);
             return;
@@ -266,9 +266,9 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             if (!socialLoginFlag && auth.currentUser) {
                 await updatePassword(auth.currentUser, formData.password);
             }
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                if (error.code === "auth/requires-recent-login") {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                if (e.code === "auth/requires-recent-login") {
                     toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
                     try {
                         await sendVerificationEmail(auth.currentUser!.email!, auth);
@@ -290,11 +290,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         try {
             await postUser(signupUserData, idToken);
             localStorage.removeItem("emailForSignIn");
-        } catch (error: unknown) {
-            if (error instanceof DuplicateUserError) {
+        } catch (e: unknown) {
+            if (e instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
-            } else if (error instanceof Error) {
-                setErrorMessage(error.message);
+            } else if (e instanceof Error) {
+                setErrorMessage(e.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。時間をおいて再度お試しください。");
             }
@@ -359,8 +359,8 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         window.history.replaceState(null, "", "/signup/information");
 
                         toast.success("認証が完了しました。");
-                    } catch (error: unknown) {
-                        if (error instanceof FirebaseError && error.code === "auth/invalid-action-code") {
+                    } catch (e: unknown) {
+                        if (e instanceof FirebaseError && e.code === "auth/invalid-action-code") {
                             toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
 
                             try {

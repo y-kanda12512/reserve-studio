@@ -74,11 +74,11 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
 
             const idToken = await getIdTokenByClient();
             if (!idToken) return;
-            const response = await postReservation(reservationPostData, currentRoom.id, idToken);
+            const res = await postReservation(reservationPostData, currentRoom.id, idToken);
 
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
                 setIsLoading(false);
-                setClientSecret(response.clientSecret);
+                setClientSecret(res.clientSecret);
             } else {
                 router.push(`/reservation/thanks`);
             }

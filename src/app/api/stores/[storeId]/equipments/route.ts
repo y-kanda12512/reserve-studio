@@ -4,11 +4,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ stor
     const { storeId } = await params;
     const queryStr = req.nextUrl.search;
 
-    const response = await fetch(`${process.env.API_URL}/stores/${storeId}/equipments${queryStr}`);
+    const res = await fetch(`${process.env.API_URL}/stores/${storeId}/equipments${queryStr}`);
 
-    if (!response.ok) {
-        return NextResponse.json({ error: "Internal error" }, { status: response.status });
+    if (!res.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return NextResponse.json(await response.json());
+    return NextResponse.json(await res.json());
 }

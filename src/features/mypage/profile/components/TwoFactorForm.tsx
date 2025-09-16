@@ -42,9 +42,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
             const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
             setConfirmationResult(result);
             setCooldown(60);
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/too-many-requests":
                         setError("リクエストが多すぎます。しばらく待って再試行してください。");
                         break;
@@ -101,9 +101,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
             await confirmationResult.confirm(parsed.data);
             toast.success("認証が完了しました。");
             onSuccess();
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-verification-code":
                         setError("認証コードが正しくありません。");
                         break;

@@ -44,9 +44,9 @@ export const PasswordResetForm = () => {
 
             await triggerPasswordResetEmail(email, auth);
             router.push("/passwordReset/thanks");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -56,8 +56,8 @@ export const PasswordResetForm = () => {
                     default:
                         setErrorMessage("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
-            } else if (error instanceof Error) {
-                setErrorMessage("エラーが発生しました: " + error.message);
+            } else if (e instanceof Error) {
+                setErrorMessage("エラーが発生しました: " + e.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
             }

@@ -45,9 +45,9 @@ export const SignupForm = () => {
 
             await sendVerificationEmail(email, auth);
             router.push("/signup/thanks");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -57,8 +57,8 @@ export const SignupForm = () => {
                     default:
                         setErrorMessage("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
                 }
-            } else if (error instanceof Error) {
-                setErrorMessage("エラーが発生しました: " + error.message);
+            } else if (e instanceof Error) {
+                setErrorMessage("エラーが発生しました: " + e.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
             }

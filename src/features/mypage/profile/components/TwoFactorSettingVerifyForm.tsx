@@ -49,9 +49,9 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
 
             toast.success("2段階認証の登録が完了しました。");
             router.replace("/mypage/profile");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e: unknown) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-verification-code":
                         setError("認証コードが正しくありません。");
                         break;

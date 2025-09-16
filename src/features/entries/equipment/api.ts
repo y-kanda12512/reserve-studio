@@ -3,11 +3,11 @@ import { StoreEquipment } from "./types";
 
 export const getEquipments = async (storeId: string): Promise<StoreEquipment[]> => {
     const queryString = buildQueryString({ fields: ["id", "equipmentName", "categoryName", "rentalFee", "stockQuantity", "inUseCount"] });
-    const response = await fetch(`${process.env.API_URL}/stores/${storeId}/equipments?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/stores/${storeId}/equipments?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get equipments: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get equipments: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };

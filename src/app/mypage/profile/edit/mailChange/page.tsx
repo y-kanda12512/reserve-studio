@@ -7,7 +7,7 @@ export const generateMetadata = async (): Promise<Metadata> =>
     Meta({
         title: "メールアドレス変更",
         description: "メールアドレス変更 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
-        url: "/mypage/profile/mailChange",
+        url: "/mypage/profile/edit/mailChange",
     });
 
 export default async function MailChangePage() {

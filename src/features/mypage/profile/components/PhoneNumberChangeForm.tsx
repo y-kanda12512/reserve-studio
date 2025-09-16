@@ -48,7 +48,7 @@ export const PhoneNumberChangeForm = () => {
             const verifier = await buildRecaptcha(auth, "recaptcha-container-change");
             const provider = new PhoneAuthProvider(auth);
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
-            router.push(`/mypage/profile/phoneNumberChange/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(newPhoneNumber)}`);
+            router.push(`/mypage/profile/edit/phoneNumberChange/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(newPhoneNumber)}`);
         } catch (e: unknown) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {

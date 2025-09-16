@@ -52,7 +52,7 @@ export const MailChangeForm = () => {
         setIsLoading(true);
         try {
             await verifyBeforeUpdateEmail(auth.currentUser, newEmail, actionCodeSettings);
-            router.push(`/mypage/profile/mailChange/thanks/${encodeURIComponent(newEmail)}`);
+            router.push(`/mypage/profile/edit/mailChange/thanks/${encodeURIComponent(newEmail)}`);
         } catch {
             setError("メールの送信に失敗しました。");
         } finally {

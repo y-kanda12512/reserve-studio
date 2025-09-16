@@ -41,7 +41,7 @@ export const TwoFactorSettingForm = () => {
             const provider = new PhoneAuthProvider(auth);
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
 
-            router.push(`/mypage/profile/twoFactorSetting/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(phoneNumber)}`);
+            router.push(`/mypage/profile/edit/twoFactorSetting/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(phoneNumber)}`);
         } catch (e: unknown) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {

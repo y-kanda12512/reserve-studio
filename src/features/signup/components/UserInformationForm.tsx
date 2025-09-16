@@ -371,7 +371,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                             }
                             return;
                         } else {
-                            toast.error("予期せぬエラーが発生しました。しばらく経ってからお試しください。");
+                            toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
                         }
                     }
                     return;

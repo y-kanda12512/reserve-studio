@@ -27,6 +27,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
     const user = auth.currentUser;
     const hasProvider = user?.providerData.some((provider) => provider.providerId !== "password" && provider.providerId !== "phone");
     const router = useRouter();
+    const hasPhone = !!user?.phoneNumber || user?.providerData.some((p) => p.providerId === "phone");
     const { setPatchProfileData } = useMypageContext();
     const [errors, setErrors] = useState<Partial<Record<keyof typeof formData, string>>>({});
     const [postalCodeError, setPostalCodeError] = useState<string>("");
@@ -278,7 +279,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                     <ProfileInfoRow label="電話番号">
                         <div className="flex items-center justify-between gap-x-2">
                             <p className="text-sm">{profileData.phoneNumber}</p>
-                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/profile/edit/phoneNumberChange")} />
+                            <ProfileChangeLinkButton onClick={() => router.push("/mypage/profile/edit/phoneNumberChange")} disabled={!hasPhone} />
                         </div>
                     </ProfileInfoRow>
                     <ProfileInfoRow label="2段階認証">

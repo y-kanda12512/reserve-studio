@@ -93,7 +93,7 @@ export const SignupForm = () => {
                 </div>
                 <div className="flex flex-col items-center gap-y-[24px] mt-[40px] lg:gap-y-[20px]">
                     <Link href="/login" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
-                        すでに会員登録のお済の方はこちら
+                        すでに会員登録されている方はこちら
                     </Link>
                 </div>
             </div>

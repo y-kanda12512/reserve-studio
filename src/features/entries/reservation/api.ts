@@ -1,5 +1,6 @@
 import { buildQueryString } from "@/utils/buildQueryString";
 import { PostReservationResponse, ReservationPostData, ReservationUnavailableTimes, UserReservation, UserReservationDetail } from "./types";
+import { ReservationAlreadyExistsError } from "@/errors/reservationAlreadyExistsError";
 
 export const getUserReservationDetail = async (reservationId: string): Promise<UserReservationDetail> => {
     const queryString = buildQueryString({
@@ -63,6 +64,10 @@ export const postReservation = async (reservationPostData: ReservationPostData, 
         },
         body: JSON.stringify(reservationPostData),
     });
+
+    if (res.status === 409) {
+        throw new ReservationAlreadyExistsError();
+    }
 
     if (!res.ok) {
         throw new Error(`Failed to post reservation: ${res.status}`);

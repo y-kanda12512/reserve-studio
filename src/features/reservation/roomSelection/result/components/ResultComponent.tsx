@@ -23,6 +23,7 @@ import { DetailInfoRow } from "@/components/elements/table";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { useRoomContext } from "../../contexts/RoomContext";
 import { toast } from "react-toastify";
+import { ReservationAlreadyExistsError } from "@/errors/reservationAlreadyExistsError";
 
 type Props = {
     currentUser: ReservedUserInfo | null;
@@ -83,8 +84,12 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             } else {
                 router.push(`/reservation/thanks`);
             }
-        } catch {
-            toast.error("エラーが発生しました、しばらく経ってからお試しください。");
+        } catch (e) {
+            if (e instanceof ReservationAlreadyExistsError) {
+                toast.error(e.message);
+            } else {
+                toast.error("エラーが発生しました、しばらく経ってからお試しください。");
+            }
         } finally {
             setIsLoading(false);
         }

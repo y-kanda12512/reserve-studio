@@ -55,7 +55,7 @@ export const SignupForm = () => {
                         setErrorMessage("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
                         break;
                     default:
-                        setErrorMessage("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("メール送信中にエラーが発生しました。しばらく経ってからお試しください。");
                 }
             } else if (e instanceof Error) {
                 setErrorMessage("エラーが発生しました: " + e.message);

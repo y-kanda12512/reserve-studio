@@ -67,7 +67,7 @@ export const ContactComponent = () => {
             });
             router.push("/contact/thanks");
         } catch {
-            toast.error("お問い合わせに失敗しました。\nしばらく経ってからお試しください。");
+            toast.error("お問い合わせに失敗しました。しばらく経ってからお試しください。");
         } finally {
             setIsLoading(false);
         }

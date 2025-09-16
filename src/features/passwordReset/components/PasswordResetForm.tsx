@@ -54,7 +54,7 @@ export const PasswordResetForm = () => {
                         setErrorMessage("該当するユーザーが見つかりません。");
                         break;
                     default:
-                        setErrorMessage("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("パスワードリセット中にエラーが発生しました。しばらく経ってからお試しください。");
                 }
             } else if (e instanceof Error) {
                 setErrorMessage("エラーが発生しました: " + e.message);

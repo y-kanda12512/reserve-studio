@@ -42,7 +42,7 @@ export const AppleAuthButton = ({ auth }: Props) => {
             const data = await getUserExists(user.uid, idToken);
 
             if (data === null) {
-                toast.warning("会員情報が入力されていません\n会員情報を登録してください");
+                toast.warning("ご利用には会員情報の登録が必要です。ご登録をお願いします。");
                 router.push("/signup/information");
                 return;
             }
@@ -59,7 +59,7 @@ export const AppleAuthButton = ({ auth }: Props) => {
             toast.success("ログインしました。");
         } catch (e: unknown) {
             if (e instanceof FirebaseError) {
-                toast.error("Appleログインに失敗しました、\nしばらく経ってからお試しください。");
+                toast.error("Appleログインに失敗しました。しばらく経ってからお試しください。");
 
                 if (pathname.startsWith("/login")) {
                     router.push("/login");

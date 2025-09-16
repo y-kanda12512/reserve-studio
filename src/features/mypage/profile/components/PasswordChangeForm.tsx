@@ -58,7 +58,7 @@ export const PasswordChangeForm = () => {
         try {
             await updatePassword(auth.currentUser, newPassword);
             await logoutUser(auth, router);
-            toast.success("パスワードを更新しました。\n再度ログインしてください。");
+            toast.success("パスワードを更新しました。再度ログインしてください。");
         } catch {
             setError("パスワードの更新に失敗しました。");
         } finally {

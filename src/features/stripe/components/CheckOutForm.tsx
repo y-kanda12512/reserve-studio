@@ -21,7 +21,7 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
 
         const { error: submitError } = await elements.submit();
         if (submitError) {
-            toast.error("入力内容に誤りがあります。\nご確認ください。");
+            toast.error("入力内容に誤りがあります。ご確認ください。");
             setIsLoading(false);
             return;
         }
@@ -36,7 +36,7 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
 
         setIsLoading(false);
         if (error) {
-            toast.error("決済に失敗しました。\n時間をおいて再度お試しください。");
+            toast.error("決済に失敗しました。時間をおいて再度お試しください。");
             return;
         }
 

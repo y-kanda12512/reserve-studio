@@ -269,7 +269,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
         } catch (e: unknown) {
             if (e instanceof FirebaseError) {
                 if (e.code === "auth/requires-recent-login") {
-                    toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
+                    toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
                     try {
                         await sendVerificationEmail(auth.currentUser!.email!, auth);
                     } finally {
@@ -361,7 +361,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                         toast.success("認証が完了しました。");
                     } catch (e: unknown) {
                         if (e instanceof FirebaseError && e.code === "auth/invalid-action-code") {
-                            toast.error("リンクの有効期限が切れています。\nもう一度メールを送信します。");
+                            toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
 
                             try {
                                 await sendVerificationEmail(auth.currentUser!.email!, auth);
@@ -371,7 +371,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                             }
                             return;
                         } else {
-                            toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
+                            toast.error("予期せぬエラーが発生しました。しばらく経ってからお試しください。");
                         }
                     }
                     return;
@@ -385,7 +385,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     setIsAuthLoading(false);
                 }
             } catch {
-                toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
+                toast.error("予期せぬエラーが発生しました。しばらく経ってからお試しください。");
             } finally {
                 setIsAuthLoading(false);
             }

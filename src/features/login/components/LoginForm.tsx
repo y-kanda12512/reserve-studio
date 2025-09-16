@@ -79,7 +79,7 @@ export const LoginForm = () => {
             const data = await getUserExists(user.uid, idToken);
 
             if (data === null) {
-                toast.warning("会員情報が入力されていません\n会員情報を登録してください");
+                toast.warning("ご利用には会員情報の登録が必要です。ご登録をお願いします。");
                 router.push("/signup/information");
                 return;
             }
@@ -107,7 +107,7 @@ export const LoginForm = () => {
                         setErrorMessage("パスワードが正しくありません。");
                         break;
                     default:
-                        setErrorMessage("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("ログイン中にエラーが発生しました。しばらく経ってからお試しください。");
                 }
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");

@@ -40,7 +40,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
             toast.success("予約をキャンセルしました。");
             router.replace("/mypage/reservations");
         } catch {
-            toast.error("予約のキャンセルに失敗しました。\nしばらく経ってからお試しください。");
+            toast.error("予約のキャンセルに失敗しました。しばらく経ってからお試しください。");
         } finally {
             setIsLoading(false);
         }

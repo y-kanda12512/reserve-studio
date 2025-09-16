@@ -9,12 +9,12 @@ import { z } from "zod";
 import { FirebaseError } from "firebase/app";
 import { Spinner } from "@/components/elements/spinner/Spinner";
 
-type InputReverificationProps = {
+type Props = {
     label: string;
     setIsReverification: (value: boolean) => void;
 };
 
-export const InputReverification = ({ label, setIsReverification }: InputReverificationProps) => {
+export const InputReverification = ({ label, setIsReverification }: Props) => {
     const auth = getAuth(app);
     const [password, setPassword] = useState("");
     const [isLoading, setIsLoading] = useState(false);

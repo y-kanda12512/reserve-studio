@@ -1,4 +1,4 @@
-type PaymentRadioOptionProps = {
+type Props = {
     id: string;
     value: string;
     label: string;
@@ -6,7 +6,7 @@ type PaymentRadioOptionProps = {
     onChange: (value: string) => void;
 };
 
-export const PaymentRadioOption = ({ id, value, label, selectedValue, onChange }: PaymentRadioOptionProps) => {
+export const PaymentRadioOption = ({ id, value, label, selectedValue, onChange }: Props) => {
     return (
         <label className="flex items-center gap-x-3 cursor-pointer">
             <input className="w-[20px] h-[20px] m-0" type="radio" name="your-payment" id={id} value={value} checked={selectedValue === value} onChange={(e) => onChange(e.target.value)} />

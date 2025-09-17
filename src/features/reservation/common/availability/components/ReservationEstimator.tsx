@@ -76,15 +76,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const minReservationMinutes = currentRoom?.minReservationMinutes ?? 60;
     const reservationUnitMinutes = currentRoom?.reservationUnitMinutes ?? 60;
-
-    const estimateDefaultData = {
-        amount: 0,
-        regularAmount: 0,
-        rateType: "hourly",
-        packId: null,
-        packName: null,
-    };
-
     const reservationIconPaths = ["/reservation/reservationSlotReservationPossible.png", "/reservation/reservationSlotReservationNotPossible.png", "/reservation/reservationSlotCheck.png", "/reservation/phoneIcon.png"];
 
     const getStatusIcon = (status: "available" | "unavailable" | "selected" | "tel") => {
@@ -149,7 +140,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setReservationStartMinute(minute);
         setReservationEndHour("--");
         setReservationEndMinute("--");
-        setEstimateData(estimateDefaultData);
+        setEstimateData(undefined);
 
         setReservationData({
             startTimeOnly: `${hour}:${minute}`,
@@ -170,7 +161,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setReservationStartMinute("--");
         setReservationEndHour("--");
         setReservationEndMinute("--");
-        setEstimateData(estimateDefaultData);
+        setEstimateData(undefined);
 
         setReservationData({
             startTimeOnly: "",
@@ -188,7 +179,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setReservationStartMinute(value);
         setReservationEndHour("--");
         setReservationEndMinute("--");
-        setEstimateData(estimateDefaultData);
+        setEstimateData(undefined);
 
         setReservationData({
             startTimeOnly: "",
@@ -215,7 +206,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const handleEndHourChange = (value: string) => {
         setReservationEndHour(value);
         setReservationEndMinute("--");
-        setEstimateData(estimateDefaultData);
+        setEstimateData(undefined);
 
         setReservationData({
             endTime: "",
@@ -412,6 +403,12 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
     // 選択された予約の開始時刻、終了時間、人数、計算した金額を元に見積もりデータを作成、APIに見積もり情報を送信する
     useEffect(() => {
+        setReservationData({
+            startTime: reservationStartDateTimeString,
+            endTime: reservationEndDateTimeString,
+            participantCount: participantCount,
+        });
+
         if (!reservationStartDateTimeString || !reservationEndDateTimeString) return;
 
         const createEstimate = async () => {
@@ -438,12 +435,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         };
 
         createEstimate();
-
-        setReservationData({
-            startTime: reservationStartDateTimeString,
-            endTime: reservationEndDateTimeString,
-            participantCount: participantCount,
-        });
     }, [reservationStartDateTimeString, reservationEndDateTimeString, participantCount]);
 
     // 見積もりAPIから取得した合計金額を予約情報に入れる
@@ -453,10 +444,10 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         }
 
         setReservationData({
-            regularAmount: estimateData?.regularAmount,
-            rentalAmount: estimateData?.amount,
-            packName: estimateData?.packName,
-            packId: estimateData?.packId,
+            regularAmount: estimateData.regularAmount,
+            rentalAmount: estimateData.amount,
+            packName: estimateData.packName,
+            packId: estimateData.packId,
         });
     }, [estimateData]);
 

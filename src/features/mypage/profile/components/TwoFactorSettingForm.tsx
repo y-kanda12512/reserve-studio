@@ -42,7 +42,7 @@ export const TwoFactorSettingForm = () => {
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
 
             router.push(`/mypage/profile/edit/twoFactorSetting/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(phoneNumber)}`);
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-phone-number":

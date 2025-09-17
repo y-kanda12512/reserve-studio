@@ -49,7 +49,7 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
 
             toast.success("2段階認証の登録が完了しました。");
             router.replace("/mypage/profile");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-verification-code":

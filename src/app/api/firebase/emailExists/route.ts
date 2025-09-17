@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     try {
         await adminAuth.getUserByEmail(email);
         return NextResponse.json({ exists: true });
-    } catch (e: unknown) {
+    } catch (e) {
         if (e instanceof FirebaseAuthError && e.code === "auth/user-not-found") {
             return NextResponse.json({ exists: false });
         }

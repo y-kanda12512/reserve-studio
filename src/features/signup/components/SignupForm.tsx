@@ -45,7 +45,7 @@ export const SignupForm = () => {
 
             await sendVerificationEmail(email, auth);
             router.push("/signup/thanks");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-email":

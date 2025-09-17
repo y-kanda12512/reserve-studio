@@ -94,7 +94,7 @@ export const LoginForm = () => {
             }
 
             toast.success("ログインに成功しました。");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-credential":

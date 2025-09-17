@@ -57,7 +57,7 @@ export const AppleAuthButton = ({ auth }: Props) => {
             }
 
             toast.success("ログインしました。");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 toast.error("Appleログインに失敗しました。しばらく経ってからお試しください。");
 

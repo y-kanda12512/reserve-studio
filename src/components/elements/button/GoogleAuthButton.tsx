@@ -57,7 +57,7 @@ export const GoogleAuthButton = ({ auth }: Props) => {
             }
 
             toast.success("ログインしました。");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 toast.error("Googleログインに失敗しました。しばらく経ってからお試しください。");
 

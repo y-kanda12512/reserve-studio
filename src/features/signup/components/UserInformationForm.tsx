@@ -266,7 +266,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
             if (!socialLoginFlag && auth.currentUser) {
                 await updatePassword(auth.currentUser, formData.password);
             }
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 if (e.code === "auth/requires-recent-login") {
                     toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
@@ -289,7 +289,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
         try {
             await postUser(signupUserData, idToken);
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
             } else if (e instanceof Error) {
@@ -367,7 +367,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     localStorage.removeItem("emailForSignIn");
                     window.history.replaceState(null, "", "/signup/information");
                     toast.success("認証が完了しました。");
-                } catch (e: unknown) {
+                } catch (e) {
                     if (e instanceof FirebaseError && e.code === "auth/invalid-action-code") {
                         toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
 

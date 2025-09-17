@@ -49,7 +49,7 @@ export const PhoneNumberChangeForm = () => {
             const provider = new PhoneAuthProvider(auth);
             const verificationId = await provider.verifyPhoneNumber(phoneE164, verifier);
             router.push(`/mypage/profile/edit/phoneNumberChange/verify?verificationId=${verificationId}&phoneNumber=${encodeURIComponent(newPhoneNumber)}`);
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/credential-already-in-use":

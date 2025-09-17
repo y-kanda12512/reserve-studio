@@ -49,7 +49,7 @@ export const PhoneNumberChangeVerifyForm = ({ verificationId, phoneNumber }: Pro
 
             toast.success("電話番号を変更しました。");
             router.replace("/mypage/profile");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-verification-code":

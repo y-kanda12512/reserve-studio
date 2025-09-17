@@ -44,7 +44,7 @@ export const PasswordResetForm = () => {
 
             await triggerPasswordResetEmail(email, auth);
             router.push("/passwordReset/thanks");
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-email":

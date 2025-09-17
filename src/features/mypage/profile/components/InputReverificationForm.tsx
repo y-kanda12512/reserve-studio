@@ -45,7 +45,7 @@ export const InputReverification = ({ label, setIsReverification }: Props) => {
             const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
             await reauthenticateWithCredential(auth.currentUser, credential);
             setIsReverification(true);
-        } catch (e: unknown) {
+        } catch (e) {
             if (e instanceof FirebaseError) {
                 switch (e.code) {
                     case "auth/invalid-credential":

@@ -68,7 +68,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const [estimateIsLoading, setEstimateIsLoading] = useState<boolean>(false);
 
     // 予約情報の表示可否
-    const [reservationResultShow, setReservationResultShow] = useState<boolean>(false);
+    const showPriceRow = reservationEndMinute !== "--" && (estimateIsLoading || !!estimateData);
     const [emptyBlockShow, setEmptyBlockShow] = useState<boolean>(true);
     const [timeGridBlockShow, setTimeGridBlockShow] = useState<boolean>(false);
 
@@ -223,6 +223,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setReservationEndMinute(value);
 
         if (value === "--") {
+            setEstimateData(undefined);
             setReservationData({
                 rentalAmount: 0,
                 endTime: "",
@@ -232,6 +233,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 regularAmount: 0,
             });
         } else {
+            setEstimateData(undefined);
             setReservationData({
                 endTimeOnly: `${reservationEndHour}:${value}`,
             });
@@ -261,15 +263,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setOperatingHourStartDate(result.businessStartDate);
         setOperatingHourEndDate(result.businessEndDate);
     }, [currentRoom, selectedDate]);
-
-    // 予約終了分入力を監視し、有効な値が入った場合は予約結果を表示する
-    useEffect(() => {
-        if (reservationEndMinute === "--") {
-            setReservationResultShow(false);
-        } else {
-            setReservationResultShow(true);
-        }
-    }, [reservationEndMinute]);
 
     // 日付が選択された場合の予約情報取得
     useEffect(() => {
@@ -604,7 +597,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
 
                     <div className="pt-[24px]">
                         <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
-                        <div className={`flex items-center gap-2 mt-[16px] ${reservationResultShow ? "" : "hidden"}`}>
+                        <div className={`flex items-center gap-2 mt-[16px] ${showPriceRow ? "" : "hidden"}`}>
                             {!estimateIsLoading ? (
                                 <>
                                     <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>

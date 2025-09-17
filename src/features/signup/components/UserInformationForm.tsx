@@ -347,11 +347,11 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
                 if (isSignInWithEmailLink(auth, currentUrl)) {
                     setSocialLoginFlag(false);
-                    const email = localStorage.getItem("emailForSignIn");
+                    let email = localStorage.getItem("emailForSignIn");
 
                     if (!email) {
-                        setIsAuthLoading(false);
-                        return;
+                        email = window.prompt("メールアドレスを入力してください") ?? "";
+                        if (!email) return;
                     }
 
                     try {

@@ -289,7 +289,6 @@ export const UserInformationForm = ({ prefectures }: Props) => {
 
         try {
             await postUser(signupUserData, idToken);
-            localStorage.removeItem("emailForSignIn");
         } catch (e: unknown) {
             if (e instanceof DuplicateUserError) {
                 setErrorMessage("このユーザーは既に登録されています。");
@@ -345,47 +344,49 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                 await setPersistence(auth, browserLocalPersistence);
                 const currentUrl = window.location.href;
 
-                if (isSignInWithEmailLink(auth, currentUrl)) {
-                    setSocialLoginFlag(false);
-                    let email = localStorage.getItem("emailForSignIn");
-
-                    if (!email) {
-                        email = window.prompt("メールアドレスを入力してください") ?? "";
-                        if (!email) return;
-                    }
-
-                    try {
-                        await signInWithEmailLink(auth, email, currentUrl);
-                        window.history.replaceState(null, "", "/signup/information");
-
+                if (!isSignInWithEmailLink(auth, currentUrl)) {
+                    const isSocial = auth.currentUser?.providerData.some((p) => p.providerId !== "password");
+                    if (isSocial) {
                         toast.success("認証が完了しました。");
-                    } catch (e: unknown) {
-                        if (e instanceof FirebaseError && e.code === "auth/invalid-action-code") {
-                            toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
-
-                            try {
-                                await sendVerificationEmail(auth.currentUser!.email!, auth);
-                            } finally {
-                                await logoutUser(auth, router, "/signup/thanks");
-                                setIsAuthLoading(false);
-                            }
-                            return;
-                        } else {
-                            toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
-                        }
+                        setSocialLoginFlag(isSocial);
                     }
                     return;
                 }
 
-                const isSocial = auth.currentUser?.providerData.some((p) => p.providerId !== "password");
+                setSocialLoginFlag(false);
 
-                if (isSocial) {
+                let email = localStorage.getItem("emailForSignIn");
+
+                if (!email) {
+                    email = window.prompt("メールアドレスを入力してください") ?? "";
+                    if (!email) return;
+                }
+
+                try {
+                    await signInWithEmailLink(auth, email, currentUrl);
+                    localStorage.removeItem("emailForSignIn");
+                    window.history.replaceState(null, "", "/signup/information");
                     toast.success("認証が完了しました。");
-                    setSocialLoginFlag(isSocial);
-                    setIsAuthLoading(false);
+                } catch (e: unknown) {
+                    if (e instanceof FirebaseError && e.code === "auth/invalid-action-code") {
+                        toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
+
+                        try {
+                            await sendVerificationEmail(auth.currentUser!.email!, auth);
+                        } finally {
+                            await logoutUser(auth, router, "/signup/thanks");
+                            setIsAuthLoading(false);
+                        }
+
+                        return;
+                    } else {
+                        toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
+                        router.push("/signup");
+                    }
                 }
             } catch {
                 toast.error("予期せぬエラーが発生しました。しばらく経ってからお試しください。");
+                router.push("/signup");
             } finally {
                 setIsAuthLoading(false);
             }

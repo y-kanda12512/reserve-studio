@@ -358,8 +358,12 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                 let email = localStorage.getItem("emailForSignIn");
 
                 if (!email) {
-                    email = window.prompt("メールアドレスを入力してください") ?? "";
-                    if (!email) return;
+                    email = window.prompt("メールアドレスを入力してください");
+                    if (!email) {
+                        toast.error("値が不正です。初めからやり直してください。");
+                        router.push("/signup");
+                        return;
+                    }
                 }
 
                 try {
@@ -368,25 +372,42 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     window.history.replaceState(null, "", "/signup/information");
                     toast.success("認証が完了しました。");
                 } catch (e) {
-                    if (e instanceof FirebaseError && e.code === "auth/invalid-action-code") {
-                        toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
+                    if (e instanceof FirebaseError) {
+                        switch (e.code) {
+                            case "auth/expired-action-code":
+                            case "auth/invalid-action-code":
+                                toast.error("リンクの有効期限が切れています。もう一度メールを送信します。");
 
-                        try {
-                            await sendVerificationEmail(auth.currentUser!.email!, auth);
-                        } finally {
-                            await logoutUser(auth, router, "/signup/thanks");
-                            setIsAuthLoading(false);
+                                try {
+                                    await sendVerificationEmail(auth.currentUser!.email!, auth);
+                                } finally {
+                                    await logoutUser(auth, router, "/signup/thanks");
+                                    setIsAuthLoading(false);
+                                }
+                            case "auth/invalid-email":
+                                toast.error("メールアドレスが不正です。初めからやり直してください。");
+                                router.replace("/signup");
+                                return;
+                            case "auth/user-disabled":
+                                toast.error("このアカウントは無効化されています。サポートへご連絡ください。");
+                                router.replace("/signup");
+                                return;
+                            case "auth/user-not-found":
+                                toast.error("このメールのユーザーが見つかりません。新規登録が必要です。");
+                                router.replace("/signup");
+                                return;
+                            default:
+                                toast.error("サインインに失敗しました。時間をおいて再度お試しください。");
+                                router.replace("/signup");
                         }
-
-                        return;
                     } else {
                         toast.error("予期せぬエラーが発生しました。\nしばらく経ってからお試しください。");
-                        router.push("/signup");
+                        router.replace("/signup");
                     }
                 }
             } catch {
                 toast.error("予期せぬエラーが発生しました。しばらく経ってからお試しください。");
-                router.push("/signup");
+                router.replace("/signup");
             } finally {
                 setIsAuthLoading(false);
             }

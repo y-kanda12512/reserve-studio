@@ -16,12 +16,14 @@ type Props = {
 export const ReservationOptionsList = ({ equipments }: Props) => {
     const { reservationData, setReservationData } = useReservationContext();
     const [selectedEquipments, setSelectedEquipments] = useState<Record<string, EquipmentSelection>>({});
+    const [touched, setTouched] = useState(false);
 
     // カテゴリごとにグループ化
     const equipmentsByCategory = useMemo(() => groupEquipmentsByCategory(equipments), [equipments]);
 
-    // チェックボックス変更時のハンドラー1
+    // チェックボックス変更時のハンドラー
     const handleCheckboxChange = useCallback((equipmentId: string) => {
+        setTouched(true);
         setSelectedEquipments((prev) => {
             const current = prev[equipmentId];
             // チェックが入っていなければチェックを入れ、数量は1に初期化
@@ -42,6 +44,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
     // 数量を増やす
     const handleIncrement = useCallback((equipment: StoreEquipment) => {
+        setTouched(true);
         setSelectedEquipments((prev) => {
             const current = prev[equipment.id];
             if (current && current.checked) {
@@ -61,6 +64,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
     // 数量を減らす
     const handleDecrement = useCallback((equipment: StoreEquipment) => {
+        setTouched(true);
         setSelectedEquipments((prev) => {
             const current = prev[equipment.id];
             if (current && current.checked) {
@@ -82,6 +86,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
     // 数量入力の直接編集
     const handleQuantityChange = useCallback((e: ChangeEvent<HTMLInputElement>, equipment: StoreEquipment) => {
+        setTouched(true);
         const value = Number(e.target.value);
         if (isNaN(value)) return;
 
@@ -124,6 +129,8 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
     }, [equipmentRentalAmount, reservationData.rentalAmount]);
 
     useEffect(() => {
+        if (!touched) return;
+
         const updatedOptions: ReservationOption[] = Object.entries(selectedEquipments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {

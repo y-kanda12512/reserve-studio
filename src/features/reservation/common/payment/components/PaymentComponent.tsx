@@ -57,11 +57,8 @@ export const PaymentComponent = ({ redirectPath, prevPath }: Props) => {
     return (
         <>
             <PaymentSelect paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} />
-
             <PaymentDetail />
-
             <ResultList />
-
             <PaymentReservationSubmitArea handleClick={handleClick} prevPath={prevPath} />
         </>
     );

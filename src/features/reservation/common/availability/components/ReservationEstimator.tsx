@@ -264,6 +264,11 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setOperatingHourEndDate(result.businessEndDate);
     }, [currentRoom, selectedDate]);
 
+    const handleParticipantCount = (count: number) => {
+        setParticipantCount(count);
+        setReservationData({ participantCount: count });
+    };
+
     // 日付が選択された場合の予約情報取得
     useEffect(() => {
         if (!selectedDate) return;
@@ -449,6 +454,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setReservationData({
             regularAmount: estimateData.regularAmount,
             rentalAmount: estimateData.amount,
+            totalAmount: estimateData.amount,
             packName: estimateData.packName,
             packId: estimateData.packId,
         });
@@ -592,7 +598,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                             </div>
                             <div className="flex items-center gap-x-[9px]">
                                 <div className="relative before:content-[''] before:absolute before:top-1/2 before:right-[10px] before:-translate-y-1/2 before:w-[11px] before:h-[16px] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain mini:before:right-[6px] mini:before:w-[8px] mini:before:h-[12px]">
-                                    <select title="利用人数" value={participantCount} onChange={(e) => setParticipantCount(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]">
+                                    <select title="利用人数" value={participantCount} onChange={(e) => handleParticipantCount(parseInt(e.target.value, 10))} className="w-[72px] h-[40px] p-[8px] rounded border border-darkGray5 bg-white appearance-none text-[14px] mini:w-[50px] mini:p-[8px] mini:text-[12px] lg:px-[16.5px] lg:w-[70px] lg:text-[16px]">
                                         {Array.from({ length: 99 }, (_, i) => (
                                             <option key={i + 1} value={i + 1}>
                                                 {i + 1}

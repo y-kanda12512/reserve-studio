@@ -3,11 +3,11 @@ import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.share
 import { BackCheckResult } from "../types/backCheckResult";
 
 // オプション選択画面からのブラウザバック検知、ルーチング処理
-export const reservationFirstBrowserBack = (currentIndex: number, redirectPath: string): BackCheckResult => {
+export const reservationBrowserBack = (compareIndex: number, redirectPath: string): BackCheckResult => {
     const sessionData = getSessionInfo();
     if (!sessionData) return { type: "none" };
 
-    if (sessionData.orderIndex === currentIndex) {
+    if (sessionData.orderIndex === compareIndex) {
         return { type: "needDecision", redirectPath };
     }
     return { type: "none" };

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ReservationCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
-import { reservationFirstBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
+import { reservationBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/common/availability/components/AvailabilityReservationSubmitArea";
 import { useRoomContext } from "../../contexts/RoomContext";
@@ -24,6 +24,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const router = useRouter();
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
+    const nextIndex = 2;
 
     // 予約の可否判定
     const [isReservable, setIsReservable] = useState<boolean>(false);
@@ -37,11 +38,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     };
 
     useEffect(() => {
-        localStorage.removeItem("currentReservationUrl");
-    }, []);
-
-    useEffect(() => {
-        const result = reservationFirstBrowserBack(2, redirectPath);
+        const result = reservationBrowserBack(nextIndex, redirectPath);
 
         if (result.type === "needDecision") {
             setBackDecision(result);

@@ -146,8 +146,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
             startTimeOnly: `${hour}:${minute}`,
             endTime: "",
             endTimeOnly: "",
-            packId: "",
-            packName: "",
+            packId: null,
+            packName: null,
             regularAmount: 0,
             rentalAmount: 0,
         });
@@ -167,8 +167,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
             startTimeOnly: "",
             endTime: "",
             endTimeOnly: "",
-            packId: "",
-            packName: "",
+            packId: null,
+            packName: null,
             regularAmount: 0,
             rentalAmount: 0,
         });
@@ -185,8 +185,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
             startTimeOnly: "",
             endTime: "",
             endTimeOnly: "",
-            packId: "",
-            packName: "",
+            packId: null,
+            packName: null,
             regularAmount: 0,
             rentalAmount: 0,
         });
@@ -211,8 +211,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         setReservationData({
             endTime: "",
             endTimeOnly: "",
-            packId: "",
-            packName: "",
+            packId: null,
+            packName: null,
             regularAmount: 0,
             rentalAmount: 0,
         });
@@ -228,8 +228,8 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 rentalAmount: 0,
                 endTime: "",
                 endTimeOnly: "",
-                packId: "",
-                packName: "",
+                packId: null,
+                packName: null,
                 regularAmount: 0,
             });
         } else {
@@ -394,14 +394,24 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         }
     }, [reservationStartTimeString, reservationEndTimeString, startTimeSlots, endTimeSlots]);
 
-    // 選択された予約の開始時刻、終了時間、人数、計算した金額を元に見積もりデータを作成、APIに見積もり情報を送信する
+    // reservationDataのstartTime更新
     useEffect(() => {
+        if (!reservationStartDateTimeString) return;
         setReservationData({
             startTime: reservationStartDateTimeString,
-            endTime: reservationEndDateTimeString,
-            participantCount: participantCount,
         });
+    }, [reservationStartDateTimeString]);
 
+    // reservationDataのendTime更新
+    useEffect(() => {
+        if (!reservationEndDateTimeString) return;
+        setReservationData({
+            endTime: reservationEndDateTimeString,
+        });
+    }, [reservationEndDateTimeString]);
+
+    // 選択された予約の開始時刻、終了時間、人数、計算した金額を元に見積もりデータを作成、APIに見積もり情報を送信する
+    useEffect(() => {
         if (!reservationStartDateTimeString || !reservationEndDateTimeString) return;
 
         const createEstimate = async () => {

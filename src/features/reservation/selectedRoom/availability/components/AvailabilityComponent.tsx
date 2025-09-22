@@ -24,12 +24,8 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const router = useRouter();
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
-    const nextIndex = 2;
-
-    // 予約の可否判定
+    const currentIndex = 1;
     const [isReservable, setIsReservable] = useState<boolean>(false);
-
-    // ブラウザバック判定の結果
     const [backDecision, setBackDecision] = useState<BackCheckResult>({ type: "none" });
 
     const handleSubmit = () => {
@@ -38,8 +34,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     };
 
     useEffect(() => {
-        const result = reservationBrowserBack(nextIndex, redirectPath);
-
+        const result = reservationBrowserBack(currentIndex, redirectPath);
         if (result.type === "needDecision") {
             setBackDecision(result);
             return;

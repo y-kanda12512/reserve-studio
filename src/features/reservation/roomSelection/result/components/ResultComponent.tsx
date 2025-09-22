@@ -42,6 +42,8 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const formattedDate = useMemo(() => {
         return reservationData.selectedDate ? formatSelectedDate(reservationData.selectedDate) : "--年--月--日(--)";
     }, [reservationData.selectedDate]);
+    const prevIndex = 3;
+    const currentIndex = 4;
 
     useEffect(() => {
         const currentTime = Date.now();
@@ -53,10 +55,10 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
         const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
         if (didRedirectByTimeout) return;
 
-        const didRedirectByOrder = checkReservationStepOrder(3, 4, pathname, router);
+        const didRedirectByOrder = checkReservationStepOrder(prevIndex, currentIndex, pathname, router);
         if (didRedirectByOrder) return;
 
-        updateReservationSession(currentTime, "result", 4);
+        updateReservationSession(currentTime, "result", currentIndex);
     }, []);
 
     const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {

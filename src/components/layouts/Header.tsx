@@ -5,7 +5,7 @@ import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/libs/firebase/firebaseConfig";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
 import clsx from "clsx";
@@ -16,6 +16,8 @@ export const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
     const drawerRef = useRef<HTMLDivElement | null>(null);
     const router = useRouter();
+    const pathname = usePathname();
+    const isSignupInformation = pathname.includes("information");
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -71,7 +73,7 @@ export const Header = () => {
                     </Link>
                     <nav className="hidden lg:block">
                         {currentUser ? (
-                            <ul className="flex gap-x-[24px]">
+                            <ul className={`flex gap-x-[24px] ${isSignupInformation ? "hidden" : ""}`}>
                                 {/* <li>
                                     <Link href="/help" className="text-white transition-colors duration-300 ease hover:text-lightGray1">
                                         ヘルプ
@@ -138,7 +140,7 @@ export const Header = () => {
                 <div>
                     {currentUser ? (
                         <>
-                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                            <ul className={`flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4 ${isSignupInformation ? "hidden" : ""}`}>
                                 <li>
                                     <Link href="/mypage/profile" className="text-[18px] text-white pr-5">
                                         マイページ
@@ -155,7 +157,7 @@ export const Header = () => {
                                     </Link>
                                 </li> */}
                             </ul>
-                            <ul className="flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4">
+                            <ul className={`flex flex-col gap-y-6 py-6 px-[14px] border-t border-t-lightGray4"  ${isSignupInformation ? "hidden" : ""}`}>
                                 {/* <li>
                                     <Link href="/help" className="text-[18px] text-white pr-5">
                                         ヘルプ

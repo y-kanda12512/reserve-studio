@@ -3,13 +3,13 @@ import { StoreDetail, StoreReservationInfo } from "./types";
 
 export const getStoreReservationInfo = async (storeId: string): Promise<StoreReservationInfo> => {
     const queryString = buildQueryString({ fields: ["id", "name", "hasParking", "phone", "businessHours", "phoneIconVisible", "webReservationDeadlineMinutes"] });
-    const response = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get store: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get store: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };
 
 export const getStoreDetail = async (storeId: string): Promise<StoreDetail> => {
@@ -49,11 +49,11 @@ export const getStoreDetail = async (storeId: string): Promise<StoreDetail> => {
             "closedDays",
         ],
     });
-    const response = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get store: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get store: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };

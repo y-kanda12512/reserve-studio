@@ -14,7 +14,7 @@ export const defaultData: ReservationData = {
     startTimeOnly: "",
     endTimeOnly: "",
     options: [],
-    paymentMethod: PaymentMethod.LocalPayment,
+    paymentMethod: PaymentMethod.WebPayment,
     regularAmount: 0,
     rentalAmount: 0,
     equipmentRentalAmount: 0,

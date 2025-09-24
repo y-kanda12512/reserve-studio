@@ -12,7 +12,7 @@ import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     verificationId: string;
@@ -49,9 +49,9 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
 
             toast.success("2段階認証の登録が完了しました。");
             router.replace("/mypage/profile");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-verification-code":
                         setError("認証コードが正しくありません。");
                         break;
@@ -110,7 +110,7 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
                     からお問い合わせください。
                 </p>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

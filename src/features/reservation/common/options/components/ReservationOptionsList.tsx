@@ -16,12 +16,14 @@ type Props = {
 export const ReservationOptionsList = ({ equipments }: Props) => {
     const { reservationData, setReservationData } = useReservationContext();
     const [selectedEquipments, setSelectedEquipments] = useState<Record<string, EquipmentSelection>>({});
+    const [touched, setTouched] = useState(false);
 
     // カテゴリごとにグループ化
     const equipmentsByCategory = useMemo(() => groupEquipmentsByCategory(equipments), [equipments]);
 
-    // チェックボックス変更時のハンドラー1
+    // チェックボックス変更時のハンドラー
     const handleCheckboxChange = useCallback((equipmentId: string) => {
+        setTouched(true);
         setSelectedEquipments((prev) => {
             const current = prev[equipmentId];
             // チェックが入っていなければチェックを入れ、数量は1に初期化
@@ -42,6 +44,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
     // 数量を増やす
     const handleIncrement = useCallback((equipment: StoreEquipment) => {
+        setTouched(true);
         setSelectedEquipments((prev) => {
             const current = prev[equipment.id];
             if (current && current.checked) {
@@ -61,6 +64,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
     // 数量を減らす
     const handleDecrement = useCallback((equipment: StoreEquipment) => {
+        setTouched(true);
         setSelectedEquipments((prev) => {
             const current = prev[equipment.id];
             if (current && current.checked) {
@@ -82,6 +86,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
 
     // 数量入力の直接編集
     const handleQuantityChange = useCallback((e: ChangeEvent<HTMLInputElement>, equipment: StoreEquipment) => {
+        setTouched(true);
         const value = Number(e.target.value);
         if (isNaN(value)) return;
 
@@ -124,6 +129,8 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
     }, [equipmentRentalAmount, reservationData.rentalAmount]);
 
     useEffect(() => {
+        if (!touched) return;
+
         const updatedOptions: ReservationOption[] = Object.entries(selectedEquipments)
             .filter(([, selection]) => selection.checked)
             .map(([id, selection]) => {
@@ -151,7 +158,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
             <h2 className="text-base font-bold mb-3 lg:text-lg">オプション機材</h2>
             {Object.keys(equipmentsByCategory).map((category) => (
                 <details key={category} className="js-details">
-                    <summary className="js-summary res-info-form__option-title text-sm pt-[10px] pr-[12px] pb-[9px] pl-[12px] font-semibold border border-darkGray9 bg-lightGray4 relative before:content-[''] before:absolute before:origin-center before:right-[14px] before:top-1/2 before:-translate-y-1/2 before:w-[12px] before:h-[16px] before:rotate-[90deg] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:transition-transform before:duration-300">
+                    <summary className="js-summary res-info-form__option-title text-sm pt-[10px] pr-[12px] pb-[9px] pl-[12px] font-semibold border border-darkGray9 bg-lightGray4 relative cursor-pointer before:content-[''] before:absolute before:origin-center before:right-[14px] before:top-1/2 before:-translate-y-1/2 before:w-[12px] before:h-[16px] before:rotate-[90deg] before:bg-[url('/common/selectArrow.png')] before:bg-center before:bg-no-repeat before:bg-contain before:transition-transform before:duration-300">
                         {category}
                     </summary>
                     {equipmentsByCategory[category].map((equipment: StoreEquipment) => {

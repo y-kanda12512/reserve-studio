@@ -10,7 +10,7 @@ import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const PasswordResetForm = () => {
     const auth = getAuth(app);
@@ -44,9 +44,9 @@ export const PasswordResetForm = () => {
 
             await triggerPasswordResetEmail(email, auth);
             router.push("/passwordReset/thanks");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -54,10 +54,10 @@ export const PasswordResetForm = () => {
                         setErrorMessage("該当するユーザーが見つかりません。");
                         break;
                     default:
-                        setErrorMessage("パスワードリセット中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("パスワードリセット中にエラーが発生しました。しばらく経ってからお試しください。");
                 }
-            } else if (error instanceof Error) {
-                setErrorMessage("エラーが発生しました: " + error.message);
+            } else if (e instanceof Error) {
+                setErrorMessage("エラーが発生しました: " + e.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
@@ -87,7 +87,7 @@ export const PasswordResetForm = () => {
                     </form>
                 </div>
             </div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

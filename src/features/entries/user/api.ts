@@ -5,40 +5,40 @@ import { MypageUserName, ReservedUserInfo, ProfileData } from "./types";
 
 export const getUserFullName = async (userId: string): Promise<MypageUserName> => {
     const queryString = buildQueryString({ fields: ["firstName", "lastName"] });
-    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get user: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };
 
 export const getUserBasicProfile = async (userId: string): Promise<ProfileData> => {
     const queryString = buildQueryString({ fields: ["id", "email", "phoneNumber", "firstName", "lastName", "firstNameKana", "lastNameKana", "gender", "dateOfBirth", "postalCode", "prefectureCode", "prefectureName", "city", "streetAddress", "building", "isTwoFactorEnabled", "isNotificationEnabled"] });
-    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get user: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };
 
 export const getReservedUserInfo = async (userId: string): Promise<ReservedUserInfo> => {
     const queryString = buildQueryString({ fields: ["id", "firstName", "lastName", "firstNameKana", "lastNameKana", "prefectureName", "city", "streetAddress", "building", "email", "phoneNumber"] });
-    const response = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/users/${userId}?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get user: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };
 
 export async function getUserExists(userId: string, idToken: string) {
     const queryString = buildQueryString({ fields: ["id"] });
-    const response = await fetch(`/api/users/${userId}?${queryString}`, {
+    const res = await fetch(`/api/users/${userId}?${queryString}`, {
         method: "GET",
         headers: {
             authorization: `${idToken}`,
@@ -46,17 +46,17 @@ export async function getUserExists(userId: string, idToken: string) {
         },
     });
 
-    if (response.status === 404) return null;
+    if (res.status === 404) return null;
 
-    if (!response.ok) {
-        throw new Error(`Failed to get user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get user: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 }
 
 export const postUser = async (signupUserData: SignupUserData, idToken: string) => {
-    const response = await fetch("/api/users", {
+    const res = await fetch("/api/users", {
         method: "POST",
         headers: {
             authorization: `${idToken}`,
@@ -65,17 +65,17 @@ export const postUser = async (signupUserData: SignupUserData, idToken: string) 
         body: JSON.stringify(signupUserData),
     });
 
-    if (response.status === 409) {
+    if (res.status === 409) {
         throw new DuplicateUserError();
     }
 
-    if (!response.ok) {
-        throw new Error(await response.text());
+    if (!res.ok) {
+        throw new Error(await res.text());
     }
 };
 
 export const patchUser = async (userId: string, updates: Record<string, unknown>, idToken: string) => {
-    const response = await fetch(`/api/users/${userId}`, {
+    const res = await fetch(`/api/users/${userId}`, {
         method: "PATCH",
         headers: {
             authorization: `${idToken}`,
@@ -84,7 +84,7 @@ export const patchUser = async (userId: string, updates: Record<string, unknown>
         body: JSON.stringify(updates),
     });
 
-    if (!response.ok) {
-        throw new Error(`Failed to patch user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to patch user: ${res.status}`);
     }
 };

@@ -7,7 +7,7 @@ export const generateMetadata = async (): Promise<Metadata> =>
     Meta({
         title: "電話番号変更 認証コード入力",
         description: "電話番号変更 認証コード入力 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
-        url: "/mypage/profile/phoneNumberChange/verify",
+        url: "/mypage/profile/edit/phoneNumberChange/verify",
     });
 
 export default async function PhoneNumberChangeVerifyPage({ searchParams }: { searchParams: Promise<{ verificationId: string; phoneNumber: string }> }) {

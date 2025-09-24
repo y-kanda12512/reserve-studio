@@ -1,14 +1,14 @@
 export const firebaseGetUserByEmail = async (email: string) => {
-    const response = await fetch("/api/firebase/emailExists", {
+    const res = await fetch("/api/firebase/emailExists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
     });
 
-    if (!response.ok) {
-        throw new Error(`Failed to get firebase user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get firebase user: ${res.status}`);
     }
 
-    const { exists } = (await response.json()) as { exists: boolean };
+    const { exists } = (await res.json()) as { exists: boolean };
     return exists;
 };

@@ -11,7 +11,7 @@ import { FirebaseError } from "firebase/app";
 import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const SignupForm = () => {
     const auth = getAuth(app);
@@ -45,9 +45,9 @@ export const SignupForm = () => {
 
             await sendVerificationEmail(email, auth);
             router.push("/signup/thanks");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-email":
                         setErrorMessage("無効なメールアドレスです。");
                         break;
@@ -55,10 +55,10 @@ export const SignupForm = () => {
                         setErrorMessage("パスワードが弱すぎます。8文字以上で英数字を含む必要があります。");
                         break;
                     default:
-                        setErrorMessage("メール送信中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("メール送信中にエラーが発生しました。しばらく経ってからお試しください。");
                 }
-            } else if (error instanceof Error) {
-                setErrorMessage("エラーが発生しました: " + error.message);
+            } else if (e instanceof Error) {
+                setErrorMessage("エラーが発生しました: " + e.message);
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
             }
@@ -93,11 +93,11 @@ export const SignupForm = () => {
                 </div>
                 <div className="flex flex-col items-center gap-y-[24px] mt-[40px] lg:gap-y-[20px]">
                     <Link href="/login" className="text-accent underline transition-opacity duration-300 ease hover:opacity-70">
-                        すでに会員登録のお済の方はこちら
+                        すでに会員登録されている方はこちら
                     </Link>
                 </div>
             </div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

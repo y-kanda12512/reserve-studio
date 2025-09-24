@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/components/elements/breadcrumbs/Breadcrumbs";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { InlineSpinner } from "@/components/elements/spinner";
 import { MypageHeader } from "@/features/mypage/components/MypageHeader";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { ProfileProviderWrapper } from "@/features/mypage/components/ProfileProviderWrapper";
@@ -10,14 +10,15 @@ import { Suspense } from "react";
 const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage": "マイページ",
     "/mypage/profile": "会員情報",
-    "/mypage/profile/mailChange": "メールアドレス変更",
-    "/mypage/profile/mailChange/thanks": "メール送信",
-    "/mypage/profile/passwordChange": "パスワード変更",
-    "/mypage/profile/phoneNumberChange": "電話番号変更",
-    "/mypage/profile/phoneNumberChange/verify": "認証コード入力",
-    "/mypage/profile/twoFactorSetting": "2段階認証",
-    "/mypage/profile/twoFactorSetting/verify": "認証コード入力",
-    "/mypage/profile/confirm": "更新確認",
+    "/mypage/profile/edit": "会員情報編集",
+    "/mypage/profile/edit/mailChange": "メールアドレス変更",
+    "/mypage/profile/edit/mailChange/thanks": "メール送信",
+    "/mypage/profile/edit/passwordChange": "パスワード変更",
+    "/mypage/profile/edit/phoneNumberChange": "電話番号変更",
+    "/mypage/profile/edit/phoneNumberChange/verify": "認証コード入力",
+    "/mypage/profile/edit/twoFactorSetting": "2段階認証",
+    "/mypage/profile/edit/twoFactorSetting/verify": "認証コード入力",
+    "/mypage/profile/edit/confirm": "更新確認",
     "/mypage/reservations": "予約の確認",
     "/mypage/reservations/detail": "予約詳細",
 };
@@ -35,7 +36,7 @@ export default async function MypageLayout({ children }: { children: React.React
                     <Suspense fallback={<div className="h-8" />}>
                         <MypageHeader userId={userId} />
                     </Suspense>
-                    <Suspense fallback={<Spinner />}>
+                    <Suspense fallback={<InlineSpinner />}>
                         <ProfileProviderWrapper userId={userId}>{children}</ProfileProviderWrapper>
                     </Suspense>
                 </div>

@@ -14,7 +14,7 @@ import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -79,7 +79,7 @@ export const LoginForm = () => {
             const data = await getUserExists(user.uid, idToken);
 
             if (data === null) {
-                toast.warning("会員情報が入力されていません\n会員情報を登録してください");
+                toast.warning("ご利用には会員情報の登録が必要です。ご登録をお願いします。");
                 router.push("/signup/information");
                 return;
             }
@@ -94,9 +94,9 @@ export const LoginForm = () => {
             }
 
             toast.success("ログインに成功しました。");
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-credential":
                         setErrorMessage("メールアドレス、またはパスワードが間違ってます。");
                         break;
@@ -107,7 +107,7 @@ export const LoginForm = () => {
                         setErrorMessage("パスワードが正しくありません。");
                         break;
                     default:
-                        setErrorMessage("ログイン中にエラーが発生しました。\nしばらく経ってからお試しください。");
+                        setErrorMessage("ログイン中にエラーが発生しました。しばらく経ってからお試しください。");
                 }
             } else {
                 setErrorMessage("予期せぬエラーが発生しました。");
@@ -156,7 +156,7 @@ export const LoginForm = () => {
                     </Link>
                 </div>
             </div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

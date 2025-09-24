@@ -7,14 +7,14 @@ import { Button } from "@/components/elements/button";
 import { InputField } from "@/components/elements/form";
 import { z } from "zod";
 import { FirebaseError } from "firebase/app";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
-type InputReverificationProps = {
+type Props = {
     label: string;
     setIsReverification: (value: boolean) => void;
 };
 
-export const InputReverification = ({ label, setIsReverification }: InputReverificationProps) => {
+export const InputReverification = ({ label, setIsReverification }: Props) => {
     const auth = getAuth(app);
     const [password, setPassword] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -45,9 +45,9 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
             const credential = EmailAuthProvider.credential(auth.currentUser.email, password);
             await reauthenticateWithCredential(auth.currentUser, credential);
             setIsReverification(true);
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-credential":
                         setError("パスワードが間違っています。");
                         break;
@@ -93,7 +93,7 @@ export const InputReverification = ({ label, setIsReverification }: InputReverif
                     再認証
                 </Button>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

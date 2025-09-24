@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type BreadcrumbsProps = {
+type Props = {
     breadcrumbMap: Record<string, string>;
 };
 
@@ -26,7 +26,7 @@ const getLabelFromMap = (path: string, breadcrumbMap: Record<string, string>): s
     return breadcrumbMap["/" + segments[0]] ?? path;
 };
 
-export const Breadcrumbs = ({ breadcrumbMap }: BreadcrumbsProps) => {
+export const Breadcrumbs = ({ breadcrumbMap }: Props) => {
     const pathname = usePathname();
     const filteredPaths = pathname.split("/").filter(Boolean);
     const topPath = "/" + filteredPaths[0];

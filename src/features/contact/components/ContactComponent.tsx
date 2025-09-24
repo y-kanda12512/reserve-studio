@@ -9,7 +9,7 @@ import { TextAreaField } from "@/components/elements/form/TextAreaField";
 import { toast } from "react-toastify";
 import { postContact } from "@/features/entries/contact/api";
 import { useRouter } from "next/navigation";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const ContactComponent = () => {
     const [isLoading, setIsLoading] = useState(false);
@@ -67,7 +67,7 @@ export const ContactComponent = () => {
             });
             router.push("/contact/thanks");
         } catch {
-            toast.error("お問い合わせに失敗しました。\nしばらく経ってからお試しください。");
+            toast.error("お問い合わせに失敗しました。しばらく経ってからお試しください。");
         } finally {
             setIsLoading(false);
         }
@@ -106,7 +106,7 @@ export const ContactComponent = () => {
                     </Button>
                 </div>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

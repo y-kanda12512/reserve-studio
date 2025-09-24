@@ -11,7 +11,7 @@ import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
 import { toast } from "react-toastify";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     onSuccess: () => void;
@@ -42,9 +42,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
             const result = await reauthenticateWithPhoneNumber(auth.currentUser!, phoneNumber!, verifier);
             setConfirmationResult(result);
             setCooldown(60);
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/too-many-requests":
                         setError("リクエストが多すぎます。しばらく待って再試行してください。");
                         break;
@@ -101,9 +101,9 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
             await confirmationResult.confirm(parsed.data);
             toast.success("認証が完了しました。");
             onSuccess();
-        } catch (error: unknown) {
-            if (error instanceof FirebaseError) {
-                switch (error.code) {
+        } catch (e) {
+            if (e instanceof FirebaseError) {
+                switch (e.code) {
                     case "auth/invalid-verification-code":
                         setError("認証コードが正しくありません。");
                         break;
@@ -167,7 +167,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
             </form>
             <div id="recaptcha-container-stepup"></div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

@@ -4,15 +4,15 @@ export async function GET(req: NextRequest, context: { params: Promise<{ userId:
     const { userId } = await context.params;
     const queryStr = req.nextUrl.search;
 
-    const response = await fetch(`${process.env.API_URL}/users/${userId}/reservations${queryStr}`);
+    const res = await fetch(`${process.env.API_URL}/users/${userId}/reservations${queryStr}`);
 
-    if (response.status === 404) {
+    if (res.status === 404) {
         return NextResponse.json([], { status: 200 });
     }
 
-    if (!response.ok) {
-        return new Response("external api error", { status: response.status });
+    if (!res.ok) {
+        return new Response("external api error", { status: res.status });
     }
 
-    return NextResponse.json(await response.json());
+    return NextResponse.json(await res.json());
 }

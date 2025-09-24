@@ -1,5 +1,6 @@
 import { buildQueryString } from "@/utils/buildQueryString";
 import { PostReservationResponse, ReservationPostData, ReservationUnavailableTimes, UserReservation, UserReservationDetail } from "./types";
+import { ReservationAlreadyExistsError } from "@/errors/reservationAlreadyExistsError";
 
 export const getUserReservationDetail = async (reservationId: string): Promise<UserReservationDetail> => {
     const queryString = buildQueryString({
@@ -34,28 +35,28 @@ export const getUserReservationDetail = async (reservationId: string): Promise<U
             "isReceiptIssued",
         ],
     });
-    const response = await fetch(`${process.env.API_URL}/reservations/${reservationId}?${queryString}`);
+    const res = await fetch(`${process.env.API_URL}/reservations/${reservationId}?${queryString}`);
 
-    if (!response.ok) {
-        throw new Error(`Failed to get reservation: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get reservation: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };
 
 export const getReservationUnavailableTimes = async (roomId: string, selectedDate: string): Promise<ReservationUnavailableTimes[]> => {
     const queryString = buildQueryString({ date: selectedDate, fields: ["startTime", "endTime"] });
-    const response = await fetch(`/api/rooms/${roomId}/reservations?${queryString}`, { cache: "no-store" });
+    const res = await fetch(`/api/rooms/${roomId}/reservations?${queryString}`, { cache: "no-store" });
 
-    if (!response.ok) {
-        throw new Error(`Failed to get reservations: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to get reservations: ${res.status}`);
     }
 
-    return response.json();
+    return res.json();
 };
 
 export const postReservation = async (reservationPostData: ReservationPostData, roomId: string, idToken: string): Promise<PostReservationResponse> => {
-    const response = await fetch(`/api/rooms/${roomId}/reservations`, {
+    const res = await fetch(`/api/rooms/${roomId}/reservations`, {
         method: "POST",
         headers: {
             authorization: `${idToken}`,
@@ -64,15 +65,19 @@ export const postReservation = async (reservationPostData: ReservationPostData, 
         body: JSON.stringify(reservationPostData),
     });
 
-    if (!response.ok) {
-        throw new Error(`Failed to post reservation: ${response.status}`);
+    if (res.status === 409) {
+        throw new ReservationAlreadyExistsError();
     }
 
-    return response.json();
+    if (!res.ok) {
+        throw new Error(`Failed to post reservation: ${res.status}`);
+    }
+
+    return res.json();
 };
 
 export const patchReservation = async (reservationId: string, idToken: string, updates: Record<string, unknown>) => {
-    const response = await fetch(`/api/reservations/${reservationId}`, {
+    const res = await fetch(`/api/reservations/${reservationId}`, {
         method: "PATCH",
         headers: {
             authorization: `${idToken}`,
@@ -81,14 +86,14 @@ export const patchReservation = async (reservationId: string, idToken: string, u
         body: JSON.stringify(updates),
     });
 
-    if (!response.ok) {
-        throw new Error(`Failed to patch user: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to patch user: ${res.status}`);
     }
 };
 
 export const getUserReservations = async (userId: string, idToken: string): Promise<UserReservation[]> => {
     const queryString = buildQueryString({ status: "confirmed,completed,cancelled", includeStats: false, fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"] });
-    const response = await fetch(`${process.env.API_URL}/users/${userId}/reservations?${queryString}`, {
+    const res = await fetch(`${process.env.API_URL}/users/${userId}/reservations?${queryString}`, {
         method: "GET",
         headers: {
             authorization: `${idToken}`,
@@ -96,20 +101,20 @@ export const getUserReservations = async (userId: string, idToken: string): Prom
         },
     });
 
-    if (response.status === 404) {
+    if (res.status === 404) {
         return [];
     }
 
-    if (!response.ok) {
-        throw new Error(`Failed to fetch reserved reservations: ${response.status}`);
+    if (!res.ok) {
+        throw new Error(`Failed to fetch reserved reservations: ${res.status}`);
     }
 
-    const data: { reservations: UserReservation[] } = await response.json();
+    const data: { reservations: UserReservation[] } = await res.json();
     return data.reservations ?? [];
 };
 
 export const cancelReservation = async (reservationId: string, idToken: string) => {
-    const response = await fetch(`/api/reservations/${reservationId}`, {
+    const res = await fetch(`/api/reservations/${reservationId}`, {
         method: "POST",
         headers: {
             authorization: `${idToken}`,
@@ -118,5 +123,5 @@ export const cancelReservation = async (reservationId: string, idToken: string) 
         body: JSON.stringify({}),
     });
 
-    return response.json();
+    return res.json();
 };

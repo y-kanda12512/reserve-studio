@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@/components/elements/button";
-import { Spinner } from "@/components/elements/spinner/Spinner";
 import { useRouter } from "next/navigation";
 import { ReservationSubmitComponent } from "../../components/ReservationSubmitComponent";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     privacyCheck: boolean;
@@ -29,7 +29,7 @@ export const ResultReservationSubmitArea = ({ privacyCheck, handleSubmit, prevPa
                     </Button>
                 </div>
             </ReservationSubmitComponent>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

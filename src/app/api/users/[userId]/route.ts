@@ -4,13 +4,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ user
     const { userId } = await params;
     const queryStr = req.nextUrl.search;
 
-    const response = await fetch(`${process.env.API_URL}/users/${userId}${queryStr}`);
+    const res = await fetch(`${process.env.API_URL}/users/${userId}${queryStr}`);
 
-    if (!response.ok) {
-        return NextResponse.json({ error: "Internal error" }, { status: response.status });
+    if (!res.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return NextResponse.json(await response.json());
+    return NextResponse.json(await res.json());
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
@@ -18,7 +18,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ us
     const authHeader = req.headers.get("authorization") || "";
     const body = await req.json();
 
-    const response = await fetch(`${process.env.API_URL}/users/${userId}`, {
+    const res = await fetch(`${process.env.API_URL}/users/${userId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -27,9 +27,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ us
         body: JSON.stringify(body),
     });
 
-    if (!response.ok) {
-        return NextResponse.json({ error: "Internal error" }, { status: response.status });
+    if (!res.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return NextResponse.json(await response.json());
+    return NextResponse.json(await res.json());
 }

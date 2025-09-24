@@ -23,6 +23,7 @@ import { DetailInfoRow } from "@/components/elements/table";
 import { buildReservationPostData } from "@/features/reservation/common/result/utils/buildReservationPostData";
 import { useRoomContext } from "../../contexts/RoomContext";
 import { toast } from "react-toastify";
+import { ReservationAlreadyExistsError } from "@/errors/reservationAlreadyExistsError";
 
 type Props = {
     currentUser: ReservedUserInfo | null;
@@ -41,6 +42,8 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
     const formattedDate = useMemo(() => {
         return reservationData.selectedDate ? formatSelectedDate(reservationData.selectedDate) : "--年--月--日(--)";
     }, [reservationData.selectedDate]);
+    const prevIndex = 3;
+    const currentIndex = 4;
 
     useEffect(() => {
         const currentTime = Date.now();
@@ -52,10 +55,10 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
         const didRedirectByTimeout = checkReservationCookieTimeOut(currentTime, allowedDuration, pathname, router);
         if (didRedirectByTimeout) return;
 
-        const didRedirectByOrder = checkReservationStepOrder(3, 4, pathname, router);
+        const didRedirectByOrder = checkReservationStepOrder(prevIndex, currentIndex, pathname, router);
         if (didRedirectByOrder) return;
 
-        updateReservationSession(currentTime, "result", 4);
+        updateReservationSession(currentTime, "result", currentIndex);
     }, []);
 
     const handlePrivacyCheck = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,16 +77,20 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
 
             const idToken = await getIdTokenByClient();
             if (!idToken) return;
-            const response = await postReservation(reservationPostData, currentRoom.id, idToken);
+            const res = await postReservation(reservationPostData, currentRoom.id, idToken);
 
             if (reservationData.paymentMethod === PaymentMethod.WebPayment) {
                 setIsLoading(false);
-                setClientSecret(response.clientSecret);
+                setClientSecret(res.clientSecret);
             } else {
                 router.push(`/reservation/thanks`);
             }
-        } catch {
-            toast.error("エラーが発生しました、しばらく経ってからお試しください。");
+        } catch (e) {
+            if (e instanceof ReservationAlreadyExistsError) {
+                toast.error(e.message);
+            } else {
+                toast.error("エラーが発生しました、しばらく経ってからお試しください。");
+            }
         } finally {
             setIsLoading(false);
         }

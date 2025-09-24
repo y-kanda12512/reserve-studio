@@ -177,7 +177,7 @@ export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStor
 
         setSelectedInfo(selectInfo);
         setSelectedDate(selectInfo.dateStr);
-        setReservationData({ selectedDate: selectInfo.dateStr, startTime: "", endTime: "", participantCount: 0, packName: null, packId: null, startTimeOnly: "", endTimeOnly: "" });
+        setReservationData({ selectedDate: selectInfo.dateStr, startTime: "", endTime: "", participantCount: 1, packName: null, packId: null, startTimeOnly: "", endTimeOnly: "", regularAmount: 0, rentalAmount: 0 });
     };
 
     // より確実にセルの色更新を行うためuseEffectを使用する

@@ -17,7 +17,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ reserv
     const { reservationId } = await context.params;
     const body = await req.json();
 
-    const response = await fetch(`${process.env.API_URL}/reservations/${reservationId}/cancel`, {
+    const res = await fetch(`${process.env.API_URL}/reservations/${reservationId}/cancel`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -25,11 +25,11 @@ export async function POST(req: NextRequest, context: { params: Promise<{ reserv
         body: JSON.stringify(body),
     });
 
-    if (!response.ok) {
-        return new Response("external api error", { status: response.status });
+    if (!res.ok) {
+        return new Response("external api error", { status: res.status });
     }
 
-    return Response.json(await response.json());
+    return Response.json(await res.json());
 }
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ reservationId: string }> }) {

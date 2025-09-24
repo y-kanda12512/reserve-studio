@@ -8,7 +8,7 @@ import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { useState } from "react";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     userId: string;
@@ -112,7 +112,7 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
 
                 <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
                     <div className="w-full lg:max-w-[300px]">
-                        <Button intent="cancel" onClick={() => router.push("/mypage/profile")} isDisabled={isLoading}>
+                        <Button intent="cancel" onClick={() => router.push("/mypage/profile/edit")} isDisabled={isLoading}>
                             戻る
                         </Button>
                     </div>
@@ -123,7 +123,7 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     </div>
                 </div>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

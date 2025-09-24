@@ -4,7 +4,7 @@ type Props = {
     isLoading?: boolean;
 };
 
-export const Spinner = ({ isLoading = true }: Props) => {
+export const FullscreenSpinner = ({ isLoading = true }: Props) => {
     if (!isLoading) return null;
 
     return (

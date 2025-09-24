@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/elements/button";
 import { InputFieldLarge } from "@/components/elements/form";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 import { app } from "@/libs/firebase/firebaseConfig";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { toE164Japan } from "@/utils/toE164";
@@ -88,7 +88,7 @@ export const TwoFactorSettingForm = () => {
                 </div>
                 <div id="recaptcha-container-setup" />
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

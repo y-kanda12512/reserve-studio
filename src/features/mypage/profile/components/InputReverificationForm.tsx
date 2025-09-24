@@ -7,7 +7,7 @@ import { Button } from "@/components/elements/button";
 import { InputField } from "@/components/elements/form";
 import { z } from "zod";
 import { FirebaseError } from "firebase/app";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     label: string;
@@ -93,7 +93,7 @@ export const InputReverification = ({ label, setIsReverification }: Props) => {
                     再認証
                 </Button>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

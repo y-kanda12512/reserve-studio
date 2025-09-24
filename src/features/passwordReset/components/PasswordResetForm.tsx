@@ -10,7 +10,7 @@ import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { Button } from "@/components/elements/button";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const PasswordResetForm = () => {
     const auth = getAuth(app);
@@ -87,7 +87,7 @@ export const PasswordResetForm = () => {
                     </form>
                 </div>
             </div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

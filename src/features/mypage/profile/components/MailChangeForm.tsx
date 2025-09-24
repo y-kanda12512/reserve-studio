@@ -11,7 +11,7 @@ import { TwoFactorForm } from "./TwoFactorForm";
 import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { firebaseGetUserByEmail } from "@/libs/firebase/utils/firebaseGetUserByEmail";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const MailChangeForm = () => {
     const auth = getAuth(app);
@@ -99,7 +99,7 @@ export const MailChangeForm = () => {
                     </div>
                 </form>
             )}
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

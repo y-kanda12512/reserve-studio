@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 import { useStripe, useElements, PaymentElement } from "@stripe/react-stripe-js";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -51,7 +51,7 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
                     支払う
                 </button>
             </div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

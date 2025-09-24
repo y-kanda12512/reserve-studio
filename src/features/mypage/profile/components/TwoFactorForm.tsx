@@ -11,7 +11,7 @@ import { z } from "zod";
 import { buildRecaptcha } from "@/utils/buildRecaptcha";
 import { FirebaseError } from "firebase/app";
 import { toast } from "react-toastify";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     onSuccess: () => void;
@@ -167,7 +167,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
             </form>
             <div id="recaptcha-container-stepup"></div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

@@ -14,7 +14,7 @@ import { AppleAuthButton, Button, GoogleAuthButton } from "@/components/elements
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const LoginForm = () => {
     const auth = getAuth(app);
@@ -156,7 +156,7 @@ export const LoginForm = () => {
                     </Link>
                 </div>
             </div>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

@@ -8,7 +8,7 @@ import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { useState } from "react";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     userId: string;
@@ -123,7 +123,7 @@ export const ProfileConfirmComponent = ({ userId }: Props) => {
                     </div>
                 </div>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

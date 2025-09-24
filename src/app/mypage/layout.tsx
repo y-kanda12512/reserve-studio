@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/components/elements/breadcrumbs/Breadcrumbs";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 import { MypageHeader } from "@/features/mypage/components/MypageHeader";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { ProfileProviderWrapper } from "@/features/mypage/components/ProfileProviderWrapper";
@@ -36,7 +36,7 @@ export default async function MypageLayout({ children }: { children: React.React
                     <Suspense fallback={<div className="h-8" />}>
                         <MypageHeader userId={userId} />
                     </Suspense>
-                    <Suspense fallback={<Spinner />}>
+                    <Suspense fallback={<FullscreenSpinner />}>
                         <ProfileProviderWrapper userId={userId}>{children}</ProfileProviderWrapper>
                     </Suspense>
                 </div>

@@ -12,7 +12,7 @@ import { FirebaseError } from "firebase/app";
 import { InputFieldLarge } from "@/components/elements/form";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     verificationId: string;
@@ -110,7 +110,7 @@ export const TwoFactorSettingVerifyForm = ({ verificationId, phoneNumber }: Prop
                     からお問い合わせください。
                 </p>
             </form>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

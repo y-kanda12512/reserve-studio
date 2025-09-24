@@ -21,7 +21,7 @@ import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { Button } from "@/components/elements/button";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { toast } from "react-toastify";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     selectedDate: string;
@@ -663,7 +663,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     </div>
                 </div>
             </DismissibleModal>
-            <Spinner isLoading={isLoadingReservations || estimateIsLoading} />
+            <FullscreenSpinner isLoading={isLoadingReservations || estimateIsLoading} />
         </>
     );
 };

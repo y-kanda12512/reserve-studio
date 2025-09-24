@@ -1,7 +1,7 @@
 "use client";
 
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export default function Loading() {
-    return <Spinner />;
+    return <FullscreenSpinner />;
 }

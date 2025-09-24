@@ -21,7 +21,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { toast } from "react-toastify";
 import { logoutUser } from "@/utils/logoutUser";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 type Props = {
     prefectures: Prefecture[];
@@ -419,7 +419,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
     if (isAuthLoading)
         return (
             <>
-                <Spinner isLoading={isAuthLoading} />
+                <FullscreenSpinner isLoading={isAuthLoading} />
                 <p>認証中...</p>
             </>
         );
@@ -588,7 +588,7 @@ export const UserInformationForm = ({ prefectures }: Props) => {
                     </Button>
                 </div>
             </form>
-            <Spinner isLoading={isPostUserLoading} />
+            <FullscreenSpinner isLoading={isPostUserLoading} />
         </>
     );
 };

@@ -14,7 +14,7 @@ import { useAuthContext } from "@/contexts/AuthProvider";
 import { useRequirePhoneFactor } from "../../hooks/useRequirePhoneFactor";
 import { logoutUser } from "@/utils/logoutUser";
 import { toast } from "react-toastify";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 
 export const PasswordChangeForm = () => {
     const auth = getAuth(app);
@@ -101,7 +101,7 @@ export const PasswordChangeForm = () => {
                     </div>
                 </form>
             )}
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/elements/button";
 import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
-import { Spinner } from "@/components/elements/spinner/Spinner";
+import { FullscreenSpinner } from "@/components/elements/spinner";
 import { DetailInfoRow } from "@/components/elements/table";
 import { cancelReservation } from "@/features/entries/reservation/api";
 import { UserReservationDetail } from "@/features/entries/reservation/types";
@@ -223,7 +223,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                     </div>
                 </div>
             </DismissibleModal>
-            <Spinner isLoading={isLoading} />
+            <FullscreenSpinner isLoading={isLoading} />
         </>
     );
 };

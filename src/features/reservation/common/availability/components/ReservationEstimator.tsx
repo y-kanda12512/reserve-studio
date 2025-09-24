@@ -21,7 +21,7 @@ import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { Button } from "@/components/elements/button";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { toast } from "react-toastify";
-import { FullscreenSpinner } from "@/components/elements/spinner";
+import { InlineSpinner } from "@/components/elements/spinner";
 
 type Props = {
     selectedDate: string;
@@ -469,7 +469,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                 <div className=" pb-[24px] mt-[24px] pb-[24px] border-b border-lightGray4 first:mt-0 lg:mt-[40px]">
                     <h2 className="text-[14px] font-bold lg:text-[18px]">利用時間</h2>
                     {isLoadingReservations ? (
-                        <p className="mt-2 text-center">読み込み中...</p>
+                        <InlineSpinner />
                     ) : startTimeSlots && startTimeSlots.length > 0 ? (
                         <div className="time-grid grid grid-cols-7 gap-1 mt-2 mini:grid-cols-5 lg:gap-2 lg:mt-4">
                             {startTimeSlots.slice(0, -1).map(({ time, status, date }) => {
@@ -637,7 +637,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                                     </div>
                                 </>
                             ) : (
-                                <p>見積もり取得中...</p>
+                                <InlineSpinner />
                             )}
                         </div>
                     </div>
@@ -663,7 +663,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                     </div>
                 </div>
             </DismissibleModal>
-            <FullscreenSpinner isLoading={isLoadingReservations || estimateIsLoading} />
         </>
     );
 };

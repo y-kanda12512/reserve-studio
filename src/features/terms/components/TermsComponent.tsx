@@ -1,6 +1,6 @@
 export const TermsComponent = () => (
     <div>
-        <p className="pb-2">BlastOut へようこそ。本規約は、ユーザーが、株式会社 GIO テクノロジーズ(以下「当社」) が提供する「blastout」サービス(以下「本サービス」)をご利用頂く際の取扱いにつき定めるものです。本規約に同意した上で本サービスをご利用ください。</p>
+        <p className="pb-2">BlastOutへようこそ。本規約は、ユーザーが、株式会社GIOテクノロジーズ(以下「当社」)が提供する「blastout」サービス(以下「本サービス」)をご利用頂く際の取扱いにつき定めるものです。本規約に同意した上で本サービスをご利用ください。</p>
         <div className="pt-2 font-bold">
             <h3 className="text-darkGray1">第1条(定義)</h3>
         </div>

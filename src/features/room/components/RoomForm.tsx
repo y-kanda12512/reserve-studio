@@ -13,6 +13,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
     const address = encodeURIComponent(`${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}`);
     const fullAddress = `${currentStore.prefectureName}${currentStore.city}${currentStore.addressLine1}${currentStore.addressLine2}`;
     const noImage = "/common/noImage.png";
+    const pictures = [currentRoom.imageUrl1, currentRoom.imageUrl2, currentRoom.imageUrl3, currentRoom.imageUrl4];
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -30,7 +31,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
             <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:gap-4">
                 <div className="w-full lg:w-2/3">
                     <div className="rounded-md overflow-hidden">
-                        <PictureSlider name={currentRoom.name} pictures={[currentRoom.imageUrl1 || noImage, currentRoom.imageUrl2 || noImage, currentRoom.imageUrl3 || noImage, currentRoom.imageUrl4 || noImage]} />
+                        <PictureSlider name={currentRoom.name} pictures={pictures.length > 0 ? pictures : [noImage]} />
                     </div>
                     <p className="mt-3.5 text-sm font-light leading-relaxed lg:mt-6 lg:text-base">{currentStore.description}</p>
                     <section className="mt-9 lg:mt-12">

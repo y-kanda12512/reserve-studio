@@ -21,6 +21,7 @@ const mypageBreadcrumbMap: Record<string, string> = {
     "/mypage/profile/edit/confirm": "更新確認",
     "/mypage/reservations": "予約の確認",
     "/mypage/reservations/detail": "予約詳細",
+    "/mypage/withdrawal": "退会",
 };
 
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {

@@ -23,6 +23,11 @@ export const MypageSideMenu = () => {
                             アカウント
                         </Link>
                     </li>
+                    <li className="border-t border-lightGray4">
+                        <Link href="/mypage/withdrawal" className="block p-3.5 transition-opacity duration-300 ease hover:opacity-70">
+                            退会
+                        </Link>
+                    </li>
                     {/* <li className="border-t border-lightGray4">
                         <a href="" className="block p-3.5 transition-opacity duration-300 ease hover:opacity-70">
                             メッセージ<span className="inline-block ml-3 w-6 h-6 px-[7px] py-[5px] text-white bg-notification rounded-full text-[13px] font-bold leading-[14px]">2</span>

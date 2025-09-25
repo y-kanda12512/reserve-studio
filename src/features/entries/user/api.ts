@@ -88,3 +88,16 @@ export const patchUser = async (userId: string, updates: Record<string, unknown>
         throw new Error(`Failed to patch user: ${res.status}`);
     }
 };
+
+export const deleteUser = async (userId: string, idToken: string) => {
+    const res = await fetch(`/api/users/${userId}`, {
+        method: "DELETE",
+        headers: {
+            authorization: `${idToken}`,
+        },
+    });
+
+    if (!res.ok) {
+        throw new Error(`Failed to patch user: ${res.status}`);
+    }
+};

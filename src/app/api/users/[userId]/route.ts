@@ -33,3 +33,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ us
 
     return NextResponse.json(await res.json());
 }
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
+    const { userId } = await params;
+    const authHeader = req.headers.get("authorization") || "";
+
+    const res = await fetch(`${process.env.API_URL}/users/${userId}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: authHeader,
+        },
+    });
+
+    if (!res.ok) {
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
+    }
+
+    return NextResponse.json(await res.json());
+}

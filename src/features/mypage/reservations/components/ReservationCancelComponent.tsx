@@ -131,8 +131,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                             {reservation?.userNameKana}
                         </DetailInfoRow>
                         <DetailInfoRow label="住所" isBold={false}>
-                            〒{reservation?.userPostalCode}
-                            {reservation?.userAddress}
+                            〒{reservation?.userPostalCode} {reservation?.userAddress}
                         </DetailInfoRow>
                         <DetailInfoRow label="電話番号" isBold={false}>
                             {reservation?.userPhoneNumber}

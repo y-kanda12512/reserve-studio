@@ -67,6 +67,7 @@ export type UserReservationDetail = {
     taxAmount: number;
     subtotalAmount: number;
     totalAmount: number;
+    paymentMethodCode: string;
     paymentMethodName: string;
     userName: string;
     userNameKana: string;

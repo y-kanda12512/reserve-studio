@@ -20,11 +20,7 @@ export const ReceiptIssueButton = ({ reservation }: Props) => {
     const disabledBeforeLoad = !profileData;
 
     if (!profileData) {
-        return (
-            <>
-                <p>プロフィール読込中...</p>
-            </>
-        );
+        return <p>プロフィール読込中...</p>;
     }
 
     return (

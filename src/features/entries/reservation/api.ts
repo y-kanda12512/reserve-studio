@@ -26,6 +26,7 @@ export const getUserReservationDetail = async (reservationId: string): Promise<U
             "taxAmount",
             "subtotalAmount",
             "totalAmount",
+            "paymentMethodCode",
             "paymentMethodName",
             "userName",
             "userNameKana",

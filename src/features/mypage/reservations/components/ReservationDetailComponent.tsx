@@ -148,18 +148,20 @@ export const ReservationDetailComponent = ({ reservation }: Props) => {
                     </div>
                 </div>
 
-                <div className="flex flex-col justify-center items-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+                <div className="flex flex-col justify-center items-center gap-y-4 mt-4 lg:mt-8">
+                    <div className="w-full flex flex-col items-center gap-y-4 lg:flex-row lg:gap-x-4">
+                        <div className="w-full">
+                            <Button intent="cancel" onClick={() => router.push("/mypage/reservations")}>
+                                戻る
+                            </Button>
+                        </div>
+                        <div className={`w-full ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
+                            <Button intent="confirm" onClick={handleCancelConfirm}>
+                                予約を取り消す
+                            </Button>
+                        </div>
+                    </div>
                     {showReceiptButton && <ReceiptIssueButton reservation={reservation} />}
-                    <div className="w-full lg:max-w-[300px]">
-                        <Button intent="cancel" onClick={() => router.push("/mypage/reservations")}>
-                            戻る
-                        </Button>
-                    </div>
-                    <div className={`w-full lg:max-w-[300px] ${reservation.status !== "confirmed" ? "hidden" : ""}`}>
-                        <Button intent="confirm" onClick={handleCancelConfirm}>
-                            予約を取り消す
-                        </Button>
-                    </div>
                 </div>
             </div>
             <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>

@@ -7,15 +7,15 @@ import { usePathname } from "next/navigation";
 export const Footer = () => {
     const pathname = usePathname();
     const guideLinks = [
-        { text: "BlastOutについて", href: "/" },
-        { text: "BlastOutからのお知らせ", href: "/" },
+        // { text: "BlastOutについて", href: "/" },
+        // { text: "BlastOutからのお知らせ", href: "/" },
         { text: "お問い合わせ", href: "/contact" },
-        { text: "使い方ガイド", href: "/" },
+        // { text: "使い方ガイド", href: "/" },
         { text: "利用規約", href: "/terms" },
         { text: "プライバシーポリシー", href: "/privacy" },
     ];
     const businessLinks = [
-        { text: "運営会社", href: "/" },
+        { text: "運営会社", href: "https://www.gio-tech.jp/" },
         { text: "約款", href: "/" },
         { text: "特定商取引法に基づく表示", href: "/tokushoho" },
         // { text: "ヘルプ", href: "/" },

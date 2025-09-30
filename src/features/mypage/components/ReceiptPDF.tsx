@@ -158,7 +158,7 @@ export const ReceiptPDF = ({ profileData, reservation }: Props) => {
                         <Text>{reservation.storeName}</Text>
                         <Text>{reservation.storePostalCode}</Text>
                         <Text>{reservation.storeAddress}</Text>
-                        <Text>登録番号 T{reservation.companyInvoiceRegistrationNumber}</Text>
+                        <Text>登録番号{reservation.companyInvoiceRegistrationNumber}</Text>
                         <Image src="/common/BlastOut-black-logo.png" style={styles.image} />
                     </View>
                 </View>

@@ -20,6 +20,7 @@ export type RoomReservationInfo = {
     reservationReleaseDateTime: string;
     minReservationMinutes: number;
     reservationUnitMinutes: number;
+    maxCapacity: number;
 };
 
 export type RoomInfo = {

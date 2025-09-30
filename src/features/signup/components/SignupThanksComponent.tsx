@@ -31,7 +31,7 @@ export const SignupThanksComponent = () => {
                     <p className="font-light">
                         本人確認のため、メール認証が必要です。
                         <br />
-                        送信されたメール内の「アカウント登録ボタン」から次のステップへお進みください。
+                        送信されたメール内の「BlastOut Dev にログイン」から次のステップへお進みください。
                     </p>
                     <p className="mt-4 text-center">
                         ※メールが届かない場合は

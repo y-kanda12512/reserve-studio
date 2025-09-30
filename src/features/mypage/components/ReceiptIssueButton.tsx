@@ -8,6 +8,7 @@ import { UserReservationDetail } from "@/features/entries/reservation/types";
 import { patchReservation } from "@/features/entries/reservation/api";
 import { getIdTokenByClient } from "@/utils/getIdTokenByClient";
 import { toast } from "react-toastify";
+import { Button } from "@/components/elements/button";
 
 type Props = {
     reservation: UserReservationDetail;
@@ -20,11 +21,7 @@ export const ReceiptIssueButton = ({ reservation }: Props) => {
     const disabledBeforeLoad = !profileData;
 
     if (!profileData) {
-        return (
-            <>
-                <p>プロフィール読込中...</p>
-            </>
-        );
+        return <p>プロフィール読込中...</p>;
     }
 
     return (
@@ -48,9 +45,9 @@ export const ReceiptIssueButton = ({ reservation }: Props) => {
                 };
 
                 return (
-                    <button className={`w-full py-3 px-2 rounded-lg border border-accent text-white text-base transition-colors transition-opacity duration-200 bg-accent hover:opacity-70 ${disabled ? "opacity-50 cursor-not-allowed" : ""}`} onClick={handleClick} disabled={disabled}>
+                    <Button onClick={handleClick} isDisabled={disabled}>
                         {issued ? "領収書発行済み" : disabledBeforeLoad ? "プロフィール読込中..." : "領収書を発行する"}
-                    </button>
+                    </Button>
                 );
             }}
         </BlobProvider>

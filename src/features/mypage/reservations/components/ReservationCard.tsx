@@ -21,11 +21,10 @@ type Props = {
     roomName: string;
     roomImageUrl: string;
     prefectureName: string;
-    areaName: string;
     isInactive: boolean;
 };
 
-const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, areaName, isInactive }: Props) => {
+const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, startTime, endTime, participantCount, totalAmount, paymentMethodCode, storeName, storePhone, roomName, roomImageUrl, prefectureName, isInactive }: Props) => {
     const router = useRouter();
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
@@ -54,9 +53,7 @@ const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, s
                             </div>
                             <div className="flex items-center border-t border-lightGray4 py-3 px-2 lg:border-l lg:border-t-0 lg:w-1/2 lg:p-[14px] lg:p-[14px]">
                                 <div className="w-[80px] flex-shrink-0 text-darkGray2 text-sm font-light">エリア</div>
-                                <div className="w-full flex justify-between items-center text-sm">
-                                    {prefectureName}/{areaName}
-                                </div>
+                                <div className="w-full flex justify-between items-center text-sm">{prefectureName}</div>
                             </div>
                         </div>
                         <div className="flex justify-between border-t border-lightGray4">
@@ -64,9 +61,9 @@ const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, s
                                 <div className="w-[80px] flex-shrink-0 text-darkGray2 text-sm font-light">予約日時</div>
                                 <div className="w-full flex justify-between items-center text-sm">
                                     <div className="font-semibold">
-                                        {getYear(startTime)}年{getMonth(startTime)}/{getDay(startTime)}({getWeekday(startTime)})
+                                        {getYear(startTime)}/{getMonth(startTime)}/{getDay(startTime)}({getWeekday(startTime)})
                                         <span className="inline-block">
-                                            {formatDateToShortTimeString(startTime)} 〜 {formatDateToShortTimeString(endTime)}
+                                            {formatDateToShortTimeString(startTime)}〜{formatDateToShortTimeString(endTime)}
                                         </span>
                                     </div>
                                 </div>

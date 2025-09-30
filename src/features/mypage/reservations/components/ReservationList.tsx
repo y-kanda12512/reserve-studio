@@ -133,7 +133,6 @@ export const ReservationList = ({ reservations }: Props) => {
                                     storePhone={reservation.storePhone}
                                     roomName={reservation.roomName}
                                     prefectureName={reservation.prefectureName}
-                                    areaName={reservation.areaName}
                                     isInactive={reservation.status !== "confirmed" ? true : false}
                                 />
                             </li>

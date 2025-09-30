@@ -85,6 +85,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             } else {
                 router.push(`/reservation/thanks`);
             }
+            localStorage.removeItem("reservationData");
         } catch (e) {
             if (e instanceof ReservationAlreadyExistsError) {
                 toast.error(e.message);

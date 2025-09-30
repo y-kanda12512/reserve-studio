@@ -2,6 +2,7 @@ import { DuplicateUserError } from "@/errors";
 import { SignupUserData } from "../../signup/types/signupUserData";
 import { buildQueryString } from "@/utils/buildQueryString";
 import { MypageUserName, ReservedUserInfo, ProfileData } from "./types";
+import { ConflictUserError } from "@/errors/userConflictError";
 
 export const getUserFullName = async (userId: string): Promise<MypageUserName> => {
     const queryString = buildQueryString({ fields: ["firstName", "lastName"] });
@@ -96,6 +97,10 @@ export const deleteUser = async (userId: string, idToken: string) => {
             authorization: `${idToken}`,
         },
     });
+
+    if (res.status === 409) {
+        throw new ConflictUserError();
+    }
 
     if (!res.ok) {
         throw new Error(`Failed to patch user: ${res.status}`);

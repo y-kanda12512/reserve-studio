@@ -72,7 +72,7 @@ const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, s
                         <div className="flex justify-between border-t border-lightGray4">
                             <div className="flex items-center py-3 px-2 flex-grow lg:p-[14px]">
                                 <div className="w-[80px] flex-shrink-0 text-darkGray2 text-sm font-light">
-                                    <a href={`/detail/store/${storeId}`}>店舗名</a>
+                                    <p>店舗名</p>
                                 </div>
                                 <div className="w-full flex justify-between items-center text-sm">
                                     <div className="flex items-center justify-between gap-x-[20px] w-full">

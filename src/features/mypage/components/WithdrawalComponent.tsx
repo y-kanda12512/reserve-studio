@@ -10,7 +10,8 @@ import { getAuth } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { firebaseDeleteUser } from "@/libs/firebase/utils/deleteUser";
+import { firebaseDeleteUser } from "@/libs/firebase/utils/firebaseDeleteUser";
+import { ConflictUserError } from "@/errors/userConflictError";
 
 export const WithdrawalComponent = () => {
     const auth = getAuth();
@@ -24,16 +25,17 @@ export const WithdrawalComponent = () => {
 
         setIsLoading(true);
         try {
-            console.log("deleteUserユーザー削除処理開始");
             await deleteUser(user?.uid, idToken);
-            console.log("firebaseDeleteUserユーザー削除処理開始");
             await firebaseDeleteUser(user?.uid);
 
             logoutUser(auth, router);
             toast.success("退会処理に成功しました。");
         } catch (e) {
-            console.log(e);
-            toast.error("退会処理に失敗しました。しばらく経ってから再度お試しください。");
+            if (e instanceof ConflictUserError) {
+                toast.error(e.message);
+            } else {
+                toast.error("予期せぬエラーが発生しました。");
+            }
         } finally {
             setIsLoading(false);
         }

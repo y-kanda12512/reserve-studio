@@ -45,7 +45,9 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ u
         },
     });
 
-    if (!res.ok) {
+    if (res.status === 409) {
+        return NextResponse.json({ error: "user delete conflict" }, { status: res.status });
+    } else if (!res.ok) {
         return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 

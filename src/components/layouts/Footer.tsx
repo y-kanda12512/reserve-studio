@@ -16,7 +16,7 @@ export const Footer = () => {
     ];
     const businessLinks = [
         { text: "運営会社", href: "https://www.gio-tech.jp/" },
-        { text: "約款", href: "/" },
+        // { text: "約款", href: "/" },
         { text: "特定商取引法に基づく表示", href: "/tokushoho" },
         // { text: "ヘルプ", href: "/" },
     ];

@@ -93,7 +93,7 @@ export const patchReservation = async (reservationId: string, idToken: string, u
 };
 
 export const getUserReservations = async (userId: string, idToken: string): Promise<UserReservation[]> => {
-    const queryString = buildQueryString({ status: "confirmed,completed,cancelled", includeStats: false, fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName", "areaName"] });
+    const queryString = buildQueryString({ status: "confirmed,completed,cancelled", includeStats: false, fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName"] });
     const res = await fetch(`${process.env.API_URL}/users/${userId}/reservations?${queryString}`, {
         method: "GET",
         headers: {

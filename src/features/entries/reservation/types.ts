@@ -42,7 +42,6 @@ export type UserReservation = {
     roomName: string;
     roomImageUrl: string;
     prefectureName: string;
-    areaName: string;
 };
 
 export type UserReservationDetail = {

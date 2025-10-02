@@ -14,8 +14,8 @@ export default function NotFoundPage() {
                         下にあるリンクからページをご覧ください。
                     </p>
                 </div>
-                <Link href="/mypage/profile" className="text-accent w-full text-center inline-block">
-                    マイページへ戻る
+                <Link href="/" className="text-accent w-full text-center inline-block">
+                    トップへ戻る
                 </Link>
             </div>
         </main>

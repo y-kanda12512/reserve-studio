@@ -84,7 +84,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
                 setIsLoading(false);
                 setClientSecret(res.clientSecret);
             } else {
-                router.push(`/reservation/thanks`);
+                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
             }
             localStorage.removeItem("reservationData");
         } catch (e) {
@@ -100,7 +100,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
 
     return (
         <>
-            <div className="flex gap-x-3.5 items-center p-[14px] bg-attention lg:pt-6 lg:pr-[18px] lg:pb-6 lg:pl-5">
+            <div className="flex gap-x-3.5 items-center p-[14px] bg-attention mt-4 lg:pt-6 lg:pr-[18px] lg:pb-6 lg:pl-5 lg:mt-8">
                 <div className="flex-shrink-0">
                     <Image src="/reservation/warning.png" alt="危険アイコン" width={52} height={52} className="w-[52px] h-[52px] object-contain" />
                 </div>
@@ -236,9 +236,9 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
                     <BlockingModalDialog>
                         <CheckoutForm
                             onComplete={() => {
-                                router.push(`/reservation/thanks`);
+                                router.push(`/reservation/${currentStore?.id}/roomSelection/thanks`);
                             }}
-                            redirectPath={`/reservation/thanks`}
+                            redirectPath={`/reservation/${currentStore?.id}/roomSelection/thanks`}
                         />
                     </BlockingModalDialog>
                 </Elements>

@@ -2,11 +2,13 @@ import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 import Link from "next/link";
 
-export const generateMetadata = async (): Promise<Metadata> => {
+export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string }> }): Promise<Metadata> => {
+    const { storeId } = await params;
+
     return Meta({
         title: "予約完了",
         description: "予約完了 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
-        url: `/reservation/thanks`,
+        url: `/reservation/${storeId}/roomSelection/thanks`,
     });
 };
 

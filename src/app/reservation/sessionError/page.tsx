@@ -24,7 +24,7 @@ export default function ReservationSessionExpiredPage() {
                     <p className="font-bold text-lg text-center">セッションが終了しました。最初からやり直してください。</p>
                 </div>
                 {reservationPath && (
-                    <Link href={reservationPath!} onClick={handleSubmit} className="text-accent w-full text-center inline-block">
+                    <Link href={reservationPath!} onClick={handleSubmit} className="w-fit mx-auto text-accent text-center block">
                         最初のページへ戻る
                     </Link>
                 )}

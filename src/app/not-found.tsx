@@ -14,7 +14,7 @@ export default function NotFoundPage() {
                         下にあるリンクからページをご覧ください。
                     </p>
                 </div>
-                <Link href="/" className="text-accent w-full text-center inline-block">
+                <Link href="/" className="w-fit mx-auto text-accent text-center block">
                     トップへ戻る
                 </Link>
             </div>

@@ -24,7 +24,7 @@ export default function ReservationOrderErrorPage() {
                     <p className="font-bold text-lg text-center">予約は「日付選択」「オプション機材選択」「支払い方法選択」「予約情報確認」の順で進んでください</p>
                 </div>
                 {reservationPath && (
-                    <Link href={reservationPath!} onClick={handleSubmit} className="text-accent w-full text-center inline-block">
+                    <Link href={reservationPath!} onClick={handleSubmit} className="w-fit mx-auto text-accent text-center block">
                         最初のページへ戻る
                     </Link>
                 )}

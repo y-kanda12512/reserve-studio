@@ -14,7 +14,7 @@ export default function ErrorPage() {
                         時間を置いて再度お試しください。
                     </p>
                 </div>
-                <Link href="/" className="text-accent w-full text-center inline-block">
+                <Link href="/" className="w-fit mx-auto text-accent text-center block">
                     トップページへ戻る
                 </Link>
             </div>

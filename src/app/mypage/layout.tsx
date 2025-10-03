@@ -38,7 +38,9 @@ export default async function MypageLayout({ children }: { children: React.React
                         <MypageHeader userId={userId} />
                     </Suspense>
                     <Suspense fallback={<InlineSpinner />}>
-                        <ProfileProviderWrapper userId={userId}>{children}</ProfileProviderWrapper>
+                        <ProfileProviderWrapper userId={userId}>
+                            <div className="mt-4 lg:mt-8">{children}</div>
+                        </ProfileProviderWrapper>
                     </Suspense>
                 </div>
                 <MypageSideMenu />

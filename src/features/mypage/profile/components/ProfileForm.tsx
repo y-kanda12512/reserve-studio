@@ -260,7 +260,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
     };
 
     return (
-        <div className="flex flex-col gap-y-6 mt-6 lg:gap-y-8">
+        <div className="flex flex-col gap-y-6 lg:gap-y-8">
             <div>
                 <h2 className="pb-[14px] text-[18px] font-semibold">ログインとセキュリティ</h2>
                 <div className="flex flex-col gap-y-6 lg:border lg:border-lightGray4 lg:gap-y-0">

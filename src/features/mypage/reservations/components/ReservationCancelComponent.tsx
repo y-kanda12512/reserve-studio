@@ -63,8 +63,8 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
 
     return (
         <>
-            <div className="flex flex-col gap-y-6 mt-6">
-                <div className="mt-8 p-8 font-semibold text-center bg-darkGray6 lg:text-[18px]">
+            <div className="flex flex-col gap-y-6">
+                <div className="p-8 font-semibold text-center bg-darkGray6 lg:text-[18px]">
                     まだ変更手続きは完了していません。
                     <br />
                     予約取り消しボタンを押すまではキャンセルされません。
@@ -94,7 +94,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                         <DetailInfoRow label="プラン" isBold={false}>
                             <div className="flex justify-between gap-[20px]">
                                 <span>{reservation?.reservationPackName ?? "通常料金"}</span>
-                                <span className="font-semibold">¥{reservation?.discountRoomAmount ?? 0}</span>
+                                <span className="font-semibold">¥{reservation?.discountRoomAmount.toLocaleString() ?? 0}</span>
                             </div>
                         </DetailInfoRow>
                         <DetailInfoRow label="オプション" isBold={false}>
@@ -103,7 +103,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                                     {reservation.equipments.map((equipment) => (
                                         <div key={equipment.id} className="flex justify-between gap-[20px]">
                                             <p>{equipment.name}</p>
-                                            <p className="font-semibold">¥{equipment.rentalFee ?? 0}</p>
+                                            <p className="font-semibold">¥{equipment.rentalFee.toLocaleString() ?? 0}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -114,7 +114,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                         <DetailInfoRow label="合計" isBold={false}>
                             <div className="flex justify-end">
                                 <div className="flex justify-end">
-                                    <div className="font-semibold">¥{reservation?.totalAmount ?? 0}</div>
+                                    <div className="font-semibold">¥{reservation?.totalAmount.toLocaleString() ?? 0}</div>
                                 </div>
                             </div>
                         </DetailInfoRow>
@@ -177,7 +177,7 @@ export const ReservationCancelComponent = ({ reservation }: Props) => {
                 <div className="border border-lightGray4">
                     <DetailInfoRow label="取り消し後のお支払い金額" isBold={true}>
                         <div className="flex justify-end items-center">
-                            <div className="font-semibold">¥{reservation.totalAmount}</div>
+                            <div className="font-semibold">¥{reservation.totalAmount.toLocaleString()}</div>
                         </div>
                     </DetailInfoRow>
                 </div>

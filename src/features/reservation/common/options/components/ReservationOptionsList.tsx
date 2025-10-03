@@ -173,7 +173,7 @@ export const ReservationOptionsList = ({ equipments }: Props) => {
                                     <div>
                                         <span className="relative">{equipment.equipmentName}</span>
                                         <div className="flex items-center gap-1 text-xs lg:hidden">
-                                            <span className="text-sm">¥{equipment.rentalFee}</span>
+                                            <span className="text-sm">¥{equipment.rentalFee.toLocaleString()}</span>
                                             <span className="font-semibold">/1時間</span>
                                         </div>
                                     </div>

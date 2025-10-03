@@ -1,5 +1,6 @@
 import { getEquipments } from "@/features/entries/equipment/api";
 import { OptionsComponent } from "@/features/reservation/common/options/components/OptionsComponent";
+import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
 
@@ -19,5 +20,10 @@ export default async function ReservationOptionPage({ params }: { params: Promis
     const equipments = await getEquipments(storeId);
     const prevPath = `/reservation/${storeId}/${roomId}/availability`;
 
-    return <OptionsComponent equipments={equipments} redirectPath={redirectPath} prevPath={prevPath} />;
+    return (
+        <>
+            <AuthRedirectLogin />
+            <OptionsComponent equipments={equipments} redirectPath={redirectPath} prevPath={prevPath} />
+        </>
+    );
 }

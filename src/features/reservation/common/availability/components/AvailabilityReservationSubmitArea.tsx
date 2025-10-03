@@ -6,11 +6,12 @@ import { Button } from "@/components/elements/button";
 import { ReservationSubmitComponent } from "../../components/ReservationSubmitComponent";
 
 type Props = {
+    isRouting: boolean;
     isReservable: boolean;
     handleSubmit: () => void;
 };
 
-export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }: Props) => {
+export const AvailabilityReservationSubmitArea = ({ isRouting, isReservable, handleSubmit }: Props) => {
     const { reservationData } = useReservationContext();
     const [isDisabled, setIsDisabled] = useState<boolean>(true);
 
@@ -25,8 +26,8 @@ export const AvailabilityReservationSubmitArea = ({ handleSubmit, isReservable }
     return (
         <ReservationSubmitComponent>
             <div className="w-full">
-                <Button onClick={handleSubmit} isDisabled={isDisabled} onContextMenu={(e) => e.preventDefault()}>
-                    選択の日付で予約する
+                <Button onClick={handleSubmit} isDisabled={isDisabled || isRouting} onContextMenu={(e) => e.preventDefault()}>
+                    {isRouting ? "処理中" : "選択の日付で予約する"}
                 </Button>
             </div>
         </ReservationSubmitComponent>

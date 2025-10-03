@@ -76,8 +76,8 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                         </div>
                     </section>
                 </div>
-                <div className="w-full p-4 border-t border-lightGray4 bg-white lg:border-none lg:p-0 lg:w-1/3">
-                    <div className="flex lg:flex-col lg:gap-y-6">
+                <div className="w-full py-4 border-t border-lightGray4 bg-white lg:border-none lg:p-0 lg:w-1/3">
+                    <div className="flex flex-col gap-y-4 lg:gap-y-6">
                         <div className="w-full">
                             <div className="mt-2 flex items-center space-x-2">
                                 <h2 className="text-base lg:text-md">部屋</h2>

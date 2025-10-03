@@ -26,9 +26,11 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const { currentRoom } = useRoomContext();
     const currentIndex = 1;
     const [isReservable, setIsReservable] = useState<boolean>(false);
+    const [isRouting, setIsRouting] = useState<boolean>(false);
     const [backDecision, setBackDecision] = useState<BackCheckResult>({ type: "none" });
 
     const handleSubmit = () => {
+        setIsRouting(true);
         localStorage.setItem("currentReservationUrl", redirectPath);
         router.push(redirectPath);
     };
@@ -60,7 +62,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
         <>
             <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />
             <ReservationEstimator selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
-            <AvailabilityReservationSubmitArea isReservable={isReservable} handleSubmit={handleSubmit} />
+            <AvailabilityReservationSubmitArea isRouting={isRouting} isReservable={isReservable} handleSubmit={handleSubmit} />
             <BlockingModalDialog open={backDecision.type === "needDecision"}>
                 <h2 className="text-sm font-semibold lg:text-lg">確認</h2>
                 <p className="text-sm mt-2 lg:mt-4 lg:text-lg">入力データが失われますがよろしいですか？</p>

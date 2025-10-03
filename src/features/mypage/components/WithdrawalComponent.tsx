@@ -43,19 +43,17 @@ export const WithdrawalComponent = () => {
 
     return (
         <>
-            <div className="mt-4 lg:mt-8">
-                <p className="text-center mb-4 lg:mb-8">サービスを退会しますか？</p>
-                <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
-                    <div className="w-full lg:max-w-[300px]">
-                        <Button intent="cancel" onClick={() => router.push("/mypage/profile")}>
-                            戻る
-                        </Button>
-                    </div>
-                    <div className="w-full lg:max-w-[300px]">
-                        <Button isDisabled={isLoading} onClick={handleWithdrawal}>
-                            サービスを退会する
-                        </Button>
-                    </div>
+            <p className="text-center mb-4 lg:mb-8">サービスを退会しますか？</p>
+            <div className="flex flex-col justify-center mt-4 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-8">
+                <div className="w-full lg:max-w-[300px]">
+                    <Button intent="cancel" onClick={() => router.push("/mypage/profile")}>
+                        戻る
+                    </Button>
+                </div>
+                <div className="w-full lg:max-w-[300px]">
+                    <Button isDisabled={isLoading} onClick={handleWithdrawal}>
+                        サービスを退会する
+                    </Button>
                 </div>
             </div>
             <FullscreenSpinner isLoading={isLoading} />

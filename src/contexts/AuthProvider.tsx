@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
-import { User } from "@firebase/auth";
-import { getAuth, onAuthStateChanged } from "@firebase/auth";
+import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import { destroyCookie, setCookie } from "nookies";
 import { getIdToken } from "firebase/auth";
 import { app } from "@/libs/firebase/firebaseConfig";

@@ -81,7 +81,7 @@ export const PhoneNumberChangeVerifyForm = ({ verificationId, phoneNumber }: Pro
 
     return (
         <>
-            <form onSubmit={handleVerify} className="mx-auto py-10">
+            <form onSubmit={handleVerify}>
                 <h2 className="text-lg font-semibold mb-4">確認コード入力</h2>
                 <div className="border rounded-md">
                     <div className="flex flex-col w-full min-h-[62px] border border-lightGray4 lg:border-0 lg:border-b lg:flex-row lg:last:border-b-0">

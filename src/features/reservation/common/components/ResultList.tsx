@@ -18,9 +18,9 @@ export const ResultList = () => {
                         }`}
                         isDayInfo={true}
                     />
-                    <ResultRecordCommon label={`スタジオ料金 ${reservationData.participantCount}名`} value={`¥${reservationData.rentalAmount.toString()}`} />
+                    <ResultRecordCommon label={`スタジオ料金 ${reservationData.participantCount}名`} value={`¥${reservationData.rentalAmount.toLocaleString()}`} />
                     <ResultRecordOptionItem />
-                    <ResultRecordCommon label="合計金額" value={`¥${reservationData.totalAmount.toString()}`} />
+                    <ResultRecordCommon label="合計金額" value={`¥${reservationData.totalAmount.toLocaleString()}`} />
                 </div>
             </div>
         </div>

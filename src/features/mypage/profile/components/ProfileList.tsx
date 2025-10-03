@@ -16,7 +16,7 @@ export const ProfileList = ({ profileData }: Props) => {
     const router = useRouter();
 
     return (
-        <div className="flex flex-col gap-y-6 mt-6 lg:gap-y-8">
+        <div className="flex flex-col gap-y-6 lg:gap-y-8">
             <div>
                 <h2 className="pb-[14px] text-[18px] font-semibold">ログインとセキュリティ</h2>
                 <div className="flex flex-col gap-y-6 lg:border lg:border-lightGray4 lg:gap-y-0">
@@ -48,7 +48,7 @@ export const ProfileList = ({ profileData }: Props) => {
                     <ProfileInfoRow label="生年月日">{profileData.dateOfBirth}</ProfileInfoRow>
                     <ProfileInfoRow label="性別">{profileData.gender === "1" ? "男性" : profileData.gender === "2" ? "女性" : "その他"}</ProfileInfoRow>
                     <ProfileInfoRow label="郵便番号">{profileData.postalCode}</ProfileInfoRow>
-                    <ProfileInfoRow label="都道府県">
+                    <ProfileInfoRow label="住所">
                         {profileData.prefectureName}
                         {profileData.city}
                         {profileData.streetAddress}
@@ -61,7 +61,7 @@ export const ProfileList = ({ profileData }: Props) => {
                 <h2 className="pb-[14px] text-[18px] font-semibold">メールマガジン</h2>
                 <div className="border border-lightGray4 p-3">{profileData?.isNotificationEnabled ? "配信を希望する" : "配信を希望しない"}</div>
             </div>
-            <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
+            <div className="mx-auto w-full lg:max-w-[300px]">
                 <Button type="submit" onClick={() => router.push("/mypage/profile/edit")}>
                     編集する
                 </Button>

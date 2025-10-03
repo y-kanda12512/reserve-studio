@@ -12,8 +12,8 @@ const pageTitleMap: Record<string, string> = {
     availability: "スタジオ空き状況",
     options: "オプション選択",
     payment: "お支払い選択",
-    result: "お支払い",
-    thanks: "お支払い完了",
+    result: "最終確認",
+    thanks: "予約完了",
 };
 
 export const ReservationStepsHeader = () => {

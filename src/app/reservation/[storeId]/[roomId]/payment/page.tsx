@@ -1,7 +1,8 @@
 import { PaymentComponent } from "@/features/reservation/common/payment/components/PaymentComponent";
-import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string; roomId: string }> }): Promise<Metadata> => {
     const { storeId, roomId } = await params;
@@ -14,14 +15,12 @@ export const generateMetadata = async ({ params }: { params: Promise<{ storeId: 
 };
 
 export default async function ReservationPaymentPage({ params }: { params: Promise<{ storeId: string; roomId: string }> }) {
+    const cookieStore = await cookies();
+    const userId = cookieStore.get("userId")?.value;
+    if (!userId) redirect("/login");
     const { storeId, roomId } = await params;
     const redirectPath = `/reservation/${storeId}/${roomId}/result`;
     const prevPath = `/reservation/${storeId}/${roomId}/options`;
 
-    return (
-        <>
-            <AuthRedirectLogin />
-            <PaymentComponent redirectPath={redirectPath} prevPath={prevPath} />
-        </>
-    );
+    return <PaymentComponent redirectPath={redirectPath} prevPath={prevPath} />;
 }

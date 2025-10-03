@@ -1,6 +1,8 @@
 import { PaymentComponent } from "@/features/reservation/common/payment/components/PaymentComponent";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export const generateMetadata = async ({ params }: { params: Promise<{ storeId: string }> }): Promise<Metadata> => {
     const { storeId } = await params;
@@ -13,6 +15,9 @@ export const generateMetadata = async ({ params }: { params: Promise<{ storeId: 
 };
 
 export default async function ReservationPaymentPage({ params }: { params: Promise<{ storeId: string }> }) {
+    const cookieStore = await cookies();
+    const userId = cookieStore.get("userId")?.value;
+    if (!userId) redirect("/login");
     const { storeId } = await params;
     const redirectPath = `/reservation/${storeId}/roomSelection/result`;
     const prevPath = `/reservation/${storeId}/roomSelection/options`;

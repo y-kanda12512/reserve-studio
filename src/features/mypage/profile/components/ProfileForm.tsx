@@ -447,7 +447,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                     利用規約
                 </Link>
             </div>
-            <div className="mx-auto mt-6 w-full lg:mt-[35px] lg:max-w-[300px]">
+            <div className="mx-auto w-full lg:max-w-[300px]">
                 <Button type="submit" onClick={handleSubmitButtonClick} isDisabled={isInactive}>
                     確認画面へ
                 </Button>

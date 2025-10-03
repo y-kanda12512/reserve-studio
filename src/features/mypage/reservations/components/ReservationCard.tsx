@@ -61,10 +61,7 @@ const ReservationCardComponent = ({ reservationId, reservationNumber, storeId, s
                                 <div className="w-[80px] flex-shrink-0 text-darkGray2 text-sm font-light">予約日時</div>
                                 <div className="w-full flex justify-between items-center text-sm">
                                     <div className="font-semibold">
-                                        {getYear(startTime)}/{getMonth(startTime)}/{getDay(startTime)}({getWeekday(startTime)})
-                                        <span className="inline-block">
-                                            {formatDateToShortTimeString(startTime)}〜{formatDateToShortTimeString(endTime)}
-                                        </span>
+                                        {getYear(startTime)}/{getMonth(startTime)}/{getDay(startTime)}({getWeekday(startTime)}) {formatDateToShortTimeString(startTime)}〜{formatDateToShortTimeString(endTime)}
                                     </div>
                                 </div>
                             </div>

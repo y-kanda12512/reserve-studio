@@ -39,7 +39,7 @@ export const RoomForm = ({ currentStore, currentRoom }: { currentStore: StoreDet
                         <ul className="mt-3.5 flex flex-col space-y-4">
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">店舗名</div>
-                                <div className="text-sm lg:text-base font-bold text-accent">{currentStore.name}</div>
+                                <div className="text-sm lg:text-base">{currentStore.name}</div>
                             </li>
                             <li className="flex gap-10">
                                 <div className="w-16 flex-shrink-0 text-sm lg:text-base">営業時間</div>

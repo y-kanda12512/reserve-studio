@@ -3,8 +3,8 @@ import { InlineSpinner } from "@/components/elements/spinner";
 import { MypageHeader } from "@/features/mypage/components/MypageHeader";
 import { MypageSideMenu } from "@/features/mypage/components/MypageSideMenu";
 import { ProfileProviderWrapper } from "@/features/mypage/components/ProfileProviderWrapper";
+import { AuthRedirectLogin } from "@/utils/AuthRedirectLogin";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 const mypageBreadcrumbMap: Record<string, string> = {
@@ -27,10 +27,18 @@ const mypageBreadcrumbMap: Record<string, string> = {
 export default async function MypageLayout({ children }: { children: React.ReactNode }) {
     const cookieStore = await cookies();
     const userId = cookieStore.get("userId")?.value;
-    if (!userId) redirect("/login");
+
+    if (!userId) {
+        return (
+            <>
+                <AuthRedirectLogin />
+            </>
+        );
+    }
 
     return (
         <>
+            <AuthRedirectLogin />
             <Breadcrumbs breadcrumbMap={mypageBreadcrumbMap} />
             <div className="flex flex-col lg:flex-row justify-between items-start gap-y-8 mt-6 lg:gap-x-8">
                 <div className="w-full lg:w-[calc(800/1200*100%)]">

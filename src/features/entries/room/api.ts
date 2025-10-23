@@ -2,7 +2,7 @@ import { buildQueryString } from "@/utils/buildQueryString";
 import { RoomDetail, RoomReservationInfo } from "./types";
 
 export const getRoomReservationInfo = async (roomId: string): Promise<RoomReservationInfo> => {
-    const queryString = buildQueryString({ fields: ["id", "name", "imageUrl1", "startIntervalMinutes", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime", "minReservationMinutes", "reservationUnitMinutes", "maxCapacity"] });
+    const queryString = buildQueryString({ fields: ["id", "name", "imageUrl1", "startIntervalMinutes", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime", "minReservationMinutes", "reservationUnitMinutes", "maxCapacity", "isPublished"] });
     const res = await fetch(`${process.env.API_URL}/rooms/${roomId}?${queryString}`);
 
     if (!res.ok) {
@@ -13,7 +13,7 @@ export const getRoomReservationInfo = async (roomId: string): Promise<RoomReserv
 };
 
 export const getRoomsReservationInfo = async (storeId: string): Promise<RoomReservationInfo[]> => {
-    const queryString = buildQueryString({ fields: ["id", "name", "imageUrl1", "startIntervalMinutes", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime", "minReservationMinutes", "reservationUnitMinutes", "maxCapacity"] });
+    const queryString = buildQueryString({ fields: ["id", "name", "imageUrl1", "startIntervalMinutes", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime", "minReservationMinutes", "reservationUnitMinutes", "maxCapacity", "isPublished"] });
     const res = await fetch(`${process.env.API_URL}/stores/${storeId}/rooms?${queryString}`);
 
     if (!res.ok) {

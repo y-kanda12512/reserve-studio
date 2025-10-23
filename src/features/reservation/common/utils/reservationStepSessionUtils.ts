@@ -1,5 +1,5 @@
 import { getSessionInfo, setSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
-import { ReservationSessionInfo } from "../types/ReservationSessionInfo";
+import { ReservationSessionInfo } from "../types/reservationSessionInfo";
 
 // 予約時点のセッションを記録
 export const setReservationSession = () => {

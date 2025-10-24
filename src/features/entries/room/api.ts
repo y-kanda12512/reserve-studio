@@ -13,7 +13,7 @@ export const getRoomReservationInfo = async (roomId: string): Promise<RoomReserv
 };
 
 export const getRoomsReservationInfo = async (storeId: string): Promise<RoomReservationInfo[]> => {
-    const queryString = buildQueryString({ fields: ["id", "name", "imageUrl1", "startIntervalMinutes", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime", "minReservationMinutes", "reservationUnitMinutes", "maxCapacity", "isPublished"] });
+    const queryString = buildQueryString({ isPublished: true, fields: ["id", "name", "imageUrl1", "startIntervalMinutes", "baseHourlyRate", "operatingHours", "reservationReleaseDateTime", "minReservationMinutes", "reservationUnitMinutes", "maxCapacity", "isPublished"] });
     const res = await fetch(`${process.env.API_URL}/stores/${storeId}/rooms?${queryString}`);
 
     if (!res.ok) {

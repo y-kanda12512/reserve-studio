@@ -290,16 +290,20 @@ input[type="number"].appearance-none {
 .swiper-button-next:hover {
     opacity: 0.7;
 }
-.swiper-button-prev::after {
-    content: "" !important;
-    background: url(/common/slider-arrow.png) no-repeat center center / contain;
+.swiper-button-prev::after,
+.swiper-button-next::after {
+    content: "<" !important;
+    display: inline-block;
     width: 28px;
     height: 28px;
-    rotate: -180deg;
+    border-radius: 50%;
+    color: #3c5ada;
+    background: #ffffff;
+    font-size: 22px !important;
+    border: 1px solid #3c5ada;
+    line-height: 28px;
+    text-align: center;
 }
 .swiper-button-next::after {
-    content: "" !important;
-    background: url(/common/slider-arrow.png) no-repeat center center / contain;
-    width: 28px;
-    height: 28px;
+    rotate: -180deg;
 }

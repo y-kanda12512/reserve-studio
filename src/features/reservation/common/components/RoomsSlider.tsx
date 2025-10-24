@@ -56,7 +56,7 @@ export const RoomsSlider = ({ isWeb }: Props) => {
                     onSlideChange={(swiper) => {
                         setRoomId(rooms[swiper.activeIndex].id);
                     }}
-                    className={isWeb ? "web" : "line"}
+                    className={`${isWeb ? "web" : "line"} mb-4 lg:mb-8`}
                 >
                     {rooms
                         ?.filter((room) => room.isPublished)

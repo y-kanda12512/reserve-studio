@@ -11,10 +11,10 @@ import { checkReservationStepOrder } from "@/features/reservation/common/utils/r
 import { updateReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { OptionsReservationSubmitArea } from "@/features/reservation/common/options/components/OptionsReservationSubmitArea";
 import { StoreEquipment } from "@/features/entries/equipment/types";
-import { BackCheckResult } from "../../types/backCheckResult";
+import { BackCheckResult } from "@/features/reservation/common/types/backCheckResult";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { Button } from "@/components/elements/button";
-import { getSessionInfo, setSessionInfo } from "../../utils/reservationCookieUtils";
+import { getSessionInfo, setSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
 
 type Props = {
     equipments: StoreEquipment[];

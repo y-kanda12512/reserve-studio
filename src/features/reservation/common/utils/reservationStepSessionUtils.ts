@@ -1,4 +1,4 @@
-import { ReservationSessionInfo } from "../types/reservationSessionInfo";
+import { ReservationSessionInfo } from "@/features/reservation/common/types/reservationSessionInfo";
 import { getSessionInfo, setSessionInfo } from "./reservationCookieUtils";
 
 // 予約時点のセッションを記録

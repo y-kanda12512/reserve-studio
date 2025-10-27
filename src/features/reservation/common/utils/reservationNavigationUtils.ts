@@ -1,5 +1,5 @@
 import { getSessionInfo, setSessionInfo } from "./reservationCookieUtils";
-import { BackCheckResult } from "../types/backCheckResult";
+import { BackCheckResult } from "@/features/reservation/common/types/backCheckResult";
 
 // オプション選択画面からのブラウザバック検知、ルーチング処理
 export const reservationBrowserBack = (currentIndex: number, redirectPath: string, ttlSec: number = 60 * 30): BackCheckResult => {

@@ -12,8 +12,8 @@ import { ResultList } from "@/features/reservation/common/components/ResultList"
 import { PaymentDetail } from "@/features/reservation/common/payment/components/PaymentDetail";
 import { PaymentSelect } from "@/features/reservation/common/payment/components/PaymentSelect";
 import { PaymentReservationSubmitArea } from "@/features/reservation/common/payment/components/PaymentReservationSubmitArea";
-import { getSessionInfo, setSessionInfo } from "../../utils/reservationCookieUtils";
-import { BackCheckResult } from "../../types/backCheckResult";
+import { getSessionInfo, setSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
+import { BackCheckResult } from "@/features/reservation/common/types/backCheckResult";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { Button } from "@/components/elements/button";
 

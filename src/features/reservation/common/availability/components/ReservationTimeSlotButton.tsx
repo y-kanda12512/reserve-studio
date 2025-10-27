@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { memo } from "react";
-import { SlotStatus } from "../types/slotStatus";
+import { SlotStatus } from "@/features/reservation/common/availability/types/slotStatus";
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
     time: string;

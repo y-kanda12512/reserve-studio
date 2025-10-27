@@ -1,8 +1,8 @@
 import { getWeekday } from "@/utils/dateUtils";
-import { StartTimeSlot } from "../availability/types/startTimeSlots";
+import { StartTimeSlot } from "@/features/reservation/common/availability/types/startTimeSlots";
 import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
 import dayjs from "dayjs";
-import { EndTimeSlot } from "../availability/types/endTimeSlots";
+import { EndTimeSlot } from "@/features/reservation/common/availability/types/endTimeSlots";
 
 // 部屋ごとの予約可能な時間を出力する
 export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: number) => {

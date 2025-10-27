@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { ReservationData } from "../types/reservationData";
+import { ReservationData } from "@/features/reservation/common/types/reservationData";
 
 export const defaultData: ReservationData = {
     selectedDate: "",

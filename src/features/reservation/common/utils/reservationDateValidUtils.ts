@@ -1,4 +1,4 @@
-import { deleteSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
+import { deleteSessionInfo } from "./reservationCookieUtils";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { toast } from "react-toastify";
 import { ReservationData } from "../types/reservationData";

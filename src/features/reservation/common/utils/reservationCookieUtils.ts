@@ -1,4 +1,4 @@
-import { ReservationSessionInfo } from "@/features/reservation/common/types/reservationSessionInfo";
+import { ReservationSessionInfo } from "../types/reservationSessionInfo";
 import nookies from "nookies";
 
 // クッキーを削除する関数

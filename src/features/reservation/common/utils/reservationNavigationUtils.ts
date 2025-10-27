@@ -1,4 +1,4 @@
-import { getSessionInfo, setSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
+import { getSessionInfo, setSessionInfo } from "./reservationCookieUtils";
 import { BackCheckResult } from "../types/backCheckResult";
 
 // オプション選択画面からのブラウザバック検知、ルーチング処理

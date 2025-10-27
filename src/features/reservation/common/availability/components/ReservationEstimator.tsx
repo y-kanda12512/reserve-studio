@@ -315,9 +315,9 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     // 最終時間を終了時刻で選べるように予約時間をセットする
     useEffect(() => {
         if (!currentRoom || !operatingHourStartDate || !operatingHourEndDate || reservations === null) return;
-        const businessHoursReservableSlots = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, currentRoom.startIntervalMinutes ?? 60);
-        const reservableSlots = getAvailableTimeSlots(operatingHourStartDate, operatingHourEndDate, reservations, currentRoom.startIntervalMinutes ?? 60);
-        const endTimeDates = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, currentRoom.startIntervalMinutes);
+        const businessHoursReservableSlots = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, currentRoom.minReservationMinutes ?? 60);
+        const reservableSlots = getAvailableTimeSlots(operatingHourStartDate, operatingHourEndDate, reservations, currentRoom.minReservationMinutes ?? 60);
+        const endTimeDates = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, currentRoom.reservationUnitMinutes);
 
         const isToday = () => {
             const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

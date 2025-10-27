@@ -24,6 +24,7 @@ import { buildReservationPostData } from "@/features/reservation/common/result/u
 import { useRoomContext } from "../../contexts/RoomContext";
 import { toast } from "react-toastify";
 import { ReservationAlreadyExistsError } from "@/errors/reservationAlreadyExistsError";
+import { deleteCookie } from "@/features/reservation/common/utils/reservationCookieUtils";
 
 type Props = {
     currentUser: ReservedUserInfo | null;
@@ -85,6 +86,7 @@ export const ResultComponent = ({ currentUser, prevPath }: Props) => {
             } else {
                 router.push(`/reservation/${currentStore?.id}/${currentRoom.id}/thanks`);
             }
+            deleteCookie("sessionInfo");
             localStorage.removeItem("reservationData");
         } catch (e) {
             if (e instanceof ReservationAlreadyExistsError) {

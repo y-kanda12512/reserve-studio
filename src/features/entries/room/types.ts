@@ -21,6 +21,7 @@ export type RoomReservationInfo = {
     minReservationMinutes: number;
     reservationUnitMinutes: number;
     maxCapacity: number;
+    isPublished: boolean;
 };
 
 export type RoomInfo = {

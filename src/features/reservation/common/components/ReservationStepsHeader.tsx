@@ -24,7 +24,7 @@ export const ReservationStepsHeader = () => {
     return (
         <>
             <h1 className="font-bold text-center lg:text-[28px]">{pageTitle}</h1>
-            <div className="flex justify-between gap-x-[10px] max-w-[777px] mx-auto mt-[16px] lg:gap-x-[14px]">
+            <div className="flex justify-between gap-x-[10px] max-w-[777px] mx-auto mt-[16px] mb-[32px] lg:gap-x-[14px] lg:mb-[50px]">
                 {steps.map((step) => (
                     <div key={step.key} className="w-[calc((144/777)*100%)]">
                         <div className={`h-2 ${pathname.includes(step.key) ? "bg-accent" : "bg-lightGray2"}`}></div>

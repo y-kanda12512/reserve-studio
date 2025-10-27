@@ -1,6 +1,6 @@
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { setReservationUrlPath } from "./reservaionLocalStorageUtils";
-import { getSessionInfo } from "@/features/reservation/common/utils/reservationCookieUtils";
+import { getSessionInfo } from "./reservationCookieUtils";
 
 // 予約ステップが正しい順番で遷移されない場合のルーチング処理
 export const checkReservationStepOrder = (allowedIndexFirst: number, allowedIndexSecond: number, pathname: string, router: AppRouterInstance) => {

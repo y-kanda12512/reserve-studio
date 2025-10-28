@@ -1,5 +1,5 @@
 import { PaymentMethod } from "@/constants/paymentMethod";
-import { ReservationOption } from "@/features/reservation/common/options/types/reservationOption";
+import { ReservationOption } from "../options/types/reservationOption";
 
 // ReservationData 型の定義
 export type ReservationData = {

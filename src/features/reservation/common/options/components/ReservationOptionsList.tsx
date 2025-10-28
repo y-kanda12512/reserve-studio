@@ -3,11 +3,11 @@
 import { useEffect, useState, ChangeEvent, useMemo, useCallback } from "react";
 import { useReservationContext } from "../../contexts/ReservationContext";
 import { groupEquipmentsByCategory } from "../utils/optionFunctions";
-import { ReservationOption } from "@/features/reservation/common/options/types/reservationOption";
 import { EquipmentSelection } from "@/features/reservation/common/options/types/equipmentSelection";
 import { ResultList } from "../../components/ResultList";
 import { StoreEquipment } from "@/features/entries/equipment/types";
 import { toast } from "react-toastify";
+import { ReservationOption } from "../types/reservationOption";
 
 type Props = {
     equipments: StoreEquipment[];

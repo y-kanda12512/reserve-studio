@@ -3,7 +3,7 @@
 import Image from "next/image";
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import { StartTimeSlot } from "@/features/reservation/common/availability/types/startTimeSlots";
-import { EndTimeSlot } from "../types/endTimeSlots";
+import { EndTimeSlot } from "@/features/reservation/common/availability/types/endTimeSlots";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
 import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, generateTimeSlots, isTimeAlignedToInterval } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
@@ -16,7 +16,7 @@ import { ReservationUnavailableTimes } from "@/features/entries/reservation/type
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
 import { getWeekdayEn } from "@/utils/dateUtils";
-import { SlotStatus } from "../types/slotStatus";
+import { SlotStatus } from "@/features/reservation/common/availability/types/slotStatus";
 import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { Button } from "@/components/elements/button";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";

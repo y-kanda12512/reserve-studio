@@ -5,7 +5,7 @@ import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useSt
 import { SlotStatus } from "../types/slotStatus";
 import { EndTimeSlot } from "../types/endTimeSlots";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
-import { formatSelectedDate, parseTimeToMinutes, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, generateTimeSlots, isTimeAlignedToInterval } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { formatSelectedDate, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatDateToExtendedTimeString, findSlotDates, generateTimeSlots } from "@/features/reservation/common/utils/timeZoneFunctions";
 import { ReservationTimeSlotButton } from "@/features/reservation/common/availability/components/ReservationTimeSlotButton";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
@@ -36,7 +36,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
     const [isLoadingReservations, setIsLoadingReservations] = useState(false);
     const [startTimeSlots, setStartTimeSlots] = useState<StartTimeSlot[]>([]);
-    const [endTimeSlots, setEndTimeSlots] = useState<EndTimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");
 
     // HH:MM形式のタイムスロットボタンに付与された開始時間を受け取り、EndSlotsTimeのフィルターや計算に使用する
@@ -101,21 +100,28 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         [currentStore?.webReservationDeadlineMinutes]
     );
 
-    // 終了時間の候補を出力
-    const getFilteredEndTimeSlots = (endSlots: EndTimeSlot[], startTimeString: string, minMinutes: number, unitMinutes: number): EndTimeSlot[] => {
-        if (startTimeString === "--") return [];
-        const start = parseTimeToMinutes(startTimeString);
-        return endSlots.filter(({ time }) => {
-            const candidate = parseTimeToMinutes(time);
-            const diff = candidate - start;
-            return candidate > start && diff >= minMinutes && isTimeAlignedToInterval(diff, unitMinutes);
-        });
-    };
+    // 開始確定時にだけ終わり候補を作る
+    const filteredEndTimeSlots = useMemo<EndTimeSlot[]>(() => {
+        if (!reservationStartTimeString || !operatingHourEndDate) return [];
+        if (!reservationUnitMinutes || reservationUnitMinutes <= 0) return [];
 
-    // 終了のタイムスロットを開始時間以降の時間のみにフィルターする
-    const filteredEndTimeSlots = useMemo(() => {
-        return getFilteredEndTimeSlots(endTimeSlots, reservationStartTimeString, minReservationMinutes, reservationUnitMinutes);
-    }, [endTimeSlots, reservationStartTimeString, minReservationMinutes, reservationUnitMinutes]);
+        const startDate = findSlotDates(reservationStartTimeString, startTimeSlots);
+        if (!startDate) return [];
+
+        const unitsNeeded = Math.ceil((minReservationMinutes ?? 0) / reservationUnitMinutes);
+        const alignedDiffMinutes = Math.max(unitsNeeded * reservationUnitMinutes, reservationUnitMinutes);
+
+        const firstAlignedEnd = new Date(startDate.getTime() + alignedDiffMinutes * 60 * 1000);
+
+        const dates = generateTimeSlots(firstAlignedEnd, operatingHourEndDate, reservationUnitMinutes);
+
+        const strictlyAfter = dates.filter((d) => d.getTime() > startDate.getTime());
+
+        return strictlyAfter.map((date) => ({
+            time: formatDateToExtendedTimeString(date, selectedDate),
+            date,
+        }));
+    }, [reservationStartTimeString, startTimeSlots, operatingHourEndDate, minReservationMinutes, reservationUnitMinutes, selectedDate]);
 
     // 終了時間をフィルターして出力
     const endHourOptions = useMemo(() => [...new Set(filteredEndTimeSlots.map(({ time }) => time.split(":")[0]))].sort((a, b) => +a - +b), [filteredEndTimeSlots]);
@@ -317,7 +323,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         if (!currentRoom || !operatingHourStartDate || !operatingHourEndDate || reservations === null) return;
         const businessHoursReservableSlots = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, minReservationMinutes);
         const reservableSlots = getAvailableTimeSlots(operatingHourStartDate, operatingHourEndDate, reservations, minReservationMinutes);
-        const endTimeDates = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, 15);
 
         const isToday = () => {
             const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -341,13 +346,6 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
                         date: date,
                     };
                 })
-        );
-
-        setEndTimeSlots(
-            endTimeDates.map((date) => ({
-                time: formatDateToExtendedTimeString(date, selectedDate),
-                date: date,
-            }))
         );
     }, [currentRoom, operatingHourStartDate, operatingHourEndDate, reservations, selectedDate]);
 
@@ -384,7 +382,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
     // 最終的に日付型の予約開始時間と終了時間を格納する
     useEffect(() => {
         const reservationStartTime = findSlotDates(reservationStartTimeString, startTimeSlots);
-        const reservationEndTime = findSlotDates(reservationEndTimeString, endTimeSlots);
+        const reservationEndTime = findSlotDates(reservationEndTimeString, filteredEndTimeSlots);
 
         if (reservationStartTime) {
             setReservationStartDateTimeString(toPgTimestamp(reservationStartTime));
@@ -397,7 +395,7 @@ export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservab
         } else {
             setReservationEndDateTimeString("");
         }
-    }, [reservationStartTimeString, reservationEndTimeString, startTimeSlots, endTimeSlots]);
+    }, [reservationStartTimeString, reservationEndTimeString, startTimeSlots, filteredEndTimeSlots]);
 
     // reservationDataのstartTime更新
     useEffect(() => {

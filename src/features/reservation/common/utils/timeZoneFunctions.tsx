@@ -62,14 +62,6 @@ export const reservationTimeCalculation = (reservationStartHour: string, reserva
     return { hours: hours.toString(), minutes: minutes.toString() };
 };
 
-// HH:MM形式の時間を分単位で計算する
-export const parseTimeToMinutes = (timeStr: string): number => {
-    const [hourStr, minuteStr] = timeStr.split(":");
-    const hour = parseInt(hourStr, 10);
-    const minute = parseInt(minuteStr, 10);
-    return hour * 60 + minute;
-};
-
 // 選択された時間範囲が予約可能かどうかを判定する
 export const reservableJudge = (reservationStartHour: string, reservationStartMinutes: string, reservationEndHour: string, reservationEndMinutes: string, timeSlots: StartTimeSlot[]): boolean => {
     const toMinutes = (h: string, m: string) => Number(h) * 60 + Number(m);
@@ -113,9 +105,4 @@ export const findSlotDates = (targetTime: string, timeSlots: StartTimeSlot[] | E
     return timeSlots.find((slot) => {
         return slot.time === targetTime;
     })?.date;
-};
-
-export const isTimeAlignedToInterval = (reserveMinutes: number, reservationUnitMinute: number) => {
-    const remainder = reserveMinutes % reservationUnitMinute;
-    return remainder === 0;
 };

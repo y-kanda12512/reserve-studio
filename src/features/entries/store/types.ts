@@ -45,7 +45,6 @@ export type StoreDetail = {
     snsUrlInstagram: string;
     snsUrlTiktok: string;
     hasParking: boolean;
-    isPublished: boolean;
     createdAt: Date;
     updatedAt: Date;
     rooms: RoomInfo[];

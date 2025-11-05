@@ -1,6 +1,6 @@
 import { getRoomDetail } from "@/features/entries/room/api";
 import { getStoreDetail } from "@/features/entries/store/api";
-import { CheckRoomPublish } from "@/features/reservation/selectedRoom/utils/checkRoomPublish";
+import { CheckRoomPublish } from "@/utils/checkRoomPublish";
 import { RoomForm } from "@/features/room/components/RoomForm";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";

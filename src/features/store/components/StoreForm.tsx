@@ -25,9 +25,9 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                         <Image src={currentStore.thumbnailImageUrl || noImage} width={800} height={560} alt="店舗シングルページ" className="w-full block object-cover" />
                     </div>
                     <p className="mt-3.5 text-sm font-light leading-relaxed lg:mt-6 lg:text-base">{currentStore.description}</p>
-                    {rooms && rooms.length > 0 && (
-                        <div className="block mt-6 lg:mt-0 lg:w-1/3 lg:hidden">
-                            <h2 className="text-lg font-bold pb-2 border-b border-gray-200">スタジオ選択</h2>
+                    <div className="block mt-6 lg:mt-0 lg:w-1/3 lg:hidden">
+                        <h2 className="text-lg font-bold pb-2 border-b border-gray-200">スタジオ選択</h2>
+                        {rooms && rooms.length > 0 ? (
                             <div className="mt-3.5 grid grid-cols-2 gap-2">
                                 {rooms.map((room) => (
                                     <Link key={room.id} href={`/stores/${currentStore.id}/rooms/${room.id}`} className="relative rounded-lg overflow-hidden w-full h-[98px]">
@@ -39,8 +39,10 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                                     </Link>
                                 ))}
                             </div>
-                        </div>
-                    )}
+                        ) : (
+                            <p className="mt-4 text-sm font-bold">公開中の部屋はありません。</p>
+                        )}
+                    </div>
                     <section className="mt-9 lg:mt-12">
                         <h2 className="text-lg font-bold pb-2 border-b border-gray-200 lg:text-xl lg:pb-3.5">店舗情報</h2>
                         <ul className="mt-3.5 flex flex-col space-y-4">
@@ -83,9 +85,9 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                         </div>
                     </section>
                 </div>
-                {rooms && rooms.length > 0 && (
-                    <div className="hidden mt-6 lg:mt-0 lg:w-1/3 lg:block">
-                        <h2 className="text-lg font-bold pb-2 border-b border-gray-200">スタジオ選択</h2>
+                <div className="hidden mt-6 lg:mt-0 lg:w-1/3 lg:block">
+                    <h2 className="text-lg font-bold pb-2 border-b border-gray-200">スタジオ選択</h2>
+                    {rooms && rooms.length > 0 ? (
                         <div className="mt-3.5 grid grid-cols-2 gap-2">
                             {rooms.map((room) => (
                                 <Link key={room.id} href={`/stores/${currentStore.id}/rooms/${room.id}`} className="relative rounded-lg overflow-hidden w-full h-[98px]">
@@ -97,8 +99,10 @@ export const StoreForm = ({ currentStore }: { currentStore: StoreDetail }) => {
                                 </Link>
                             ))}
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        <p className="font-bold mt-8 text-base">公開中の部屋はありません。</p>
+                    )}
+                </div>
             </div>
         </div>
     );

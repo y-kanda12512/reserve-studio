@@ -2,11 +2,11 @@
 
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import { RoomReservationInfo } from "@/features/entries/room/types";
+import { RoomDetail, RoomReservationInfo } from "@/features/entries/room/types";
 import { useEffect } from "react";
 
 type Props = {
-    currentRoom: RoomReservationInfo;
+    currentRoom: RoomReservationInfo | RoomDetail;
 };
 
 export const CheckRoomPublish = ({ currentRoom }: Props) => {

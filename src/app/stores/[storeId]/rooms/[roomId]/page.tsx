@@ -1,5 +1,6 @@
 import { getRoomDetail } from "@/features/entries/room/api";
 import { getStoreDetail } from "@/features/entries/store/api";
+import { CheckRoomPublish } from "@/features/reservation/selectedRoom/utils/checkRoomPublish";
 import { RoomForm } from "@/features/room/components/RoomForm";
 import { Meta } from "@/utils/meta";
 import { Metadata } from "next";
@@ -22,8 +23,9 @@ export default async function RoomPage({ params }: { params: Promise<{ storeId: 
     const currentRoom = await getRoomDetail(roomId);
 
     return (
-        <div className="text-darkGray1 text-sm">
+        <>
+            <CheckRoomPublish currentRoom={currentRoom} />
             <RoomForm currentStore={currentStore} currentRoom={currentRoom} />
-        </div>
+        </>
     );
 }

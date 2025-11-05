@@ -18,9 +18,5 @@ export default async function StorePage({ params }: { params: Promise<{ storeId:
     const { storeId } = await params;
     const currentStore = await getStoreDetail(storeId);
 
-    return (
-        <div className="text-darkGray1 text-sm">
-            <StoreForm currentStore={currentStore} />
-        </div>
-    );
+    return <StoreForm currentStore={currentStore} />;
 }

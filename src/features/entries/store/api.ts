@@ -14,6 +14,7 @@ export const getStoreReservationInfo = async (storeId: string): Promise<StoreRes
 
 export const getStoreDetail = async (storeId: string): Promise<StoreDetail> => {
     const queryString = buildQueryString({
+        roomsIsPublished: true,
         fields: [
             "id",
             "companyId",

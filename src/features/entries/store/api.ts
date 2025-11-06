@@ -2,7 +2,7 @@ import { buildQueryString } from "@/utils/buildQueryString";
 import { StoreDetail, StoreReservationInfo } from "./types";
 
 export const getStoreReservationInfo = async (storeId: string): Promise<StoreReservationInfo> => {
-    const queryString = buildQueryString({ fields: ["id", "name", "hasParking", "phone", "businessHours", "phoneIconVisible", "webReservationDeadlineMinutes"] });
+    const queryString = buildQueryString({ storesIsPublished: true, fields: ["id", "name", "hasParking", "phone", "businessHours", "phoneIconVisible", "webReservationDeadlineMinutes"] });
     const res = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
 
     if (!res.ok) {
@@ -14,6 +14,7 @@ export const getStoreReservationInfo = async (storeId: string): Promise<StoreRes
 
 export const getStoreDetail = async (storeId: string): Promise<StoreDetail> => {
     const queryString = buildQueryString({
+        storesIsPublished: true,
         roomsIsPublished: true,
         fields: [
             "id",
@@ -41,7 +42,6 @@ export const getStoreDetail = async (storeId: string): Promise<StoreDetail> => {
             "snsUrlInstagram",
             "snsUrlTiktok",
             "hasParking",
-            "isPublished",
             "createdAt",
             "updatedAt",
             "rooms",
@@ -50,6 +50,7 @@ export const getStoreDetail = async (storeId: string): Promise<StoreDetail> => {
             "closedDays",
         ],
     });
+
     const res = await fetch(`${process.env.API_URL}/stores/${storeId}?${queryString}`);
 
     if (!res.ok) {

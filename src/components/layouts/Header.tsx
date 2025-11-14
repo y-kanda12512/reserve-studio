@@ -66,7 +66,7 @@ export const Header = () => {
 
     return (
         <>
-            <header className="w-full fixed left-0 top-0 bg-[rgba(0,0,0,0.85)] z-[101]">
+            <header className="w-full sticky left-0 top-0 bg-black z-[101]">
                 <div className="flex justify-between items-center py-[9px] px-[24px] lg:px-[14px]">
                     <Link href="/" className="text-white transition-opacity duration-300 ease hover:opacity-70">
                         <Image src="/common/blastOut.png" alt="Blast Out" width={105} height={32} className="rounded-lg shadow-lg w-[105px] h-[32px] object-contain lg:w-[125px] lg:h-[38px]" />

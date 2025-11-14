@@ -139,7 +139,7 @@ export const ReservationList = ({ reservations }: Props) => {
                         ))}
                     </ul>
                 ) : (
-                    <p className="mt-6 font-base font-semibold font-bold text-center lg:mt-8 lg:font-xl">現在{getStatusLabel(reservationStatusLabels, currentTab)}のスタジオはありません</p>
+                    <p className="mt-6 text-base font-semibold font-bold text-center lg:mt-8 lg:text-xl">現在{getStatusLabel(reservationStatusLabels, currentTab)}のスタジオはありません</p>
                 )}
                 {sortedReservations && sortedReservations.length > 0 && <Pagination totalItems={sortedReservations.length} itemsPerPage={itemsPerPage} currentPage={currentPage} onPageChange={setCurrentPage} className="mt-8" />}
             </div>

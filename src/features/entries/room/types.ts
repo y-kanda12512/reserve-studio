@@ -22,6 +22,8 @@ export type RoomReservationInfo = {
     reservationUnitMinutes: number;
     maxCapacity: number;
     isPublished: boolean;
+    catchText: string;
+    description: string;
 };
 
 export type RoomInfo = {

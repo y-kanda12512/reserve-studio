@@ -10,7 +10,7 @@ export const postContact = async (body: ContactBody) => {
     });
 
     if (!res.ok) {
-        throw new Error(`Failed to post estimate: ${res.status}`);
+        throw new Error(`Failed to post conotact: ${res.status}`);
     }
 
     return res.json();

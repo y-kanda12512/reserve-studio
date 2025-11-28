@@ -88,7 +88,7 @@ export const patchReservation = async (reservationId: string, idToken: string, u
     });
 
     if (!res.ok) {
-        throw new Error(`Failed to patch user: ${res.status}`);
+        throw new Error(`Failed to patch reservation: ${res.status}`);
     }
 };
 
@@ -107,7 +107,7 @@ export const getUserReservations = async (userId: string, idToken: string): Prom
     }
 
     if (!res.ok) {
-        throw new Error(`Failed to fetch reserved reservations: ${res.status}`);
+        throw new Error(`Failed to fetch reservations: ${res.status}`);
     }
 
     const data: { reservations: UserReservation[] } = await res.json();
@@ -123,6 +123,10 @@ export const cancelReservation = async (reservationId: string, idToken: string) 
         },
         body: JSON.stringify({}),
     });
+
+    if (!res.ok) {
+        throw new Error(`Failed to calcel reservation: ${res.status}`);
+    }
 
     return res.json();
 };

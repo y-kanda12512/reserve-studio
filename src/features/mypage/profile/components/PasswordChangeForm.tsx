@@ -33,10 +33,6 @@ export const PasswordChangeForm = () => {
         .min(8, "パスワードは8文字以上で入力してください")
         .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]+$/, "英字と数字を含む必要があります");
 
-    const handleCancelButton = () => {
-        router.push("/mypage/profile");
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -92,7 +88,7 @@ export const PasswordChangeForm = () => {
                     <p className="text-sm text-gray-600 mt-4">新しいパスワードを入力してください。</p>
                     {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                     <div className="mt-6 flex justify-center gap-4">
-                        <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
+                        <Button intent="cancel" isDisabled={isLoading} onClick={() => router.push("/mypage/profile/edit")}>
                             戻る
                         </Button>
                         <Button type="submit" isDisabled={isLoading || newPassword === "" || newPasswordConfirm === ""}>

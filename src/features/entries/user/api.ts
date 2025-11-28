@@ -103,6 +103,6 @@ export const deleteUser = async (userId: string, idToken: string) => {
     }
 
     if (!res.ok) {
-        throw new Error(`Failed to patch user: ${res.status}`);
+        throw new Error(`Failed to delete user: ${res.status}`);
     }
 };

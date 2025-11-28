@@ -20,10 +20,6 @@ export const TwoFactorSettingForm = () => {
     const [error, setError] = useState("");
     const phoneNumberSchema = z.string().regex(/^\d{10,11}$/, "有効な電話番号を入力してください");
 
-    const handleCancelButton = () => {
-        router.push("/mypage/profile");
-    };
-
     const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -79,7 +75,7 @@ export const TwoFactorSettingForm = () => {
                 </div>
                 {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
-                    <Button intent="cancel" onClick={handleCancelButton} isDisabled={isLoading}>
+                    <Button intent="cancel" onClick={() => router.push("/mypage/profile/edit")} isDisabled={isLoading}>
                         戻る
                     </Button>
                     <Button type="submit" isDisabled={isLoading}>

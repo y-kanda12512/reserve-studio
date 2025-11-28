@@ -26,10 +26,6 @@ export const PhoneNumberChangeForm = () => {
     const { user } = useAuthContext();
     useRequirePhoneFactor(user, auth);
 
-    const handleCancelButton = () => {
-        router.push("/mypage/profile");
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -95,7 +91,7 @@ export const PhoneNumberChangeForm = () => {
                     </div>
                     {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
                     <div className="mt-6 flex justify-center gap-4">
-                        <Button intent="cancel" isDisabled={isLoading} onClick={handleCancelButton}>
+                        <Button intent="cancel" isDisabled={isLoading} onClick={() => router.push("/mypage/profile/edit")}>
                             戻る
                         </Button>
                         <Button type="submit" isDisabled={isLoading || newPhoneNumber === ""}>

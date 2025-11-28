@@ -28,10 +28,6 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
     const [cooldown, setCooldown] = useState(0);
     const codeSchema = z.string().regex(/^\d{6}$/, "6桁の数字を入力してください。");
 
-    const handleCancelButton = () => {
-        router.push("/mypage/profile");
-    };
-
     const sendVerificationCode = async () => {
         if (cooldown > 0) return;
 
@@ -146,7 +142,7 @@ export const TwoFactorForm = ({ onSuccess }: Props) => {
                 </p>
                 {error && <p className="text-red-500 text-sm my-2">{error}</p>}
                 <div className="mt-6 flex justify-center gap-4">
-                    <Button intent="cancel" onClick={handleCancelButton} isDisabled={isLoading}>
+                    <Button intent="cancel" onClick={() => router.push("/mypage/profile/edit")} isDisabled={isLoading}>
                         戻る
                     </Button>
                     <Button type="submit" isDisabled={isLoading}>

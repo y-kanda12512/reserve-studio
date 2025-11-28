@@ -46,14 +46,7 @@ export const CheckoutForm = ({ onComplete, redirectPath }: Props) => {
     return (
         <>
             <div className="p-4 border-t">
-                <PaymentElement
-                    options={{
-                        wallets: {
-                            applePay: "auto",
-                            googlePay: "auto",
-                        },
-                    }}
-                />
+                <PaymentElement />
                 <button className="mt-4 w-full bg-accent text-white p-2 rounded disabled:opacity-50" disabled={isLoading} onClick={handlePay}>
                     支払う
                 </button>

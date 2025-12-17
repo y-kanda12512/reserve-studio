@@ -20,14 +20,11 @@ export const RoomsSlider = ({ isWeb }: Props) => {
     };
 
     useEffect(() => {
-        if (!rooms) return;
         const found = rooms.find((room) => room.id === roomId);
-
         setCurrentRoom(found ?? null);
     }, [rooms, roomId]);
 
     useEffect(() => {
-        if (!rooms) return;
         setCurrentRoom(rooms[0]);
     }, [rooms]);
 

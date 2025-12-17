@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ReservationCalendar } from "@/features/reservation/common/availability/components/ReservationCalendar";
+import { ReservationMonthCalendar } from "@/features/reservation/common/availability/components/ReservationMonthCalendar";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { reservationBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
@@ -60,7 +60,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
 
     return (
         <>
-            <ReservationCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />
+            <ReservationMonthCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />
             <ReservationEstimator selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
             <AvailabilityReservationSubmitArea isRouting={isRouting} isReservable={isReservable} handleSubmit={handleSubmit} />
             <BlockingModalDialog open={backDecision.type === "needDecision"}>

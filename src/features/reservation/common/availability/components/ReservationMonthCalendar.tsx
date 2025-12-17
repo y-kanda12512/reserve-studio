@@ -17,7 +17,7 @@ type Props = {
     currentRoom: RoomReservationInfo | null;
 };
 
-export const ReservationCalendar = ({ selectedDate, setSelectedDate, currentStore, currentRoom }: Props) => {
+export const ReservationMonthCalendar = ({ selectedDate, setSelectedDate, currentStore, currentRoom }: Props) => {
     const { setReservationData } = useReservationContext();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);

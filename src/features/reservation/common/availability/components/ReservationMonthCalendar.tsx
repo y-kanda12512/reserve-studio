@@ -257,6 +257,7 @@ export const ReservationMonthCalendar = ({ selectedDate, setSelectedDate, curren
                 return arg.date.getDate();
             }}
             datesSet={handleViewDatesSet}
+            viewClassNames="month-calendar"
         />
     );
 };

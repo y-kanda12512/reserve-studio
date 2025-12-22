@@ -13,13 +13,17 @@ import { ReservationEstimator } from "@/features/reservation/common/availability
 import { BackCheckResult } from "@/features/reservation/common/types/backCheckResult";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { Button } from "@/components/elements/button";
+import { ReservationDayCalendar } from "@/features/reservation/common/availability/components/ReservationDayCalendar";
+import dayjs from "dayjs";
 
 type Props = {
     redirectPath: string;
 };
 
+type ViewMode = "day" | "month";
+
 export const AvailabilityComponent = ({ redirectPath }: Props) => {
-    const [selectedDate, setSelectedDate] = useState<string>("");
+    const [selectedDate, setSelectedDate] = useState(() => dayjs().format("YYYY-MM-DD"));
     const { defaultData, setReservationData } = useReservationContext();
     const router = useRouter();
     const { currentStore } = useStoreContext();
@@ -28,6 +32,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const [isReservable, setIsReservable] = useState<boolean>(false);
     const [isRouting, setIsRouting] = useState<boolean>(false);
     const [backDecision, setBackDecision] = useState<BackCheckResult>({ type: "none" });
+    const [viewMode, setViewMode] = useState<ViewMode>("day");
 
     const handleSubmit = () => {
         setIsRouting(true);
@@ -46,6 +51,10 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
         setReservationData(defaultData);
     }, []);
 
+    const handleChangeViewMode = (e: React.MouseEvent<HTMLButtonElement>) => {
+        setViewMode(e.currentTarget.value as ViewMode);
+    };
+
     const handleGoBack = () => {
         localStorage.removeItem("reservationData");
         setReservationData(defaultData);
@@ -60,7 +69,13 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
 
     return (
         <>
-            <ReservationMonthCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />
+            <button value="day" onClick={handleChangeViewMode} className={`p-4 border ${viewMode === "day" ? "bg-accent" : ""}`}>
+                日
+            </button>
+            <button value="month" onClick={handleChangeViewMode} className={`p-4 border ${viewMode === "month" ? "bg-accent" : ""}`}>
+                月
+            </button>
+            {viewMode === "day" ? <ReservationDayCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} /> : <ReservationMonthCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />}{" "}
             <ReservationEstimator selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
             <AvailabilityReservationSubmitArea isRouting={isRouting} isReservable={isReservable} handleSubmit={handleSubmit} />
             <BlockingModalDialog open={backDecision.type === "needDecision"}>

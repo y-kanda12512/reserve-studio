@@ -4,12 +4,12 @@ import { createContext, useContext } from "react";
 import { StoreReservationInfo } from "@/features/entries/store/types";
 
 type StoreContextType = {
-    currentStore: StoreReservationInfo | null;
+    currentStore: StoreReservationInfo;
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-export const StoreProvider = ({ children, currentStore }: { children: React.ReactNode; currentStore: StoreReservationInfo | null }) => {
+export const StoreProvider = ({ children, currentStore }: { children: React.ReactNode; currentStore: StoreReservationInfo }) => {
     return <StoreContext.Provider value={{ currentStore }}>{children}</StoreContext.Provider>;
 };
 

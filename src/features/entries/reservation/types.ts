@@ -1,6 +1,6 @@
 import { EquipmentDetail } from "../equipment/types";
 
-export type ReservationUnavailableTimes = {
+export type ReservationUnavailableTime = {
     startTime: string;
     endTime: string;
 };

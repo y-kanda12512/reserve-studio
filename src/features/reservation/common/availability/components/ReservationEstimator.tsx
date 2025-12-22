@@ -12,7 +12,7 @@ import { useReservationContext } from "@/features/reservation/common/contexts/Re
 import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
 import { Estimate } from "@/features/entries/estimate/types";
 import { postEstimate } from "@/features/entries/estimate/api";
-import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
+import { ReservationUnavailableTime } from "@/features/entries/reservation/types";
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { DayKey, RoomReservationInfo } from "@/features/entries/room/types";
 import { getWeekdayEn } from "@/utils/dateUtils";
@@ -33,7 +33,7 @@ type Props = {
 export const ReservationEstimator = ({ selectedDate, isReservable, setIsReservable, currentRoom }: Props) => {
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
-    const [reservations, setReservations] = useState<ReservationUnavailableTimes[]>([]);
+    const [reservations, setReservations] = useState<ReservationUnavailableTime[]>([]);
     const [isLoadingReservations, setIsLoadingReservations] = useState(false);
     const [startTimeSlots, setStartTimeSlots] = useState<StartTimeSlot[]>([]);
     const [selectedDateFormatted, setSelectedDateFormatted] = useState<string>("");

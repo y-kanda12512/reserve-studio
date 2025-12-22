@@ -1,11 +1,11 @@
 import { getWeekday } from "@/utils/dateUtils";
-import { ReservationUnavailableTimes } from "@/features/entries/reservation/types";
+import { ReservationUnavailableTime } from "@/features/entries/reservation/types";
 import dayjs from "dayjs";
 import { EndTimeSlot } from "@/features/reservation/common/availability/types/endTimeSlots";
 import { StartTimeSlot } from "../availability/types/startTimeSlots";
 
 // 部屋ごとの予約可能な時間を出力する
-export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTimes[], availableStartMinute: number) => {
+export const getAvailableTimeSlots = (operatingHourStartDate: Date, operatingHourEndDate: Date, reservationUnavailableTimes: ReservationUnavailableTime[], availableStartMinute: number) => {
     // まず営業時間から予約の可能な時間を配列で割り出す
     // 出力の単位はavailableStartMinuteで選択された値
     const reservableBusinessHours = generateTimeSlots(operatingHourStartDate, operatingHourEndDate, availableStartMinute);
@@ -33,7 +33,7 @@ export const generateTimeSlots = (operatingHourStartDate: Date, operatingHourEnd
 };
 
 // 予約ができない時間帯から最終的な予約可能な時間を出力する
-const unreservableTimeOutput = (reservableBusinessHours: Date[], reservationUnavailableTimes: ReservationUnavailableTimes[]) => {
+const unreservableTimeOutput = (reservableBusinessHours: Date[], reservationUnavailableTimes: ReservationUnavailableTime[]) => {
     const ranges = reservationUnavailableTimes.map(({ startTime, endTime }) => ({
         start: dayjs(startTime),
         end: dayjs(endTime),

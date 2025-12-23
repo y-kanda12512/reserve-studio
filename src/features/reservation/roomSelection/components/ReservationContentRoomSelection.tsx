@@ -13,7 +13,7 @@ import { ReservationDetailHeader } from "../../common/components/ReservationDeta
 export const ReservationContentRoomSelection = ({ children }: { children: React.ReactNode }) => {
     const pathname = usePathname();
     const { currentStore } = useStoreContext();
-    const { currentRoom } = useRoomContext();
+    const { currentRoom, viewMode } = useRoomContext();
     const { reservationData } = useReservationContext();
 
     const hideHeaderRoutes = ["result", "thanks"];
@@ -24,8 +24,14 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
     return (
         <>
             <ReservationStepsHeader />
-            {pathname.includes("availability") && <RoomsSlider isWeb={true} />}
-            {!headerHidden && <ReservationDetailHeader headerHidden={headerHidden} currentStore={currentStore} currentRoom={currentRoom} reservationData={reservationData} />}
+
+            {viewMode === "month" && (
+                <>
+                    {pathname.includes("availability") && <RoomsSlider isWeb={true} />}
+                    {!headerHidden && <ReservationDetailHeader headerHidden={headerHidden} currentStore={currentStore} currentRoom={currentRoom} reservationData={reservationData} />}
+                </>
+            )}
+
             {children}
         </>
     );

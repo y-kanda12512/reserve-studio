@@ -268,12 +268,12 @@ input[type="number"].appearance-none {
     }
 }
 
-.fc-col-header-cell-cushion {
+.month-calendar .fc-col-header-cell-cushion {
     font-size: 12px;
 }
 
 @media screen and (min-width: 1024px) {
-    .fc-col-header-cell-cushion {
+    .month-calendar .fc-col-header-cell-cushion {
         font-size: 18px !important;
     }
 }
@@ -345,15 +345,6 @@ input[type="number"].appearance-none {
     padding: 8px;
 }
 
-/* ◯ を “文字” じゃなく “リング” で描く（フォント差でズレない） */
-.day-calendar-wrap .fc .fc-event.fc-slot-mark .slot-ok {
-    width: 18px;
-    height: 18px;
-    border-radius: 9999px;
-    border: 2px solid #e11d48; /* 赤 */
-    display: inline-block;
-}
-
 /* × */
 .day-calendar-wrap .fc .fc-event.fc-slot-mark .slot-ng {
     font-weight: 700;
@@ -397,7 +388,7 @@ input[type="number"].appearance-none {
 /* × と - はグレーのマスにする */
 .day-calendar-wrap .fc .fc-event.fc-slot-mark.is-ng,
 .day-calendar-wrap .fc .fc-event.fc-slot-mark.is-out {
-    background: rgba(0, 0, 0, 0.06) !important;
+    background: #f0efef !important;
 }
 
 /* グレー背景を “列いっぱい” に広げる（余白対策） */
@@ -422,4 +413,17 @@ input[type="number"].appearance-none {
 .day-calendar-wrap .fc .fc-timegrid-slot-lane {
     height: 40px !important;
     min-height: 40px !important;
+}
+.fc-timegrid-slot-label-cushion {
+    font-size: 10px;
+    font-weight: 600;
+}
+.day-calendar-wrap .fc-col-header-cell-cushion {
+    font-size: 14px;
+}
+.day-calendar-wrap .fc-timegrid-slot-label-frame {
+    height: 100% !important;
+}
+.day-calendar-wrap .fc-timegrid-slot-label-cushion {
+    vertical-align: top !important;
 }

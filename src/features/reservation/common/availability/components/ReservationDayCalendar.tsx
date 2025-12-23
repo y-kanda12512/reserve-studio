@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -17,6 +18,8 @@ import { useRoomContext } from "@/features/reservation/roomSelection/contexts/Ro
 import { convertDecimalHourToDate } from "../../utils/timeZoneFunctions";
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { ReservationUnavailableTime } from "@/features/entries/reservation/types";
+import { useStoreContext } from "../../contexts/StoreContext";
+import { BusinessHours } from "@/features/entries/store/types";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
@@ -42,6 +45,7 @@ type Props = {
 };
 
 export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props) => {
+    const { currentStore } = useStoreContext();
     const { rooms } = useRoomContext();
     const storeBusinessTimes = { start: "06:00:00", end: "35:00:00" };
     const reservationUnitMinutes = 15;
@@ -51,6 +55,28 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
     const calRef = useRef<FullCalendar | null>(null);
     const todayYmd = dayjs().format("YYYY-MM-DD");
     const isToday = selectedDate === todayYmd;
+    const weekdayKey = getWeekdayKeyFromYmd(selectedDate);
+
+    const { slotMinTime, slotMaxTime } = useMemo(() => {
+        const found = currentStore.businessHours.find((d): d is BusinessHours & { dayType: string } => d.dayType === weekdayKey);
+        if (!found) throw new Error(`currentStore.businessHours に dayType=${weekdayKey} がありません`);
+
+        const { businessStartDate, businessEndDate } = convertDecimalHourToDate(found.startTime, found.endTime, selectedDate);
+
+        const base = dayjs(selectedDate).startOf("day");
+
+        const toSlotTime = (dt: Date) => {
+            const minutes = dayjs(dt).diff(base, "minute");
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`;
+        };
+
+        return {
+            slotMinTime: toSlotTime(businessStartDate),
+            slotMaxTime: toSlotTime(businessEndDate),
+        };
+    }, [currentStore.businessHours, weekdayKey, selectedDate]);
 
     const scheduleMicrotask = (fn: () => void) => {
         if (typeof queueMicrotask === "function") queueMicrotask(fn);
@@ -77,8 +103,8 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
             const now = new Date();
             const releaseDateTime = new Date(room?.reservationReleaseDateTime);
             const releaseDateYmd = dayjs(releaseDateTime).format("YYYY-MM-DD");
-            const currentDayKey = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)];
-            const { businessStartDate, businessEndDate } = convertDecimalHourToDate(currentDayKey.startTime, currentDayKey.endTime, selectedDate);
+            const currentRoomDayKey = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)];
+            const roomBusinessHours = convertDecimalHourToDate(currentRoomDayKey.startTime, currentRoomDayKey.endTime, selectedDate);
             const isClosedDay = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)].isClosed;
             const isUnReleaseDate = releaseDateYmd <= selectedDate && now < releaseDateTime;
 
@@ -89,7 +115,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
                 let status: SlotStatus = "outside";
 
                 if (!isClosedDay && !isUnReleaseDate) {
-                    const withinRoomHours = start.isSameOrAfter(businessStartDate) && end.isSameOrBefore(businessEndDate);
+                    const withinRoomHours = start.isSameOrAfter(roomBusinessHours.businessStartDate) && end.isSameOrBefore(roomBusinessHours.businessEndDate);
 
                     if (withinRoomHours) {
                         status = hasOverlapReservation(room.id, start, end) ? "unavailable" : "available";
@@ -122,12 +148,12 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
         const oh = room.operatingHours?.[dayKey];
         if (!oh || oh.isClosed) return false;
 
-        const { businessStartDate, businessEndDate } = convertDecimalHourToDate(oh.startTime, oh.endTime, selectedDate);
+        const selectedHours = convertDecimalHourToDate(oh.startTime, oh.endTime, selectedDate);
 
         const s = dayjs(info.start);
         const e = dayjs(info.end);
 
-        const within = s.isSameOrAfter(businessStartDate) && e.isSameOrBefore(businessEndDate);
+        const within = s.isSameOrAfter(selectedHours.businessStartDate) && e.isSameOrBefore(selectedHours.businessEndDate);
         if (!within) return false;
 
         if (hasOverlapReservation(roomId, s, e)) return false;
@@ -199,8 +225,8 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
     }, [rooms, selectedDate]);
 
     return (
-        <div className="p-4">
-            <div className="mb-3 flex items-center gap-2">
+        <>
+            <div className="mt-3 mb-3 flex items-center gap-2 lg:mt-4">
                 <button className={`px-3 py-1 border rounded ${isToday ? "opacity-50 cursor-not-allowed" : ""}`} disabled={isToday} onClick={() => setSelectedDate((d) => dayjs(d).subtract(1, "day").format("YYYY-MM-DD"))}>
                     前日
                 </button>
@@ -231,13 +257,13 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
                     events={[...slotMarkEvents]}
                     eventOrder="order"
                     eventOrderStrict={true}
-                    eventContent={DemoEventContent}
+                    eventContent={eventContent}
                     selectable={true}
                     editable={true}
                     eventResizableFromStart={true}
                     // 時間グリッド設定（変更してもマーク生成が追従）
-                    slotMinTime={storeBusinessTimes.start}
-                    slotMaxTime={storeBusinessTimes.end}
+                    slotMinTime={slotMinTime}
+                    slotMaxTime={slotMaxTime}
                     slotDuration={`00:${String(reservationUnitMinutes).padStart(2, "0")}:00`}
                     snapDuration={`00:${String(reservationUnitMinutes).padStart(2, "0")}:00`}
                     slotLabelFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
@@ -285,12 +311,11 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
                     }}
                 />
             </div>
-        </div>
+        </>
     );
 };
 
-// ✅ eventContent は「セル」ではなく「イベント」単位で描画
-function DemoEventContent(arg: EventContentArg) {
+const eventContent = (arg: EventContentArg) => {
     const ep = arg.event.extendedProps;
     if (ep?.kind !== "slotMark") return null;
 
@@ -298,9 +323,21 @@ function DemoEventContent(arg: EventContentArg) {
 
     return (
         <div className="slot-mark-inner" aria-hidden="true">
-            {status === "available" && <div className="slot-ok" />}
-            {status === "unavailable" && <div className="slot-ng">×</div>}
-            {status === "outside" && <div className="slot-out">-</div>}
+            {status === "available" && (
+                <div className="slot-ok">
+                    <Image src="/reservation/dayCalendarAvailable.png" alt="dayCalendarAvailable" width={24} height={24} className="" />
+                </div>
+            )}
+            {status === "unavailable" && (
+                <div className="slot-ng">
+                    <Image src="/reservation/dayCalendarUnavailable.png" alt="dayCalendarUnavailable" width={24} height={24} className="" />
+                </div>
+            )}
+            {status === "outside" && (
+                <div className="slot-out">
+                    <Image src="/reservation/dayCalendarOutside.png" alt="dayCalendarOutside" width={12} height={12} className="" />
+                </div>
+            )}
         </div>
     );
-}
+};

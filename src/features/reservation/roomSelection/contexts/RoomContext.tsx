@@ -2,18 +2,26 @@
 
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react";
 import { RoomReservationInfo } from "@/features/entries/room/types";
+import { ViewMode } from "../availability/types/viewMode";
 
 type RoomContextType = {
     rooms: RoomReservationInfo[];
     currentRoom: RoomReservationInfo | null;
     setCurrentRoom: Dispatch<SetStateAction<RoomReservationInfo | null>>;
+    viewMode: ViewMode;
+    handleChangeViewMode: (e: React.MouseEvent<HTMLButtonElement>) => void;
 };
 
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
 export const RoomProvider = ({ children, rooms }: { children: React.ReactNode; rooms: RoomReservationInfo[] }) => {
     const [currentRoom, setCurrentRoom] = useState<RoomReservationInfo | null>(null);
+    const [viewMode, setViewMode] = useState<ViewMode>("day");
     const [hydrated, setHydrated] = useState(false);
+
+    const handleChangeViewMode = (e: React.MouseEvent<HTMLButtonElement>) => {
+        setViewMode(e.currentTarget.value as ViewMode);
+    };
 
     useEffect(() => {
         if (hydrated || rooms.length === 0) return;
@@ -47,7 +55,7 @@ export const RoomProvider = ({ children, rooms }: { children: React.ReactNode; r
         return null;
     }
 
-    return <RoomContext.Provider value={{ rooms, currentRoom, setCurrentRoom }}>{children}</RoomContext.Provider>;
+    return <RoomContext.Provider value={{ rooms, currentRoom, setCurrentRoom, viewMode, handleChangeViewMode }}>{children}</RoomContext.Provider>;
 };
 
 export const useRoomContext = () => {

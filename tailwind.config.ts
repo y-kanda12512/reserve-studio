@@ -37,6 +37,7 @@ export default {
                 attention: "#F6EBDE",
                 checked: "#D5E9FA",
                 accent: "#3C5ADA",
+                inactiveCalendarTab: "#A0AEC0",
             },
             fontFamily: {
                 sans: ["Hiragino Kaku Gothic Pro", "Meiryo", "sans-serif"],

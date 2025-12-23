@@ -20,6 +20,7 @@ import { getReservationUnavailableTimes } from "@/features/entries/reservation/a
 import { ReservationUnavailableTime } from "@/features/entries/reservation/types";
 import { useStoreContext } from "../../contexts/StoreContext";
 import { BusinessHours } from "@/features/entries/store/types";
+import { ReservationDayCalendarHeader } from "./ReservationDayCalendarHeader";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
@@ -92,7 +93,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
         });
     };
 
-    // ===== 15/30分ごとの ◯/× イベント（通常イベントとして描画＝ズレない） =====
     const slotMarkEvents: EventInput[] = useMemo(() => {
         const events: EventInput[] = [];
 
@@ -226,24 +226,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
 
     return (
         <>
-            <div className="mt-3 mb-3 flex items-center gap-2 lg:mt-4">
-                <button className={`px-3 py-1 border rounded ${isToday ? "opacity-50 cursor-not-allowed" : ""}`} disabled={isToday} onClick={() => setSelectedDate((d) => dayjs(d).subtract(1, "day").format("YYYY-MM-DD"))}>
-                    前日
-                </button>
-
-                <button className="px-3 py-1 border rounded" onClick={() => setSelectedDate(dayjs().format("YYYY-MM-DD"))}>
-                    今日
-                </button>
-
-                <button className="px-3 py-1 border rounded" onClick={() => setSelectedDate((d) => dayjs(d).add(1, "day").format("YYYY-MM-DD"))}>
-                    翌日
-                </button>
-
-                <div className="ml-auto font-semibold">
-                    {selectedDate} / {reservationUnitMinutes}分
-                </div>
-            </div>
-
+            <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
             <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border">
                 <FullCalendar
                     ref={(el) => (calRef.current = el)}

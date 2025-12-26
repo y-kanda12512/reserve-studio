@@ -24,6 +24,7 @@ export type RoomReservationInfo = {
     isPublished: boolean;
     catchText: string;
     description: string;
+    floorArea: number;
 };
 
 export type RoomInfo = {

@@ -19,6 +19,7 @@ export const defaultData: ReservationData = {
     rentalAmount: 0,
     equipmentRentalAmount: 0,
     totalAmount: 0,
+    unavailableTimes: [],
 };
 
 interface ReservationContextProps {

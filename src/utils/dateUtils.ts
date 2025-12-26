@@ -25,3 +25,8 @@ export const getDay = (selectedDate: string) => {
 export const formatDateToShortTimeString = (reservationDateTime: string) => {
     return dayjs(reservationDateTime).format("HH:mm");
 };
+
+export type WeekdayKey = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+const KEYS: WeekdayKey[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+export const getWeekdayKeyFromYmd = (ymd: string): WeekdayKey => KEYS[new Date(...(ymd.split("-").map((v, i) => (i === 1 ? +v - 1 : +v)) as [number, number, number])).getDay()];

@@ -9,7 +9,7 @@ export default async function ReservationProviderLayout({ children, params }: { 
     return (
         <StoreProvider currentStore={currentStore}>
             <ReservationProvider>
-                <div className="flex flex-col justify-between items-start max-w-[800px] mx-auto mt-6 gap-y-6 lg:mt-10">
+                <div className="flex flex-col justify-between items-start max-w-[900px] mx-auto mt-6 gap-y-6 lg:mt-10">
                     <div className="w-full">{children}</div>
                 </div>
             </ReservationProvider>

@@ -1,5 +1,6 @@
 import { PaymentMethod } from "@/constants/paymentMethod";
 import { ReservationOption } from "../options/types/reservationOption";
+import { ReservationUnavailableTime } from "@/features/entries/reservation/types";
 
 // ReservationData 型の定義
 export type ReservationData = {
@@ -31,4 +32,6 @@ export type ReservationData = {
     equipmentRentalAmount: number;
     // 合計金額（税込）
     totalAmount: number;
+    // 部屋予約不可時間
+    unavailableTimes?: ReservationUnavailableTime[];
 };

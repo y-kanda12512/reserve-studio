@@ -1,5 +1,5 @@
 import { buildQueryString } from "@/utils/buildQueryString";
-import { PostReservationResponse, ReservationPostData, ReservationUnavailableTimes, UserReservation, UserReservationDetail } from "./types";
+import { PostReservationResponse, ReservationPostData, ReservationUnavailableTime, UserReservation, UserReservationDetail } from "./types";
 import { ReservationAlreadyExistsError } from "@/errors/reservationAlreadyExistsError";
 
 export const getUserReservationDetail = async (reservationId: string): Promise<UserReservationDetail> => {
@@ -45,7 +45,7 @@ export const getUserReservationDetail = async (reservationId: string): Promise<U
     return res.json();
 };
 
-export const getReservationUnavailableTimes = async (roomId: string, selectedDate: string): Promise<ReservationUnavailableTimes[]> => {
+export const getReservationUnavailableTimes = async (roomId: string, selectedDate: string): Promise<ReservationUnavailableTime[]> => {
     const queryString = buildQueryString({ date: selectedDate, fields: ["startTime", "endTime"] });
     const res = await fetch(`/api/rooms/${roomId}/reservations?${queryString}`, { cache: "no-store" });
 

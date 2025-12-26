@@ -38,23 +38,23 @@ summary::marker {
 }
 
 .fc .fc-scrollgrid {
-    border-width: 0 0 0 0; /* 外側の枠線消す */
+    border-width: 0 0 0 0;
     font-size: 20px;
     font-weight: normal;
 }
 
-.fc-theme-standard td,
-.fc-theme-standard th {
+.month-calendar td,
+.month-calendar th {
     padding: 0 4px 4px;
 }
 
-.fc-theme-standard .fc-scrollgrid,
-.fc-theme-standard .fc-scrollgrid td,
-.fc-theme-standard .fc-scrollgrid th,
-.fc-theme-standard .fc-scrollgrid-section,
-.fc-theme-standard td,
-.fc-theme-standard th {
-    border: 0 !important; /* 日セル・ヘッダー行などすべての罫線を消す */
+.month-calendar .fc-scrollgrid,
+.month-calendar .fc-scrollgrid td,
+.month-calendar .fc-scrollgrid th,
+.month-calendar .fc-scrollgrid-section,
+.month-calendar td,
+.month-calendar th {
+    border: 0 !important;
 }
 
 /* 今日の背景 */
@@ -217,18 +217,18 @@ summary::marker {
 }
 
 @media screen and (min-width: 1024px) {
-    .fc .fc-scrollgrid {
+    .month-calendar .fc .fc-scrollgrid {
         border-width: 0 0 0 0;
         font-size: 20px;
         font-weight: normal;
     }
 
-    .fc-theme-standard td,
-    .fc-theme-standard th {
+    .month-calendar td,
+    .month-calendar th {
         padding: 0 10px 10px;
     }
 
-    .fc-daygrid-day-number {
+    .month-calendar .fc-daygrid-day-number {
         font-size: 24px;
     }
 }
@@ -268,12 +268,12 @@ input[type="number"].appearance-none {
     }
 }
 
-.fc-col-header-cell-cushion {
+.month-calendar .fc-col-header-cell-cushion {
     font-size: 12px;
 }
 
 @media screen and (min-width: 1024px) {
-    .fc-col-header-cell-cushion {
+    .month-calendar .fc-col-header-cell-cushion {
         font-size: 18px !important;
     }
 }
@@ -306,4 +306,138 @@ input[type="number"].appearance-none {
 }
 .swiper-button-next::after {
     rotate: -180deg;
+}
+
+/* 日付カレンダーCSS */
+.day-calendar-wrap tr {
+    background: #fff;
+}
+
+.day-calendar-wrap .fc .fc-event.fc-slot-mark {
+    pointer-events: none !important; /* クリック/ドラッグを奪わない */
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+/* イベントの中身をセル中央に固定（ズレない） */
+.day-calendar-wrap .fc .fc-event.fc-slot-mark .fc-event-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+/* 枠いっぱいに広げる（縦が変わっても中央維持） */
+.day-calendar-wrap .fc .fc-event.fc-slot-mark .fc-event-main-frame,
+.day-calendar-wrap .fc .fc-event.fc-slot-mark .fc-event-title-container,
+.day-calendar-wrap .fc .fc-event.fc-slot-mark .fc-event-title {
+    width: 100%;
+}
+
+/* 中央の表示コンテナ */
+.day-calendar-wrap .fc .fc-event.fc-slot-mark .slot-mark-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    line-height: 1;
+    padding: 8px;
+}
+
+/* × */
+.day-calendar-wrap .fc .fc-event.fc-slot-mark .slot-ng {
+    font-weight: 700;
+    font-size: 18px;
+    color: #6b7280;
+}
+
+/* 予約イベントを確実に前面に（念のため） */
+.day-calendar-wrap .fc .fc-event:not(.fc-slot-mark) {
+    z-index: 5;
+}
+
+/* 横線：各スロット（15分/30分…）の境界線 */
+.day-calendar-wrap .fc .fc-timegrid-slot {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 縦線：日/リソース列の境界 */
+.day-calendar-wrap .fc .fc-scrollgrid-sync-table td,
+.day-calendar-wrap .fc .fc-scrollgrid-sync-table th {
+    border-right: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 左端の時間軸エリアとの境界も線を出したい場合 */
+.day-calendar-wrap .fc .fc-timegrid-axis {
+    border-right: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 念のため、列側の余白も0（slotMarkに影響することが多い） */
+.day-calendar-wrap .fc .fc-timegrid-col-events {
+    margin: 0 !important;
+}
+
+/* slotMark のイベントは背景透明にしておく */
+.day-calendar-wrap .fc .fc-event.fc-slot-mark {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* × と - はグレーのマスにする */
+.day-calendar-wrap .fc .fc-event.fc-slot-mark.is-ng,
+.day-calendar-wrap .fc .fc-event.fc-slot-mark.is-out {
+    background: #f0efef !important;
+}
+
+/* グレー背景を “列いっぱい” に広げる（余白対策） */
+.day-calendar-wrap .fc .fc-timegrid-event-harness:has(> .fc-event.fc-slot-mark.is-ng),
+.day-calendar-wrap .fc .fc-timegrid-event-harness:has(> .fc-event.fc-slot-mark.is-out) {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+.day-calendar-wrap .fc .fc-event.fc-slot-mark.is-ng,
+.day-calendar-wrap .fc .fc-event.fc-slot-mark.is-out {
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+/* 1スロットの行高を確保（効く方が環境で違うのでセットで） */
+.day-calendar-wrap .fc .fc-timegrid-slots tr {
+    height: 40px !important;
+}
+.day-calendar-wrap .fc .fc-timegrid-slot,
+.day-calendar-wrap .fc .fc-timegrid-slot-lane {
+    height: 40px !important;
+    min-height: 40px !important;
+}
+.fc-timegrid-slot-label-cushion {
+    font-size: 10px;
+    font-weight: 600;
+}
+.day-calendar-wrap .fc-col-header-cell-cushion {
+    font-size: 14px;
+}
+.day-calendar-wrap .fc-timegrid-slot-label-frame {
+    height: 100% !important;
+}
+.day-calendar-wrap .fc-timegrid-slot-label-cushion {
+    vertical-align: top !important;
+}
+
+/* react-day-pickerのスタイル上書き */
+.rdp-chevron {
+    fill: #3c5ada !important;
+}
+.rdp-today:not(.rdp-outside) {
+    color: #3c5ada !important;
+}
+.rdp-selected .rdp-day_button {
+    border-color: #3c5ada !important;
+}
+.rdp-months {
+    width: 100% !important;
 }

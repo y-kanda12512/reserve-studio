@@ -22,7 +22,7 @@ import { BusinessHours } from "@/features/entries/store/types";
 import { ReservationDayCalendarHeader } from "./ReservationDayCalendarHeader";
 import { useReservationContext } from "../../contexts/ReservationContext";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
-import { ReservationsByRoom } from "../types/ReservationsByRoom";
+import { ReservationsByRoom } from "../types/reservationsByRoom";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);

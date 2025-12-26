@@ -37,7 +37,9 @@ export default {
                 attention: "#F6EBDE",
                 checked: "#D5E9FA",
                 accent: "#3C5ADA",
+                estimateError: "#FEF2F2",
                 inactiveCalendarTab: "#A0AEC0",
+                dayEstimateModalBody: "#F3F2EE",
             },
             fontFamily: {
                 sans: ["Hiragino Kaku Gothic Pro", "Meiryo", "sans-serif"],

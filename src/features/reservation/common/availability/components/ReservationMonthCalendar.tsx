@@ -7,17 +7,17 @@ import interactionPlugin, { DateClickArg } from "@fullcalendar/interaction";
 import { DatesSetArg, DayCellContentArg } from "@fullcalendar/core";
 import { useReservationContext } from "../../contexts/ReservationContext";
 import { getWeekdayEn } from "@/utils/dateUtils";
-import { StoreReservationInfo } from "@/features/entries/store/types";
 import { RoomReservationInfo } from "@/features/entries/room/types";
+import { useStoreContext } from "../../contexts/StoreContext";
 
 type Props = {
     selectedDate: string;
     setSelectedDate: Dispatch<SetStateAction<string>>;
-    currentStore: StoreReservationInfo | null;
     currentRoom: RoomReservationInfo | null;
 };
 
-export const ReservationMonthCalendar = ({ selectedDate, setSelectedDate, currentStore, currentRoom }: Props) => {
+export const ReservationMonthCalendar = ({ selectedDate, setSelectedDate, currentRoom }: Props) => {
+    const { currentStore } = useStoreContext();
     const { setReservationData } = useReservationContext();
     const [selectedInfo, setSelectedInfo] = useState<DateClickArg>();
     const [currentMonth, setCurrentMonth] = useState<number | null>(null);

@@ -427,3 +427,17 @@ input[type="number"].appearance-none {
 .day-calendar-wrap .fc-timegrid-slot-label-cushion {
     vertical-align: top !important;
 }
+
+/* react-day-pickerのスタイル上書き */
+.rdp-chevron {
+    fill: #3c5ada !important;
+}
+.rdp-today:not(.rdp-outside) {
+    color: #3c5ada !important;
+}
+.rdp-selected .rdp-day_button {
+    border-color: #3c5ada !important;
+}
+.rdp-months {
+    width: 100% !important;
+}

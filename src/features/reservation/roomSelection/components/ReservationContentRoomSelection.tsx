@@ -24,7 +24,6 @@ export const ReservationContentRoomSelection = ({ children }: { children: React.
     return (
         <>
             <ReservationStepsHeader />
-
             {viewMode === "month" && (
                 <>
                     {pathname.includes("availability") && <RoomsSlider isWeb={true} />}

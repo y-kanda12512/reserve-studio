@@ -17,10 +17,12 @@ import { getWeekdayKeyFromYmd } from "@/utils/dateUtils";
 import { useRoomContext } from "@/features/reservation/roomSelection/contexts/RoomContext";
 import { convertDecimalHourToDate } from "../../utils/timeZoneFunctions";
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
-import { ReservationUnavailableTime } from "@/features/entries/reservation/types";
 import { useStoreContext } from "../../contexts/StoreContext";
 import { BusinessHours } from "@/features/entries/store/types";
 import { ReservationDayCalendarHeader } from "./ReservationDayCalendarHeader";
+import { useReservationContext } from "../../contexts/ReservationContext";
+import { toPgTimestamp } from "@/utils/toPgTimestamp";
+import { ReservationsByRoom } from "../types/ReservationsByRoom";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
@@ -36,34 +38,50 @@ type PendingRange = {
     selectedRoom: RoomReservationInfo;
 };
 
-type ReservationsByRoom = Record<string, ReservationUnavailableTime[]>;
-
 type SlotStatus = "available" | "unavailable" | "outside";
 
 type Props = {
     selectedDate: string;
     setSelectedDate: Dispatch<SetStateAction<string>>;
+    setIsResultModalOpen: Dispatch<SetStateAction<boolean>>;
 };
 
-export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props) => {
+export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsResultModalOpen }: Props) => {
+    const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
-    const { rooms } = useRoomContext();
-    const storeBusinessTimes = { start: "06:00:00", end: "35:00:00" };
+    const { rooms, setCurrentRoom } = useRoomContext();
     const reservationUnitMinutes = 15;
     const wrapRef = useRef<HTMLDivElement | null>(null);
     const labelBaseDayRef = useRef<number | null>(null);
     const [reservationsByRoom, setReservationsByRoom] = useState<ReservationsByRoom>({});
     const calRef = useRef<FullCalendar | null>(null);
-    const todayYmd = dayjs().format("YYYY-MM-DD");
-    const isToday = selectedDate === todayYmd;
+    const today = useMemo(() => dayjs().startOf("day"), []);
     const weekdayKey = getWeekdayKeyFromYmd(selectedDate);
 
-    const { slotMinTime, slotMaxTime } = useMemo(() => {
+    const storeHours = useMemo(() => {
         const found = currentStore.businessHours.find((d): d is BusinessHours & { dayType: string } => d.dayType === weekdayKey);
         if (!found) throw new Error(`currentStore.businessHours に dayType=${weekdayKey} がありません`);
 
-        const { businessStartDate, businessEndDate } = convertDecimalHourToDate(found.startTime, found.endTime, selectedDate);
+        return convertDecimalHourToDate(found.startTime, found.endTime, selectedDate);
+    }, [currentStore.businessHours, weekdayKey, selectedDate]);
 
+    const onSelectRange = (range: PendingRange) => {
+        setReservationData({
+            selectedDate,
+            startTimeOnly: range.startTime.format("HH:mm"),
+            endTimeOnly: range.endTime.format("HH:mm"),
+            startTime: toPgTimestamp(range.startTime.toDate()),
+            endTime: toPgTimestamp(range.endTime.toDate()),
+            unavailableTimes: reservationsByRoom[range.roomId] ?? [],
+        });
+
+        const found = rooms.find((room) => room.id === range.roomId);
+        setCurrentRoom(found ?? null);
+
+        setIsResultModalOpen(true);
+    };
+
+    const { slotMinTime, slotMaxTime } = useMemo(() => {
         const base = dayjs(selectedDate).startOf("day");
 
         const toSlotTime = (dt: Date) => {
@@ -74,10 +92,10 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
         };
 
         return {
-            slotMinTime: toSlotTime(businessStartDate),
-            slotMaxTime: toSlotTime(businessEndDate),
+            slotMinTime: toSlotTime(storeHours.businessStartDate),
+            slotMaxTime: toSlotTime(storeHours.businessEndDate),
         };
-    }, [currentStore.businessHours, weekdayKey, selectedDate]);
+    }, [storeHours, selectedDate]);
 
     const scheduleMicrotask = (fn: () => void) => {
         if (typeof queueMicrotask === "function") queueMicrotask(fn);
@@ -96,25 +114,30 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
     const slotMarkEvents: EventInput[] = useMemo(() => {
         const events: EventInput[] = [];
 
-        const storeStart = dayjs(`${selectedDate}T${storeBusinessTimes.start}`);
-        const storeEnd = dayjs(`${selectedDate}T${storeBusinessTimes.end}`);
+        const storeStart = dayjs(storeHours.businessStartDate);
+        const storeEnd = dayjs(storeHours.businessEndDate);
 
         rooms.forEach((room) => {
-            const now = new Date();
-            const releaseDateTime = new Date(room?.reservationReleaseDateTime);
+            const now = dayjs();
+            const isToday = selectedDate === today.format("YYYY-MM-DD");
+            const releaseDateTime = dayjs(room?.reservationReleaseDateTime);
             const releaseDateYmd = dayjs(releaseDateTime).format("YYYY-MM-DD");
             const currentRoomDayKey = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)];
             const roomBusinessHours = convertDecimalHourToDate(currentRoomDayKey.startTime, currentRoomDayKey.endTime, selectedDate);
             const isClosedDay = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)].isClosed;
-            const isUnReleaseDate = releaseDateYmd <= selectedDate && now < releaseDateTime;
+            const isUnReleaseDate = releaseDateYmd <= selectedDate && now.toDate() < releaseDateTime.toDate();
 
             for (let t = storeStart.clone(); t.isBefore(storeEnd); t = t.add(reservationUnitMinutes, "minute")) {
                 const start = t;
                 const end = t.add(reservationUnitMinutes, "minute");
+                const isPast = isToday && end.isSameOrBefore(now);
+                const isOverlappingNow = isToday && start.isBefore(now) && end.isAfter(now);
 
                 let status: SlotStatus = "outside";
 
-                if (!isClosedDay && !isUnReleaseDate) {
+                if (isOverlappingNow) {
+                    status = "unavailable";
+                } else if (!isPast && !isClosedDay && !isUnReleaseDate) {
                     const withinRoomHours = start.isSameOrAfter(roomBusinessHours.businessStartDate) && end.isSameOrBefore(roomBusinessHours.businessEndDate);
 
                     if (withinRoomHours) {
@@ -135,11 +158,17 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
         });
 
         return events;
-    }, [rooms, selectedDate, storeBusinessTimes, reservationUnitMinutes, reservationsByRoom]);
+    }, [rooms, selectedDate, reservationUnitMinutes, reservationsByRoom, storeHours, today]);
 
     const checkIsValid = (info: DateSpanApi) => {
         const roomId = info.resource?.id as string | undefined;
         if (!roomId) return false;
+
+        const now = dayjs();
+        const isToday = selectedDate === now.format("YYYY-MM-DD");
+        const s = dayjs(info.start);
+        const e = dayjs(info.end);
+        if (isToday && (s.isBefore(now) || e.isBefore(now))) return false;
 
         const room = rooms.find((r) => r.id === roomId);
         if (!room) return false;
@@ -150,19 +179,12 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
 
         const selectedHours = convertDecimalHourToDate(oh.startTime, oh.endTime, selectedDate);
 
-        const s = dayjs(info.start);
-        const e = dayjs(info.end);
-
         const within = s.isSameOrAfter(selectedHours.businessStartDate) && e.isSameOrBefore(selectedHours.businessEndDate);
         if (!within) return false;
 
         if (hasOverlapReservation(roomId, s, e)) return false;
 
         return true;
-    };
-
-    const onSelectRange = (range: PendingRange) => {
-        alert(`選択: ${range.selectedRoom.name}\n` + `${range.startTime.format("YYYY/MM/DD(ddd) HH:mm")} - ${range.endTime.format("YYYY/MM/DD(ddd) HH:mm")}`);
     };
 
     const handleSelect = (info: DateSelectArg) => {
@@ -183,7 +205,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
 
     useEffect(() => {
         labelBaseDayRef.current = null;
-    }, [selectedDate, storeBusinessTimes.start, storeBusinessTimes.end]);
+    }, [selectedDate]);
 
     useEffect(() => {
         const api = calRef.current?.getApi();
@@ -229,14 +251,15 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
             <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
             <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border">
                 <FullCalendar
-                    ref={(el) => (calRef.current = el)}
+                    ref={(el) => {
+                        calRef.current = el;
+                    }}
                     plugins={[interactionPlugin, scrollGridPlugin, resourceTimeGridPlugin, resourceTimelinePlugin]}
                     initialView="resourceTimeGridDay"
                     locale="ja"
                     initialDate={selectedDate}
                     resources={rooms.map((r, i) => ({ sortIndex: i, id: r.id, title: r.name }))}
                     resourceOrder="sortIndex"
-                    // ✅ マーク(下) → 予約(上)
                     events={[...slotMarkEvents]}
                     eventOrder="order"
                     eventOrderStrict={true}
@@ -244,14 +267,12 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
                     selectable={true}
                     editable={true}
                     eventResizableFromStart={true}
-                    // 時間グリッド設定（変更してもマーク生成が追従）
                     slotMinTime={slotMinTime}
                     slotMaxTime={slotMaxTime}
                     slotDuration={`00:${String(reservationUnitMinutes).padStart(2, "0")}:00`}
                     snapDuration={`00:${String(reservationUnitMinutes).padStart(2, "0")}:00`}
                     slotLabelFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
                     slotLabelInterval={{ hour: 1 }}
-                    // 見た目/挙動
                     headerToolbar={false}
                     stickyHeaderDates={true}
                     datesAboveResources={true}
@@ -264,14 +285,12 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate }: Props)
                     resourceAreaHeaderContent=""
                     eventOverlap={false}
                     slotEventOverlap={false}
-                    // 許可判定
                     selectAllow={checkIsValid}
                     eventAllow={checkIsValid}
-                    // ハンドラ
                     select={handleSelect}
                     unselectAuto={true}
                     eventDidMount={(info) => {
-                        const ep: any = info.event.extendedProps;
+                        const ep = info.event.extendedProps;
                         if (ep?.kind !== "slotMark") return;
 
                         const el = info.el as HTMLElement;

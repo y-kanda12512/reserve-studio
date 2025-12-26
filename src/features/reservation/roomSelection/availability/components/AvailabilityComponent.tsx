@@ -2,20 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ReservationMonthCalendar } from "@/features/reservation/common/availability/components/ReservationMonthCalendar";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
 import { reservationBrowserBack } from "@/features/reservation/common/utils/reservationNavigationUtils";
 import { setReservationSession } from "@/features/reservation/common/utils/reservationStepSessionUtils";
 import { AvailabilityReservationSubmitArea } from "@/features/reservation/common/availability/components/AvailabilityReservationSubmitArea";
 import { useRoomContext } from "../../contexts/RoomContext";
-import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
-import { ReservationEstimator } from "@/features/reservation/common/availability/components/ReservationEstimator";
 import { BackCheckResult } from "@/features/reservation/common/types/backCheckResult";
 import { BlockingModalDialog } from "@/components/elements/modal";
 import { Button } from "@/components/elements/button";
 import { ReservationDayCalendar } from "@/features/reservation/common/availability/components/ReservationDayCalendar";
 import dayjs from "dayjs";
 import { CalendarChangeTab } from "./CalendarChangeTab";
+import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
+import { ReservationMonthEstimator } from "@/features/reservation/common/availability/components/ReservationMonthEstimator";
+import { ReservationDayEstimator } from "./ReservationDayEstimator";
+import { ReservationMonthCalendar } from "@/features/reservation/common/availability/components/ReservationMonthCalendar";
 
 type Props = {
     redirectPath: string;
@@ -23,10 +24,10 @@ type Props = {
 
 export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const [selectedDate, setSelectedDate] = useState(() => dayjs().format("YYYY-MM-DD"));
+    const { currentRoom, viewMode, handleChangeViewMode } = useRoomContext();
     const { defaultData, setReservationData } = useReservationContext();
     const router = useRouter();
-    const { currentStore } = useStoreContext();
-    const { currentRoom, viewMode, handleChangeViewMode } = useRoomContext();
+    const [isResulcModalOpen, setIsResultModalOpen] = useState(false);
     const currentIndex = 1;
     const [isReservable, setIsReservable] = useState<boolean>(false);
     const [isRouting, setIsRouting] = useState<boolean>(false);
@@ -63,11 +64,24 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
 
     return (
         <>
-            <CalendarChangeTab value={"day"} onClick={handleChangeViewMode} text={"日"} viewMode={viewMode} />
-            <CalendarChangeTab value={"month"} onClick={handleChangeViewMode} text={"月"} viewMode={viewMode} />
-            {viewMode === "day" ? <ReservationDayCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} /> : <ReservationMonthCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentStore={currentStore} currentRoom={currentRoom} />}{" "}
-            <ReservationEstimator selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
-            <AvailabilityReservationSubmitArea isRouting={isRouting} isReservable={isReservable} handleSubmit={handleSubmit} />
+            <div className="mb-3 lg:mb-4">
+                <CalendarChangeTab value={"day"} onClick={handleChangeViewMode} text={"日"} viewMode={viewMode} />
+                <CalendarChangeTab value={"month"} onClick={handleChangeViewMode} text={"月"} viewMode={viewMode} />
+            </div>
+            {viewMode === "day" ? (
+                <>
+                    <ReservationDayCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} setIsResultModalOpen={setIsResultModalOpen} />
+                    <DismissibleModal isOpen={isResulcModalOpen} onClose={() => setIsResultModalOpen(false)}>
+                        <ReservationDayEstimator selectedDate={selectedDate} />
+                    </DismissibleModal>
+                </>
+            ) : (
+                <>
+                    <ReservationMonthCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentRoom={currentRoom} />
+                    <ReservationMonthEstimator selectedDate={selectedDate} isReservable={isReservable} setIsReservable={setIsReservable} currentRoom={currentRoom} />
+                    <AvailabilityReservationSubmitArea isRouting={isRouting} isReservable={isReservable} handleSubmit={handleSubmit} />
+                </>
+            )}
             <BlockingModalDialog open={backDecision.type === "needDecision"}>
                 <h2 className="text-sm font-semibold lg:text-lg">確認</h2>
                 <p className="text-sm mt-2 lg:mt-4 lg:text-lg">入力データが失われますがよろしいですか？</p>

@@ -1,13 +1,12 @@
 "use client";
 
 import Image from "next/image";
-
 import { useRoomContext } from "../../contexts/RoomContext";
 import { Button } from "@/components/elements/button";
 import { useStoreContext } from "@/features/reservation/common/contexts/StoreContext";
-import { useEffect, useMemo, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import { useReservationContext } from "@/features/reservation/common/contexts/ReservationContext";
-import { formatSelectedDate, parseExtendedTimeToDate, reservationTimeCalculation, validateReservation } from "@/features/reservation/common/utils/timeZoneFunctions";
+import { formatExtendedTime, formatSelectedDate, parseExtendedTimeToDate, reservationTimeCalculation, validateReservation } from "@/features/reservation/common/utils/timeZoneFunctions";
 import dayjs from "dayjs";
 import { getWeekdayKeyFromYmd } from "@/utils/dateUtils";
 import { convertDecimalHourToDate } from "@/features/reservation/common/utils/timeZoneFunctions";
@@ -20,9 +19,11 @@ import { toPgTimestamp } from "@/utils/toPgTimestamp";
 
 type Props = {
     selectedDate: string;
+    handleSubmit: () => void;
+    setIsResultModalOpen: Dispatch<SetStateAction<boolean>>;
 };
 
-export const ReservationDayEstimator = ({ selectedDate }: Props) => {
+export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResultModalOpen }: Props) => {
     const { reservationData, setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const { currentRoom } = useRoomContext();
@@ -31,8 +32,6 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
     const [totalReservationMinutes, setTotalReservationMinutes] = useState<string>("");
     const [estimateData, setEstimateData] = useState<Estimate | undefined>();
     const [estimateIsLoading, setEstimateIsLoading] = useState(false);
-    const reservationStartDateTimeString = reservationData.startTime;
-    const reservationEndDateTimeString = reservationData.endTime;
     const [participantCount, setParticipantCount] = useState<number>(1);
     const selectedDateFormatted = useMemo(() => {
         if (!selectedDate) return;
@@ -41,14 +40,6 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
     const startTime = reservationData.startTimeOnly ?? "";
     const endTime = reservationData.endTimeOnly ?? "";
     const showPriceRow = !!endTime && (estimateIsLoading || !!estimateData);
-    const formatExtendedTime = (dt: Date, ymd: string) => {
-        const base = dayjs(ymd).startOf("day");
-        const minutes = dayjs(dt).diff(base, "minute");
-        const h = Math.floor(minutes / 60);
-        const m = minutes % 60;
-        const pad = (n: number) => String(n).padStart(2, "0");
-        return `${pad(h)}:${pad(m)}`;
-    };
 
     const timeSlots = useMemo(() => {
         if (!selectedDate) return [];
@@ -79,10 +70,8 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
     };
 
     const handleStartTimeChange = (v: string) => {
-        // 開始を変えたら見積もりは無効になるのでクリア
         setEstimateData(undefined);
 
-        // startTimeOnly が空なら全部空に戻す
         if (!v) {
             setReservationData({
                 startTimeOnly: "",
@@ -103,10 +92,8 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
         setReservationData({
             startTimeOnly: v,
             startTime: toPgTimestamp(startDate),
-
             endTimeOnly: "",
             endTime: "",
-
             packId: null,
             packName: null,
             regularAmount: 0,
@@ -136,7 +123,6 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
         setReservationData({
             endTimeOnly: v,
             endTime: toPgTimestamp(endDate),
-
             packId: null,
             packName: null,
             regularAmount: 0,
@@ -152,14 +138,14 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
             selectedDate,
             startTimeOnly: startTime,
             endTimeOnly: endTime,
-
             unavailableTimes: reservationData.unavailableTimes ?? [],
-
             reservationUnitMinutes: currentRoom.reservationUnitMinutes,
             minReservationMinutes: currentRoom.minReservationMinutes,
             startIntervalMinutes: currentRoom.startIntervalMinutes,
         });
     }, [currentRoom, selectedDate, startTime, endTime, reservationData.unavailableTimes]);
+
+    const isDisabled = !validation?.isValid;
 
     const errorMessages = useMemo(() => {
         if (!validation) return [];
@@ -173,7 +159,6 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
 
         return msgs;
     }, [validation, currentRoom?.reservationUnitMinutes, currentRoom?.minReservationMinutes, currentRoom?.startIntervalMinutes]);
-    const isDisabled = !validation?.isValid;
 
     useEffect(() => {
         if (!startTime || !endTime) {
@@ -190,37 +175,31 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
 
     useEffect(() => {
         if (!currentStore?.id || !currentRoom?.id) return;
-        if (!reservationStartDateTimeString || !reservationEndDateTimeString) return;
+        if (!reservationData.startTime || !reservationData.endTime) return;
         if (!reservationData.participantCount) return;
-
-        let cancelled = false;
 
         const createEstimate = async () => {
             const estimateRequestBody = {
                 storeId: currentStore.id,
                 roomId: currentRoom.id,
-                startTime: reservationStartDateTimeString,
-                endTime: reservationEndDateTimeString,
+                startTime: reservationData.startTime,
+                endTime: reservationData.endTime,
                 participantCount: reservationData.participantCount,
             };
 
             setEstimateIsLoading(true);
             try {
                 const data = await postEstimate(estimateRequestBody);
-                if (!cancelled) setEstimateData(data ?? null);
+                setEstimateData(data ?? null);
             } catch {
-                if (!cancelled) toast.error("見積もり情報の取得に失敗しました");
+                toast.error("見積もり情報の取得に失敗しました");
             } finally {
-                if (!cancelled) setEstimateIsLoading(false);
+                setEstimateIsLoading(false);
             }
         };
 
         createEstimate();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [currentStore?.id, currentRoom?.id, reservationStartDateTimeString, reservationEndDateTimeString, reservationData.participantCount]);
+    }, [currentStore?.id, currentRoom?.id, reservationData.startTime, reservationData.endTime, reservationData.participantCount]);
 
     useEffect(() => {
         if (!estimateData) return;
@@ -347,8 +326,12 @@ export const ReservationDayEstimator = ({ selectedDate }: Props) => {
                 </div>
             )}
             <div className="flex gap-y-4 flex-col mt-4 lg:flex-row-reverse lg:gap-x-4">
-                <Button isDisabled={isDisabled}>オプション選択へ進む</Button>
-                <Button intent="cancel">戻る</Button>
+                <Button isDisabled={isDisabled} onClick={handleSubmit}>
+                    オプション選択へ進む
+                </Button>
+                <Button intent="cancel" onClick={() => setIsResultModalOpen(false)}>
+                    戻る
+                </Button>
             </div>
         </div>
     );

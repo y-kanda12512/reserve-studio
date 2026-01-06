@@ -3,7 +3,6 @@
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react";
 import { RoomReservationInfo } from "@/features/entries/room/types";
 import { ViewMode } from "../availability/types/viewMode";
-import { useReservationContext } from "../../common/contexts/ReservationContext";
 
 type RoomContextType = {
     rooms: RoomReservationInfo[];
@@ -16,14 +15,9 @@ type RoomContextType = {
 const RoomContext = createContext<RoomContextType | undefined>(undefined);
 
 export const RoomProvider = ({ children, rooms }: { children: React.ReactNode; rooms: RoomReservationInfo[] }) => {
-    const { defaultData, setReservationData } = useReservationContext();
     const [currentRoom, setCurrentRoom] = useState<RoomReservationInfo | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>("day");
     const [hydrated, setHydrated] = useState(false);
-
-    useEffect(() => {
-        setReservationData(defaultData);
-    }, [viewMode]);
 
     const handleChangeViewMode = (e: React.MouseEvent<HTMLButtonElement>) => {
         setViewMode(e.currentTarget.value as ViewMode);

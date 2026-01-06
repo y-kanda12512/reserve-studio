@@ -51,7 +51,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const { currentStore } = useStoreContext();
     const { rooms, setCurrentRoom } = useRoomContext();
     const reservationUnitMinutes = 15;
-    const wrapRef = useRef<HTMLDivElement | null>(null);
     const labelBaseDayRef = useRef<number | null>(null);
     const [reservationsByRoom, setReservationsByRoom] = useState<ReservationsByRoom>({});
     const calRef = useRef<FullCalendar | null>(null);
@@ -136,7 +135,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                 let status: SlotStatus = "outside";
 
                 if (isOverlappingNow) {
-                    status = "unavailable";
+                    status = "outside";
                 } else if (!isPast && !isClosedDay && !isUnReleaseDate) {
                     const withinRoomHours = start.isSameOrAfter(roomBusinessHours.businessStartDate) && end.isSameOrBefore(roomBusinessHours.businessEndDate);
 
@@ -249,7 +248,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     return (
         <>
             <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-            <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border">
+            <div className="day-calendar-wrap h-[70vh] overflow-x-auto border">
                 <FullCalendar
                     ref={(el) => {
                         calRef.current = el;

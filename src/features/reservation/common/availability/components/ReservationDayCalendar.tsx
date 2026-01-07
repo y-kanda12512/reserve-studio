@@ -23,22 +23,16 @@ import { ReservationDayCalendarHeader } from "./ReservationDayCalendarHeader";
 import { useReservationContext } from "../../contexts/ReservationContext";
 import { toPgTimestamp } from "@/utils/toPgTimestamp";
 import { ReservationsByRoom } from "../types/reservationsByRoom";
+import { DayCalendarSlotStatus } from "../types/dayCalendarSlotStatus";
+import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
+import { PhoneButton } from "@/components/elements/button/PhoneButton";
+import { Button } from "@/components/elements/button";
+import { PendingRange } from "../types/pendingRange";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
 dayjs.locale("ja");
-
-type RoomReservationInfo = { id: string; name: string };
-
-type PendingRange = {
-    roomId: string;
-    startTime: Dayjs;
-    endTime: Dayjs;
-    selectedRoom: RoomReservationInfo;
-};
-
-type SlotStatus = "available" | "unavailable" | "outside";
 
 type Props = {
     selectedDate: string;
@@ -56,6 +50,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const calRef = useRef<FullCalendar | null>(null);
     const today = useMemo(() => dayjs().startOf("day"), []);
     const weekdayKey = getWeekdayKeyFromYmd(selectedDate);
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
     const storeHours = useMemo(() => {
         const found = currentStore.businessHours.find((d): d is BusinessHours & { dayType: string } => d.dayType === weekdayKey);
@@ -101,6 +96,14 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
         else Promise.resolve().then(fn);
     };
 
+    const isWithinDelay = (slotStart: Date) => {
+        const deadlineMin = currentStore?.webReservationDeadlineMinutes ?? 0;
+        if (deadlineMin <= 0) return false;
+
+        const diffMs = slotStart.getTime() - Date.now();
+        return diffMs >= 0 && diffMs <= deadlineMin * 60 * 1000;
+    };
+
     const hasOverlapReservation = (roomId: string, start: Dayjs, end: Dayjs) => {
         const list = reservationsByRoom[roomId] ?? [];
         return list.some((r) => {
@@ -132,7 +135,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                 const isPast = isToday && end.isSameOrBefore(now);
                 const isOverlappingNow = isToday && start.isBefore(now) && end.isAfter(now);
 
-                let status: SlotStatus = "outside";
+                let status: DayCalendarSlotStatus = "outside";
 
                 if (isOverlappingNow) {
                     status = "outside";
@@ -140,7 +143,10 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     const withinRoomHours = start.isSameOrAfter(roomBusinessHours.businessStartDate) && end.isSameOrBefore(roomBusinessHours.businessEndDate);
 
                     if (withinRoomHours) {
-                        status = hasOverlapReservation(room.id, start, end) ? "unavailable" : "available";
+                        const baseStatus: DayCalendarSlotStatus = hasOverlapReservation(room.id, start, end) ? "unavailable" : "available";
+                        const shouldShowTel = baseStatus === "available" && currentStore?.phoneIconVisible && isToday && isWithinDelay(start.toDate());
+
+                        status = shouldShowTel ? "tel" : baseStatus;
                     }
                 }
 
@@ -150,7 +156,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     start: start.toDate(),
                     end: end.toDate(),
                     editable: false,
-                    classNames: ["fc-slot-mark", status === "available" ? "is-ok" : status === "unavailable" ? "is-ng" : "is-out"],
+                    classNames: ["fc-slot-mark", status === "available" ? "is-ok" : status === "unavailable" ? "is-ng" : status === "tel" ? "is-tel" : "is-out"],
                     extendedProps: { kind: "slotMark", status, order: 1 },
                 });
             }
@@ -165,9 +171,10 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
 
         const now = dayjs();
         const isToday = selectedDate === now.format("YYYY-MM-DD");
-        const s = dayjs(info.start);
-        const e = dayjs(info.end);
-        if (isToday && (s.isBefore(now) || e.isBefore(now))) return false;
+        const startAt = dayjs(info.start);
+        const endAt = dayjs(info.end);
+        if (isToday && (startAt.isBefore(now) || endAt.isBefore(now))) return false;
+        if (isToday && currentStore?.phoneIconVisible && isWithinDelay(startAt.toDate())) return false;
 
         const room = rooms.find((r) => r.id === roomId);
         if (!room) return false;
@@ -178,10 +185,10 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
 
         const selectedHours = convertDecimalHourToDate(oh.startTime, oh.endTime, selectedDate);
 
-        const within = s.isSameOrAfter(selectedHours.businessStartDate) && e.isSameOrBefore(selectedHours.businessEndDate);
+        const within = startAt.isSameOrAfter(selectedHours.businessStartDate) && endAt.isSameOrBefore(selectedHours.businessEndDate);
         if (!within) return false;
 
-        if (hasOverlapReservation(roomId, s, e)) return false;
+        if (hasOverlapReservation(roomId, startAt, endAt)) return false;
 
         return true;
     };
@@ -310,8 +317,38 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const pad = (n: number) => String(n).padStart(2, "0");
                         return { html: `${pad(h)}:${pad(m)}` };
                     }}
+                    eventClick={(clickInfo) => {
+                        const ep = clickInfo.event.extendedProps;
+                        if (ep?.kind !== "slotMark") return;
+
+                        if (ep.status === "tel") {
+                            clickInfo.jsEvent.preventDefault();
+                            clickInfo.jsEvent.stopPropagation();
+                            setIsModalOpen(true);
+                        }
+                    }}
                 />
             </div>
+            <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <div className="text-center">
+                    <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>
+                    <div className="flex flex-col items-center justify-center mt-2 gap-y-4 lg:flex-row lg:gap-x-4 lg:mt-4">
+                        <div className="w-full lg:max-w-[300px]">
+                            <PhoneButton phoneNumber={currentStore?.phone ?? ""} />
+                        </div>
+                        <div className="w-full lg:max-w-[300px]">
+                            <Button
+                                intent="cancel"
+                                onClick={() => {
+                                    setIsModalOpen(false);
+                                }}
+                            >
+                                戻る
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </DismissibleModal>
         </>
     );
 };
@@ -320,7 +357,7 @@ const eventContent = (arg: EventContentArg) => {
     const ep = arg.event.extendedProps;
     if (ep?.kind !== "slotMark") return null;
 
-    const status: SlotStatus = ep.status;
+    const status: DayCalendarSlotStatus = ep.status;
 
     return (
         <div className="slot-mark-inner" aria-hidden="true">
@@ -337,6 +374,11 @@ const eventContent = (arg: EventContentArg) => {
             {status === "outside" && (
                 <div className="slot-out">
                     <Image src="/reservation/dayCalendarOutside.png" alt="dayCalendarOutside" width={12} height={12} className="" />
+                </div>
+            )}
+            {status === "tel" && (
+                <div className="slot-tel">
+                    <Image src="/reservation/phoneIcon.png" alt="phone" width={18} height={18} />
                 </div>
             )}
         </div>

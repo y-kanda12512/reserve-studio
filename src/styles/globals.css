@@ -314,10 +314,15 @@ input[type="number"].appearance-none {
 }
 
 .day-calendar-wrap .fc .fc-event.fc-slot-mark {
-    pointer-events: none !important; /* クリック/ドラッグを奪わない */
+    pointer-events: none !important;
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
+}
+
+.day-calendar-wrap .fc .fc-event.fc-slot-mark.is-tel {
+    pointer-events: auto !important;
+    cursor: pointer;
 }
 
 /* イベントの中身をセル中央に固定（ズレない） */
@@ -376,13 +381,6 @@ input[type="number"].appearance-none {
 /* 念のため、列側の余白も0（slotMarkに影響することが多い） */
 .day-calendar-wrap .fc .fc-timegrid-col-events {
     margin: 0 !important;
-}
-
-/* slotMark のイベントは背景透明にしておく */
-.day-calendar-wrap .fc .fc-event.fc-slot-mark {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
 }
 
 /* × と - はグレーのマスにする */

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
-import { SlotStatus } from "../types/slotStatus";
+import { MonthCalendarSlotStatus } from "../types/monthCalendarSlotStatus";
 import { EndTimeSlot } from "../types/endTimeSlots";
 import { createReservationTimeString } from "@/features/reservation/common/availability/utils/resultStringFunctions";
 import { formatSelectedDate, getAvailableTimeSlots, reservationTimeCalculation, reservableJudge, convertDecimalHourToDate, formatExtendedTime, findSlotDates, generateTimeSlots } from "@/features/reservation/common/utils/timeZoneFunctions";
@@ -334,11 +334,11 @@ export const ReservationMonthEstimator = ({ selectedDate, isReservable, setIsRes
         // 予約不可時間も含まれているbusinessHoursReservableSlotsをreservableSlotsを元に予約可否ステータスを設定
         setStartTimeSlots(
             businessHoursReservableSlots
-                .filter((date) => date >= operatingHourStartDate && date <= operatingHourEndDate && (!isToday || date >= currentTime))
+                .filter((date) => date >= operatingHourStartDate && date <= operatingHourEndDate && (!isToday || date >= currentTime) && date.getMinutes() === currentRoom.startIntervalMinutes)
                 .map((date): StartTimeSlot => {
                     const isReservable = reservableSlots.some((slot) => slot.getTime() === date.getTime());
                     const shouldShowTel = currentStore?.phoneIconVisible && isReservable && isWithinDelay(date);
-                    const status: SlotStatus = !isReservable ? "unavailable" : shouldShowTel ? "tel" : "available";
+                    const status: MonthCalendarSlotStatus = !isReservable ? "unavailable" : shouldShowTel ? "tel" : "available";
 
                     return {
                         time: formatExtendedTime(date, selectedDate),

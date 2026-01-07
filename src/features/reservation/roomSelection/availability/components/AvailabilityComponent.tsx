@@ -27,7 +27,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const { currentRoom, viewMode, handleChangeViewMode } = useRoomContext();
     const { defaultData, setReservationData } = useReservationContext();
     const router = useRouter();
-    const [isResulcModalOpen, setIsResultModalOpen] = useState(false);
+    const [isResulcModalOpen, setIsResultModalOpen] = useState<boolean>(false);
     const currentIndex = 1;
     const [isReservable, setIsReservable] = useState<boolean>(false);
     const [isRouting, setIsRouting] = useState<boolean>(false);
@@ -72,7 +72,7 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
                 <>
                     <ReservationDayCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} setIsResultModalOpen={setIsResultModalOpen} />
                     <DismissibleModal isOpen={isResulcModalOpen} onClose={() => setIsResultModalOpen(false)}>
-                        <ReservationDayEstimator selectedDate={selectedDate} />
+                        <ReservationDayEstimator selectedDate={selectedDate} handleSubmit={handleSubmit} setIsResultModalOpen={setIsResultModalOpen} />
                     </DismissibleModal>
                 </>
             ) : (

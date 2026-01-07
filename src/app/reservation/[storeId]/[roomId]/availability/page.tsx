@@ -16,9 +16,5 @@ export default async function ReservationsAvailabilityPage({ params }: { params:
     const { storeId, roomId } = await params;
     const redirectPath = `/reservation/${storeId}/${roomId}/options`;
 
-    return (
-        <>
-            <AvailabilityComponent redirectPath={redirectPath} />
-        </>
-    );
+    return <AvailabilityComponent redirectPath={redirectPath} />;
 }

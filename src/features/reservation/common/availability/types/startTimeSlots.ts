@@ -1,4 +1,4 @@
-import { SlotStatus } from "./slotStatus";
+import { SlotStatus } from "./monthCalendarSlotStatus";
 
 export type StartTimeSlot = {
     time: string;

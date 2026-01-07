@@ -44,7 +44,7 @@ export const ReservationDayCalendarHeader = ({ selectedDate, setSelectedDate }: 
     };
 
     return (
-        <div className="flex items-center justify-center gap-3 py-2">
+        <div className="flex items-center justify-center gap-3 pb-3">
             <button
                 type="button"
                 aria-label="前日"

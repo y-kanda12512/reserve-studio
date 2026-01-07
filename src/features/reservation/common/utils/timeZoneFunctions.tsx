@@ -93,12 +93,13 @@ export const convertDecimalHourToDate = (operatingHourStart: number, operatingHo
 };
 
 // 取得したDate型変数をHH:MMの形式で格納する（timeSlot用）
-export const formatDateToExtendedTimeString = (reservableDate: Date, selectedDate: string) => {
-    const base = dayjs(selectedDate).startOf("day");
-    const d = dayjs(reservableDate);
-    const diffHour = d.diff(base, "hour");
-    const minutes = d.minute();
-    return `${String(diffHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+export const formatExtendedTime = (dt: Date, ymd: string) => {
+    const base = dayjs(ymd).startOf("day");
+    const minutes = dayjs(dt).diff(base, "minute");
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${pad(h)}:${pad(m)}`;
 };
 
 // HH:MMの形式からtimeSlots内の日付を取得する関数
@@ -108,61 +109,58 @@ export const findSlotDates = (targetTime: string, timeSlots: StartTimeSlot[] | E
     })?.date;
 };
 
-export const parseExtendedTimeToMinutes = (t: string) => {
-    const [hh, mm] = t.split(":");
+// "HH:mm"形式の時刻文字列を「その日の 0:00 からの経過分」に変換する
+export const parseExtendedTimeToMinutes = (time: string) => {
+    const [hh, mm] = time.split(":");
     if (hh == null || mm == null) return NaN;
     return Number(hh) * 60 + Number(mm);
 };
 
-/** selectedDate の 00:00 を基準に、拡張時刻("25:00")の Date を作る */
-export const buildDateFromExtendedTime = (selectedDate: string, t: string) => {
-    const minutes = parseExtendedTimeToMinutes(t);
+/** selectedDateの 00:00 を基準に、拡張時刻 25:00 の Date を作る */
+export const buildDateFromExtendedTime = (selectedDate: string, time: string) => {
+    const minutes = parseExtendedTimeToMinutes(time);
     if (!Number.isFinite(minutes)) return null;
     return dayjs(selectedDate).startOf("day").add(minutes, "minute").toDate();
 };
 
 /** 予約不可時間と重なるか（少しでも重なったら true） */
 export const hasOverlapUnavailable = (start: Date, end: Date, unavailable: ReservationUnavailableTime[]) => {
-    const s = dayjs(start);
-    const e = dayjs(end);
-    return unavailable.some((r) => {
-        const rs = dayjs(r.startTime);
-        const re = dayjs(r.endTime);
-        return rs.isBefore(e) && re.isAfter(s);
+    const startTime = dayjs(start);
+    const endTime = dayjs(end);
+    return unavailable.some((reservation) => {
+        const reservationStartTime = dayjs(reservation.startTime);
+        const reservationEndTime = dayjs(reservation.endTime);
+        return reservationStartTime.isBefore(startTime) && reservationEndTime.isAfter(endTime);
     });
 };
 
-/** 4条件をまとめて判定 */
-export const validateReservation = (params: { selectedDate: string; startTimeOnly: string; endTimeOnly: string; unavailableTimes: ReservationUnavailableTime[]; reservationUnitMinutes: number; minReservationMinutes: number; startIntervalMinutes: number }): { isValid: boolean; diffMinutes: number; errors: ReservationValidationErrors } => {
-    const startDt = buildDateFromExtendedTime(params.selectedDate, params.startTimeOnly);
-    const endDt = buildDateFromExtendedTime(params.selectedDate, params.endTimeOnly);
+/** 部屋毎に設定している予約条件と選択された予約時間が合致しているか判定 */
+export const validateReservation = (params: { selectedDate: string; startTimeOnly: string; endTimeOnly: string; unavailableTimes: ReservationUnavailableTime[]; reservationUnitMinutes: number; minReservationMinutes: number; startIntervalMinutes: number }): { isValid: boolean; errors: ReservationValidationErrors } => {
+    const startDate = buildDateFromExtendedTime(params.selectedDate, params.startTimeOnly);
+    const endDate = buildDateFromExtendedTime(params.selectedDate, params.endTimeOnly);
 
-    if (!startDt || !endDt) {
+    if (!startDate || !endDate) {
         const errors: ReservationValidationErrors = {
             hasOverlap: false,
             unitNotDivisible: true,
             belowMin: true,
             invalidStartMinute: true,
         };
-        return { isValid: false, diffMinutes: 0, errors };
+        return { isValid: false, errors };
     }
 
-    const s = dayjs(startDt);
-    const e = dayjs(endDt);
-    const diffMinutes = e.diff(s, "minute");
+    const startAt = dayjs(startDate);
+    const endAt = dayjs(endDate);
+    const diffMinutes = endAt.diff(startAt, "minute");
 
-    // ① 他予約と重なってる？
-    const hasOverlap = hasOverlapUnavailable(startDt, endDt, params.unavailableTimes);
+    const hasOverlap = hasOverlapUnavailable(startDate, endDate, params.unavailableTimes);
 
-    // ② 予約単位で割り切れる？
     const unit = params.reservationUnitMinutes;
     const unitNotDivisible = !(diffMinutes > 0 && unit > 0 && diffMinutes % unit === 0);
 
-    // ③ 最低利用時間を満たす？
     const belowMin = !(diffMinutes >= params.minReservationMinutes);
 
-    // ④ 開始分が指定と一致する？
-    const startMinute = s.minute();
+    const startMinute = startAt.minute();
     const invalidStartMinute = startMinute !== params.startIntervalMinutes;
 
     const errors: ReservationValidationErrors = {
@@ -173,7 +171,7 @@ export const validateReservation = (params: { selectedDate: string; startTimeOnl
     };
 
     const isValid = !Object.values(errors).some(Boolean);
-    return { isValid, diffMinutes, errors };
+    return { isValid, errors };
 };
 
 export const parseExtendedTimeToDate = (ymd: string, hhmm: string) => {

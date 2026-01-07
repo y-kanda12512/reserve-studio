@@ -21,7 +21,7 @@ import { Button } from "@/components/elements/button";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { toast } from "react-toastify";
 import { InlineSpinner } from "@/components/elements/spinner";
-import { StartTimeSlot } from "../types/startTimeSlots";
+import { StartTimeSlot } from "../types/startTimeSlot";
 
 type Props = {
     selectedDate: string;

@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { memo } from "react";
-import { SlotStatus } from "../types/monthCalendarSlotStatus";
+import { MonthCalendarSlotStatus } from "../types/monthCalendarSlotStatus";
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
     time: string;
-    status: SlotStatus;
-    getStatusIcon: (status: SlotStatus) => string;
+    status: MonthCalendarSlotStatus;
+    getStatusIcon: (status: MonthCalendarSlotStatus) => string;
 };
 
 const ReservationTimeSlotButtonComponent = ({ time, status, getStatusIcon, ...buttonProps }: Props) => {

@@ -327,6 +327,9 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                             setIsModalOpen(true);
                         }
                     }}
+                    longPressDelay={100}
+                    selectLongPressDelay={100}
+                    eventLongPressDelay={100}
                 />
             </div>
             <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>

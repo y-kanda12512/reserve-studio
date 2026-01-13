@@ -45,7 +45,7 @@ type Props = {
 
 export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsResultModalOpen }: Props) => {
     const wrapRef = useRef<HTMLDivElement | null>(null);
-    const handlerMapRef = useRef<WeakMap<HTMLElement, (e: PointerEvent) => void>>(new WeakMap());
+    const handlerMapRef = useRef(new WeakMap<HTMLElement, { pointer: (e: PointerEvent) => void; touch: (e: TouchEvent) => void }>());
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const { rooms, setCurrentRoom } = useRoomContext();
@@ -376,23 +376,28 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         harness?.classList.add("slotmark-harness");
 
                         if (ep.status === "notStartable") {
-                            const handler = (e: PointerEvent) => {
-                                const text = ep.tooltipText as string | undefined;
+                            const text = ep.tooltipText as string | undefined;
 
-                                if (e.pointerType !== "mouse") {
+                            const onPointerDown = (e: PointerEvent) => {
+                                // mouse は今まで通り
+                                if (e.pointerType === "mouse") {
+                                    if (e.button !== 0) return;
                                     if (!text) return;
 
                                     e.preventDefault();
                                     e.stopPropagation();
                                     e.stopImmediatePropagation();
-
                                     openTooltipFromEventEl(info.el, text);
                                     return;
                                 }
 
-                                if (e.button !== 0) return;
+                                // touch/pen はここでは何もしない（touchstart側で潰す）
+                            };
+
+                            const onTouchStart = (e: TouchEvent) => {
                                 if (!text) return;
 
+                                // ★ これがないと FullCalendar の長押し選択が始まる
                                 e.preventDefault();
                                 e.stopPropagation();
                                 e.stopImmediatePropagation();
@@ -400,15 +405,19 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                                 openTooltipFromEventEl(info.el, text);
                             };
 
-                            handlerMapRef.current.set(el, handler);
-                            el.addEventListener("pointerdown", handler, { capture: true });
+                            handlerMapRef.current.set(el, { pointer: onPointerDown, touch: onTouchStart });
+                            el.addEventListener("pointerdown", onPointerDown, { capture: true });
+                            el.addEventListener("touchstart", onTouchStart, { capture: true, passive: false });
+                            // remove 用に touch も保存したいなら WeakMap を {pointer,touch} にするのが一番安全
+                            // （今の制約のままなら、eventWillUnmount で touchstart も同じ参照で remove できるよう保持してね）
                         }
                     }}
                     eventWillUnmount={(info) => {
                         const el = info.el as HTMLElement;
-                        const handler = handlerMapRef.current.get(el);
-                        if (handler) {
-                            el.removeEventListener("pointerdown", handler, { capture: true });
+                        const handlers = handlerMapRef.current.get(el);
+                        if (handlers) {
+                            el.removeEventListener("pointerdown", handlers.pointer, { capture: true });
+                            el.removeEventListener("touchstart", handlers.touch, { capture: true }); // ※ TS がうるさければここだけ型調整
                             handlerMapRef.current.delete(el);
                         }
                     }}

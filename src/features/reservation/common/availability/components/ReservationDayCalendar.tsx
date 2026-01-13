@@ -235,6 +235,9 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     };
 
     const openTooltipFromEventEl = (eventEl: HTMLElement, text: string) => {
+        // ★ まず FullCalendar の選択状態を解除（灰色ハイライト対策）
+        calRef.current?.getApi()?.unselect();
+
         const harness = (eventEl.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null) ?? eventEl;
 
         const rect = harness.getBoundingClientRect();
@@ -325,7 +328,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
         <>
             <ReservationDayCalendarStatuses />
             <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-            <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border">
+            <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border [-webkit-tap-highlight-color:transparent]">
                 <FullCalendar
                     ref={(el) => {
                         calRef.current = el;
@@ -377,16 +380,22 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         // ★ notStartable は「押した瞬間に」ツールチップ
                         if (ep.status === "notStartable") {
                             const handler = (e: PointerEvent) => {
-                                // PC(マウス)だけ。touchはスクロール邪魔しやすいので eventClick に任せる
-                                if (e.pointerType !== "mouse") return;
-                                if (e.button !== 0) return;
+                                if (e.button !== 0 && e.pointerType === "mouse") return;
 
                                 const text = ep.tooltipText as string | undefined;
                                 if (!text) return;
 
-                                e.preventDefault();
-                                e.stopPropagation();
+                                // mouseは従来どおり（ドラッグ開始でも即出る）
+                                if (e.pointerType === "mouse") {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    openTooltipFromEventEl(info.el, text);
+                                    return;
+                                }
 
+                                // touchは「選択/ハイライト」を抑えつつ出す
+                                // preventDefault はスクロール阻害しやすいのでしない
+                                e.stopPropagation();
                                 openTooltipFromEventEl(info.el, text);
                             };
 

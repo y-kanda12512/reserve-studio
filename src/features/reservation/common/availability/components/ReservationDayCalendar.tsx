@@ -377,37 +377,36 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const harness = el.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null;
                         harness?.classList.add("slotmark-harness");
 
-                        // ★ notStartable は「押した瞬間に」ツールチップ
                         if (ep.status === "notStartable") {
                             const handler = (e: PointerEvent) => {
-                                if (e.button !== 0 && e.pointerType === "mouse") return;
-
                                 const text = ep.tooltipText as string | undefined;
-                                if (!text) return;
 
-                                // mouseは従来どおり（ドラッグ開始でも即出る）
-                                if (e.pointerType === "mouse") {
-                                    e.preventDefault();
+                                if (e.pointerType !== "mouse") {
                                     e.stopPropagation();
-                                    openTooltipFromEventEl(info.el, text);
+                                    e.stopImmediatePropagation();
                                     return;
                                 }
 
-                                // touchは「選択/ハイライト」を抑えつつ出す
-                                // preventDefault はスクロール阻害しやすいのでしない
+                                if (e.button !== 0) return;
+                                if (!text) return;
+
+                                e.preventDefault();
                                 e.stopPropagation();
+                                e.stopImmediatePropagation();
+
                                 openTooltipFromEventEl(info.el, text);
                             };
 
                             handlerMapRef.current.set(el, handler);
-                            el.addEventListener("pointerdown", handler);
+                            // ★ capture で早めに拾う
+                            el.addEventListener("pointerdown", handler, { capture: true });
                         }
                     }}
                     eventWillUnmount={(info) => {
                         const el = info.el as HTMLElement;
                         const handler = handlerMapRef.current.get(el);
                         if (handler) {
-                            el.removeEventListener("pointerdown", handler);
+                            el.removeEventListener("pointerdown", handler, { capture: true });
                             handlerMapRef.current.delete(el);
                         }
                     }}
@@ -428,7 +427,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     eventClick={(clickInfo) => {
                         const ep = clickInfo.event.extendedProps;
                         if (ep?.kind !== "slotMark") return;
-
                         if (ep.status === "notStartable") {
                             const text = ep.tooltipText as string | undefined;
                             if (!text) return;

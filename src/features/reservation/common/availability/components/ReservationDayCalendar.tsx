@@ -15,7 +15,7 @@ import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import "dayjs/locale/ja";
 import { getWeekdayKeyFromYmd } from "@/utils/dateUtils";
 import { useRoomContext } from "@/features/reservation/roomSelection/contexts/RoomContext";
-import { convertDecimalHourToDate } from "../../utils/timeZoneFunctions";
+import { convertDecimalHourToDate, formatExtendedTime } from "../../utils/timeZoneFunctions";
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { useStoreContext } from "../../contexts/StoreContext";
 import { BusinessHours } from "@/features/entries/store/types";
@@ -29,13 +29,12 @@ import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { Button } from "@/components/elements/button";
 import { PendingRange } from "../types/pendingRange";
 import { ReservationDayCalendarStatuses } from "./ReservationDayCalendarStatus";
+import { TooltipState } from "../types/tooltipState";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
 dayjs.locale("ja");
-
-type TooltipState = { open: false } | { open: true; text: string; x: number; y: number };
 
 type Props = {
     selectedDate: string;
@@ -69,8 +68,8 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const onSelectRange = (range: PendingRange) => {
         setReservationData({
             selectedDate,
-            startTimeOnly: range.startTime.format("HH:mm"),
-            endTimeOnly: range.endTime.format("HH:mm"),
+            startTimeOnly: formatExtendedTime(range.startTime.toDate(), selectedDate),
+            endTimeOnly: formatExtendedTime(range.endTime.toDate(), selectedDate),
             startTime: toPgTimestamp(range.startTime.toDate()),
             endTime: toPgTimestamp(range.endTime.toDate()),
             unavailableTimes: reservationsByRoom[range.roomId] ?? [],
@@ -379,7 +378,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                             const text = ep.tooltipText as string | undefined;
 
                             const onPointerDown = (e: PointerEvent) => {
-                                // mouse は今まで通り
                                 if (e.pointerType === "mouse") {
                                     if (e.button !== 0) return;
                                     if (!text) return;
@@ -390,14 +388,11 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                                     openTooltipFromEventEl(info.el, text);
                                     return;
                                 }
-
-                                // touch/pen はここでは何もしない（touchstart側で潰す）
                             };
 
                             const onTouchStart = (e: TouchEvent) => {
                                 if (!text) return;
 
-                                // ★ これがないと FullCalendar の長押し選択が始まる
                                 e.preventDefault();
                                 e.stopPropagation();
                                 e.stopImmediatePropagation();
@@ -408,8 +403,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                             handlerMapRef.current.set(el, { pointer: onPointerDown, touch: onTouchStart });
                             el.addEventListener("pointerdown", onPointerDown, { capture: true });
                             el.addEventListener("touchstart", onTouchStart, { capture: true, passive: false });
-                            // remove 用に touch も保存したいなら WeakMap を {pointer,touch} にするのが一番安全
-                            // （今の制約のままなら、eventWillUnmount で touchstart も同じ参照で remove できるよう保持してね）
                         }
                     }}
                     eventWillUnmount={(info) => {
@@ -417,7 +410,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const handlers = handlerMapRef.current.get(el);
                         if (handlers) {
                             el.removeEventListener("pointerdown", handlers.pointer, { capture: true });
-                            el.removeEventListener("touchstart", handlers.touch, { capture: true }); // ※ TS がうるさければここだけ型調整
+                            el.removeEventListener("touchstart", handlers.touch, { capture: true });
                             handlerMapRef.current.delete(el);
                         }
                     }}

@@ -235,7 +235,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     };
 
     const openTooltipFromEventEl = (eventEl: HTMLElement, text: string) => {
-        // ★ まず FullCalendar の選択状態を解除（灰色ハイライト対策）
         calRef.current?.getApi()?.unselect();
 
         const harness = (eventEl.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null) ?? eventEl;
@@ -372,7 +371,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const ep = info.event.extendedProps;
                         if (ep?.kind !== "slotMark") return;
 
-                        // 既存
                         const el = info.el as HTMLElement;
                         const harness = el.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null;
                         harness?.classList.add("slotmark-harness");
@@ -382,8 +380,13 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                                 const text = ep.tooltipText as string | undefined;
 
                                 if (e.pointerType !== "mouse") {
+                                    if (!text) return;
+
+                                    e.preventDefault();
                                     e.stopPropagation();
                                     e.stopImmediatePropagation();
+
+                                    openTooltipFromEventEl(info.el, text);
                                     return;
                                 }
 
@@ -398,7 +401,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                             };
 
                             handlerMapRef.current.set(el, handler);
-                            // ★ capture で早めに拾う
                             el.addEventListener("pointerdown", handler, { capture: true });
                         }
                     }}
@@ -451,7 +453,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                 />
             </div>
             {tooltip.open && (
-                <div ref={tooltipRef} className="fixed z-[9999] -translate-x-1/2 -translate-y-full rounded-[10px] bg-[#504c46] text-white px-[14px] py-[12px] text-[14px] font-bold leading-[1.4] max-w-[280px] text-center" style={{ left: tooltip.x, top: tooltip.y }} role="status" aria-live="polite">
+                <div ref={tooltipRef} className="fixed z-[9999] -translate-x-1/2 -translate-y-full w-[280px] max-w-none rounded-[10px] bg-[#504c46] text-white px-[14px] py-[12px] text-[14px] font-bold leading-[1.4] text-center break-words" style={{ left: tooltip.x, top: tooltip.y }} role="status" aria-live="polite">
                     {tooltip.text}
                     <span className="absolute left-1/2 -translate-x-1/2 -bottom-[9px] w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-[#504c46]" />
                 </div>

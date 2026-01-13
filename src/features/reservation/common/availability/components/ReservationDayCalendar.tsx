@@ -28,6 +28,7 @@ import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { Button } from "@/components/elements/button";
 import { PendingRange } from "../types/pendingRange";
+import { ReservationDayCalendarStatuses } from "./ReservationDayCalendarStatus";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
@@ -44,6 +45,8 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const { rooms, setCurrentRoom } = useRoomContext();
+    console.log("rooms:", rooms);
+
     const reservationUnitMinutes = 15;
     const labelBaseDayRef = useRef<number | null>(null);
     const [reservationsByRoom, setReservationsByRoom] = useState<ReservationsByRoom>({});
@@ -106,10 +109,10 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
 
     const hasOverlapReservation = (roomId: string, start: Dayjs, end: Dayjs) => {
         const list = reservationsByRoom[roomId] ?? [];
-        return list.some((r) => {
-            const rs = dayjs(r.startTime);
-            const re = dayjs(r.endTime);
-            return rs.isBefore(end) && re.isAfter(start);
+        return list.some((reservation) => {
+            const reservationStartTime = dayjs(reservation.startTime);
+            const reservationEndTime = dayjs(reservation.endTime);
+            return reservationStartTime.isBefore(end) && reservationEndTime.isAfter(start);
         });
     };
 
@@ -128,13 +131,14 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
             const roomBusinessHours = convertDecimalHourToDate(currentRoomDayKey.startTime, currentRoomDayKey.endTime, selectedDate);
             const isClosedDay = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)].isClosed;
             const isUnReleaseDate = releaseDateYmd <= selectedDate && now.toDate() < releaseDateTime.toDate();
+            const startIntervalMinutes = room.startIntervalMinutes ?? 0;
 
             for (let t = storeStart.clone(); t.isBefore(storeEnd); t = t.add(reservationUnitMinutes, "minute")) {
                 const start = t;
                 const end = t.add(reservationUnitMinutes, "minute");
+
                 const isPast = isToday && end.isSameOrBefore(now);
                 const isOverlappingNow = isToday && start.isBefore(now) && end.isAfter(now);
-
                 let status: DayCalendarSlotStatus = "outside";
 
                 if (isOverlappingNow) {
@@ -143,10 +147,19 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     const withinRoomHours = start.isSameOrAfter(roomBusinessHours.businessStartDate) && end.isSameOrBefore(roomBusinessHours.businessEndDate);
 
                     if (withinRoomHours) {
-                        const baseStatus: DayCalendarSlotStatus = hasOverlapReservation(room.id, start, end) ? "unavailable" : "available";
-                        const shouldShowTel = baseStatus === "available" && currentStore?.phoneIconVisible && isToday && isWithinDelay(start.toDate());
+                        const isReserved = hasOverlapReservation(room.id, start, end);
 
-                        status = shouldShowTel ? "tel" : baseStatus;
+                        if (isReserved) {
+                            status = "unavailable";
+                        } else {
+                            const shouldShowTel = currentStore?.phoneIconVisible && isToday && isWithinDelay(start.toDate());
+
+                            if (shouldShowTel) {
+                                status = "tel";
+                            } else {
+                                status = start.minute() === startIntervalMinutes ? "startable" : "notStartable";
+                            }
+                        }
                     }
                 }
 
@@ -156,7 +169,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     start: start.toDate(),
                     end: end.toDate(),
                     editable: false,
-                    classNames: ["fc-slot-mark", status === "available" ? "is-ok" : status === "unavailable" ? "is-ng" : status === "tel" ? "is-tel" : "is-out"],
+                    classNames: ["fc-slot-mark", status === "startable" ? "is-startable" : status === "notStartable" ? "is-not-startable" : status === "unavailable" ? "is-ng" : status === "tel" ? "is-tel" : "is-out"],
                     extendedProps: { kind: "slotMark", status, order: 1 },
                 });
             }
@@ -254,6 +267,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
 
     return (
         <>
+            <ReservationDayCalendarStatuses />
             <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
             <div className="day-calendar-wrap h-[70vh] overflow-x-auto border">
                 <FullCalendar
@@ -362,9 +376,14 @@ const eventContent = (arg: EventContentArg) => {
 
     return (
         <div className="slot-mark-inner" aria-hidden="true">
-            {status === "available" && (
-                <div className="slot-ok">
-                    <Image src="/reservation/dayCalendarAvailable.png" alt="dayCalendarAvailable" width={24} height={24} className="" />
+            {status === "startable" && (
+                <div className="slot-startable">
+                    <Image src="/reservation/dayCalendarStartable.png" alt="dayCalendarStartable" width={24} height={24} className="" />
+                </div>
+            )}
+            {status === "notStartable" && (
+                <div className="slot-notStartable">
+                    <Image src="/reservation/dayCalendarNotStartable.png" alt="dayCalendarNotStartable" width={24} height={24} className="" />
                 </div>
             )}
             {status === "unavailable" && (

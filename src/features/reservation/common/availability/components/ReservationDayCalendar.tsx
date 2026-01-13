@@ -28,11 +28,14 @@ import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { Button } from "@/components/elements/button";
 import { PendingRange } from "../types/pendingRange";
+import { ReservationDayCalendarStatuses } from "./ReservationDayCalendarStatus";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
 dayjs.locale("ja");
+
+type TooltipState = { open: false } | { open: true; text: string; x: number; y: number };
 
 type Props = {
     selectedDate: string;
@@ -41,6 +44,8 @@ type Props = {
 };
 
 export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsResultModalOpen }: Props) => {
+    const wrapRef = useRef<HTMLDivElement | null>(null);
+    const handlerMapRef = useRef<WeakMap<HTMLElement, (e: PointerEvent) => void>>(new WeakMap());
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const { rooms, setCurrentRoom } = useRoomContext();
@@ -51,6 +56,8 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const today = useMemo(() => dayjs().startOf("day"), []);
     const weekdayKey = getWeekdayKeyFromYmd(selectedDate);
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    const [tooltip, setTooltip] = useState<TooltipState>({ open: false });
+    const tooltipRef = useRef<HTMLDivElement | null>(null);
 
     const storeHours = useMemo(() => {
         const found = currentStore.businessHours.find((d): d is BusinessHours & { dayType: string } => d.dayType === weekdayKey);
@@ -106,10 +113,10 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
 
     const hasOverlapReservation = (roomId: string, start: Dayjs, end: Dayjs) => {
         const list = reservationsByRoom[roomId] ?? [];
-        return list.some((r) => {
-            const rs = dayjs(r.startTime);
-            const re = dayjs(r.endTime);
-            return rs.isBefore(end) && re.isAfter(start);
+        return list.some((reservation) => {
+            const reservationStartTime = dayjs(reservation.startTime);
+            const reservationEndTime = dayjs(reservation.endTime);
+            return reservationStartTime.isBefore(end) && reservationEndTime.isAfter(start);
         });
     };
 
@@ -128,13 +135,16 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
             const roomBusinessHours = convertDecimalHourToDate(currentRoomDayKey.startTime, currentRoomDayKey.endTime, selectedDate);
             const isClosedDay = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)].isClosed;
             const isUnReleaseDate = releaseDateYmd <= selectedDate && now.toDate() < releaseDateTime.toDate();
+            const startIntervalMinutes = room.startIntervalMinutes ?? 0;
+            const mm = String(startIntervalMinutes).padStart(2, "0");
+            const tooltipText = `予約開始時間は毎時${mm}分〜開始で選択してください`;
 
             for (let t = storeStart.clone(); t.isBefore(storeEnd); t = t.add(reservationUnitMinutes, "minute")) {
                 const start = t;
                 const end = t.add(reservationUnitMinutes, "minute");
+
                 const isPast = isToday && end.isSameOrBefore(now);
                 const isOverlappingNow = isToday && start.isBefore(now) && end.isAfter(now);
-
                 let status: DayCalendarSlotStatus = "outside";
 
                 if (isOverlappingNow) {
@@ -143,10 +153,19 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     const withinRoomHours = start.isSameOrAfter(roomBusinessHours.businessStartDate) && end.isSameOrBefore(roomBusinessHours.businessEndDate);
 
                     if (withinRoomHours) {
-                        const baseStatus: DayCalendarSlotStatus = hasOverlapReservation(room.id, start, end) ? "unavailable" : "available";
-                        const shouldShowTel = baseStatus === "available" && currentStore?.phoneIconVisible && isToday && isWithinDelay(start.toDate());
+                        const isReserved = hasOverlapReservation(room.id, start, end);
 
-                        status = shouldShowTel ? "tel" : baseStatus;
+                        if (isReserved) {
+                            status = "unavailable";
+                        } else {
+                            const shouldShowTel = currentStore?.phoneIconVisible && isToday && isWithinDelay(start.toDate());
+
+                            if (shouldShowTel) {
+                                status = "tel";
+                            } else {
+                                status = start.minute() === startIntervalMinutes ? "startable" : "notStartable";
+                            }
+                        }
                     }
                 }
 
@@ -156,8 +175,14 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     start: start.toDate(),
                     end: end.toDate(),
                     editable: false,
-                    classNames: ["fc-slot-mark", status === "available" ? "is-ok" : status === "unavailable" ? "is-ng" : status === "tel" ? "is-tel" : "is-out"],
-                    extendedProps: { kind: "slotMark", status, order: 1 },
+                    classNames: ["fc-slot-mark", status === "startable" ? "is-startable" : status === "notStartable" ? "is-not-startable" : status === "unavailable" ? "is-ng" : status === "tel" ? "is-tel" : "is-out"],
+
+                    extendedProps: {
+                        kind: "slotMark",
+                        status,
+                        order: 1,
+                        tooltipText: status === "notStartable" ? tooltipText : undefined,
+                    },
                 });
             }
         });
@@ -209,6 +234,20 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
         });
     };
 
+    const openTooltipFromEventEl = (eventEl: HTMLElement, text: string) => {
+        const harness = (eventEl.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null) ?? eventEl;
+
+        const rect = harness.getBoundingClientRect();
+        const GAP = 8;
+
+        setTooltip({
+            open: true,
+            text,
+            x: rect.left + rect.width / 2,
+            y: rect.top - GAP,
+        });
+    };
+
     useEffect(() => {
         labelBaseDayRef.current = null;
     }, [selectedDate]);
@@ -252,10 +291,41 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
         };
     }, [rooms, selectedDate]);
 
+    useEffect(() => {
+        if (!tooltip.open) return;
+
+        const onWindowScroll = () => {
+            setTooltip({ open: false });
+        };
+
+        window.addEventListener("scroll", onWindowScroll, { passive: true, capture: true });
+
+        return () => {
+            window.removeEventListener("scroll", onWindowScroll, true);
+        };
+    }, [tooltip.open]);
+
+    useEffect(() => {
+        if (!tooltip.open) return;
+
+        const onPointerDown = (e: PointerEvent) => {
+            const t = e.target as HTMLElement | null;
+            if (!t) return;
+
+            if (tooltipRef.current?.contains(t)) return;
+            if (t.closest(".fc-slot-mark.is-not-startable")) return;
+            setTooltip({ open: false });
+        };
+
+        document.addEventListener("pointerdown", onPointerDown, true);
+        return () => document.removeEventListener("pointerdown", onPointerDown, true);
+    }, [tooltip.open]);
+
     return (
         <>
+            <ReservationDayCalendarStatuses />
             <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-            <div className="day-calendar-wrap h-[70vh] overflow-x-auto border">
+            <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border">
                 <FullCalendar
                     ref={(el) => {
                         calRef.current = el;
@@ -299,9 +369,38 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const ep = info.event.extendedProps;
                         if (ep?.kind !== "slotMark") return;
 
+                        // 既存
                         const el = info.el as HTMLElement;
                         const harness = el.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null;
                         harness?.classList.add("slotmark-harness");
+
+                        // ★ notStartable は「押した瞬間に」ツールチップ
+                        if (ep.status === "notStartable") {
+                            const handler = (e: PointerEvent) => {
+                                // PC(マウス)だけ。touchはスクロール邪魔しやすいので eventClick に任せる
+                                if (e.pointerType !== "mouse") return;
+                                if (e.button !== 0) return;
+
+                                const text = ep.tooltipText as string | undefined;
+                                if (!text) return;
+
+                                e.preventDefault();
+                                e.stopPropagation();
+
+                                openTooltipFromEventEl(info.el, text);
+                            };
+
+                            handlerMapRef.current.set(el, handler);
+                            el.addEventListener("pointerdown", handler);
+                        }
+                    }}
+                    eventWillUnmount={(info) => {
+                        const el = info.el as HTMLElement;
+                        const handler = handlerMapRef.current.get(el);
+                        if (handler) {
+                            el.removeEventListener("pointerdown", handler);
+                            handlerMapRef.current.delete(el);
+                        }
                     }}
                     slotLabelContent={(arg) => {
                         const d = arg.date;
@@ -321,15 +420,35 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const ep = clickInfo.event.extendedProps;
                         if (ep?.kind !== "slotMark") return;
 
+                        if (ep.status === "notStartable") {
+                            const text = ep.tooltipText as string | undefined;
+                            if (!text) return;
+
+                            clickInfo.jsEvent.preventDefault();
+                            clickInfo.jsEvent.stopPropagation();
+
+                            openTooltipFromEventEl(clickInfo.el, text);
+                            return;
+                        }
+
                         if (ep.status === "tel") {
                             clickInfo.jsEvent.preventDefault();
                             clickInfo.jsEvent.stopPropagation();
                             setIsModalOpen(true);
+                            return;
                         }
+
+                        setTooltip({ open: false });
                     }}
                     longPressDelay={100}
                 />
             </div>
+            {tooltip.open && (
+                <div ref={tooltipRef} className="fixed z-[9999] -translate-x-1/2 -translate-y-full rounded-[10px] bg-[#504c46] text-white px-[14px] py-[12px] text-[14px] font-bold leading-[1.4] max-w-[280px] text-center" style={{ left: tooltip.x, top: tooltip.y }} role="status" aria-live="polite">
+                    {tooltip.text}
+                    <span className="absolute left-1/2 -translate-x-1/2 -bottom-[9px] w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-[#504c46]" />
+                </div>
+            )}
             <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
                 <div className="text-center">
                     <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>
@@ -362,9 +481,14 @@ const eventContent = (arg: EventContentArg) => {
 
     return (
         <div className="slot-mark-inner" aria-hidden="true">
-            {status === "available" && (
-                <div className="slot-ok">
-                    <Image src="/reservation/dayCalendarAvailable.png" alt="dayCalendarAvailable" width={24} height={24} className="" />
+            {status === "startable" && (
+                <div className="slot-startable">
+                    <Image src="/reservation/dayCalendarStartable.png" alt="dayCalendarStartable" width={24} height={24} className="" />
+                </div>
+            )}
+            {status === "notStartable" && (
+                <div className="slot-notStartable">
+                    <Image src="/reservation/dayCalendarNotStartable.png" alt="dayCalendarNotStartable" width={24} height={24} className="" />
                 </div>
             )}
             {status === "unavailable" && (

@@ -1,1 +1,1 @@
-export type DayCalendarSlotStatus = "available" | "unavailable" | "outside" | "tel";
+export type DayCalendarSlotStatus = "startable" | "notStartable" | "unavailable" | "outside" | "tel";

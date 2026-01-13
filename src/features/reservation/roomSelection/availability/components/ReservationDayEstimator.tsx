@@ -145,7 +145,7 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
         });
     }, [currentRoom, selectedDate, startTime, endTime, reservationData.unavailableTimes]);
 
-    const isDisabled = !validation?.isValid;
+    const hasReservationError = validation?.isValid === false;
 
     const errorMessages = useMemo(() => {
         if (!validation) return [];
@@ -177,6 +177,7 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
         if (!currentStore?.id || !currentRoom?.id) return;
         if (!reservationData.startTime || !reservationData.endTime) return;
         if (!reservationData.participantCount) return;
+        if (hasReservationError) return;
 
         const createEstimate = async () => {
             const estimateRequestBody = {
@@ -290,29 +291,28 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
                                 <span className="text-sm font-semibold">人</span>
                             </div>
                         </div>
-                        <div className="flex flex-col justify-between gap-y-3">
-                            <div className="text-sm font-semibold">スタジオ利用料金</div>
+                        {hasReservationError === false ? (
+                            <div className="flex flex-col justify-between gap-y-3">
+                                <div className="text-sm font-semibold">スタジオ利用料金</div>
+                                <div className={`flex items-center gap-2 ${showPriceRow || !hasReservationError ? "" : "hidden"}`}>
+                                    {!estimateIsLoading ? (
+                                        <>
+                                            <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
 
-                            <div className={`flex items-center gap-2 ${showPriceRow ? "" : "hidden"}`}>
-                                {!estimateIsLoading ? (
-                                    <>
-                                        <p className="font-semibold whitespace-nowrap text-sm lg:text-base lg:w-[220px] lg:mr-[80px]">{estimateData?.rateType === "hourly" ? "通常料金" : estimateData?.packName}</p>
-
-                                        <div className="flex justify-between gap-x-[20px] w-full">
-                                            <div>
-                                                ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinutes)}</span>
+                                            <div className="flex justify-between gap-x-[20px] w-full">
+                                                <div>
+                                                    ¥<span className="text-sm lg:text-base">{estimateData?.amount}</span> / <span className="text-sm lg:text-base">{createReservationTimeString(totalReservationHours, totalReservationMinutes)}</span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <InlineSpinner />
-                                )}
+                                        </>
+                                    ) : (
+                                        <InlineSpinner />
+                                    )}
+                                </div>
                             </div>
-                            <div className={`flex items-center justify-between gap-2 ${showPriceRow ? "hidden" : ""}`}>
-                                <div className="text-sm font-semibold text-darkGray2">--</div>
-                                <span className="text-sm text-darkGray2">--</span>
-                            </div>
-                        </div>
+                        ) : (
+                            <></>
+                        )}
                     </div>
                 </div>
             </div>
@@ -326,7 +326,7 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
                 </div>
             )}
             <div className="flex gap-y-4 flex-col mt-4 lg:flex-row-reverse lg:gap-x-4">
-                <Button isDisabled={isDisabled} onClick={handleSubmit}>
+                <Button isDisabled={hasReservationError} onClick={handleSubmit}>
                     オプション選択へ進む
                 </Button>
                 <Button intent="cancel" onClick={() => setIsResultModalOpen(false)}>

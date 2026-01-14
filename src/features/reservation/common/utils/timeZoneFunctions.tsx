@@ -82,12 +82,18 @@ export const reservableJudge = (reservationStartHour: string, reservationStartMi
 
 // 10.0や36.0形式の営業時間をDate型に変換する
 export const convertDecimalHourToDate = (operatingHourStart: number, operatingHourEnd: number, selectedDate: string) => {
-    const startHours = Math.floor(operatingHourStart);
-    const startMinutes = Math.round((operatingHourStart - startHours) * 60);
-    const endHours = Math.floor(operatingHourEnd);
-    const endMinutes = Math.round((operatingHourEnd - endHours) * 60);
-    const businessStartDate = dayjs(selectedDate).hour(startHours).minute(startMinutes).second(0).millisecond(0).toDate();
-    const businessEndDate = dayjs(selectedDate).hour(endHours).minute(endMinutes).second(0).millisecond(0).toDate();
+    const toMinutes = (v: number) => {
+        const h = Math.floor(v);
+        const m = Math.round((v - h) * 60);
+        return h * 60 + m;
+    };
+
+    const startMinutes = toMinutes(operatingHourStart);
+    const endMinutes = toMinutes(operatingHourEnd);
+
+    const base = dayjs(selectedDate).startOf("day");
+    const businessStartDate = base.add(startMinutes, "minute").toDate();
+    const businessEndDate = base.add(endMinutes, "minute").toDate();
 
     return { businessStartDate, businessEndDate };
 };
@@ -123,14 +129,15 @@ export const buildDateFromExtendedTime = (selectedDate: string, time: string) =>
     return dayjs(selectedDate).startOf("day").add(minutes, "minute").toDate();
 };
 
-/** 予約不可時間と重なるか（少しでも重なったら true） */
+// 選択された時間帯が他の予約と重複しているか確認する
 export const hasOverlapUnavailable = (start: Date, end: Date, unavailable: ReservationUnavailableTime[]) => {
     const startTime = dayjs(start);
     const endTime = dayjs(end);
+
     return unavailable.some((reservation) => {
         const reservationStartTime = dayjs(reservation.startTime);
         const reservationEndTime = dayjs(reservation.endTime);
-        return reservationStartTime.isBefore(startTime) && reservationEndTime.isAfter(endTime);
+        return reservationStartTime.isBefore(endTime) && reservationEndTime.isAfter(startTime);
     });
 };
 

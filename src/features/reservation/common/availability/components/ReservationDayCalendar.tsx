@@ -15,7 +15,7 @@ import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import "dayjs/locale/ja";
 import { getWeekdayKeyFromYmd } from "@/utils/dateUtils";
 import { useRoomContext } from "@/features/reservation/roomSelection/contexts/RoomContext";
-import { convertDecimalHourToDate } from "../../utils/timeZoneFunctions";
+import { convertDecimalHourToDate, formatExtendedTime } from "../../utils/timeZoneFunctions";
 import { getReservationUnavailableTimes } from "@/features/entries/reservation/api";
 import { useStoreContext } from "../../contexts/StoreContext";
 import { BusinessHours } from "@/features/entries/store/types";
@@ -45,8 +45,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const { rooms, setCurrentRoom } = useRoomContext();
-    console.log("rooms:", rooms);
-
     const reservationUnitMinutes = 15;
     const labelBaseDayRef = useRef<number | null>(null);
     const [reservationsByRoom, setReservationsByRoom] = useState<ReservationsByRoom>({});
@@ -65,8 +63,8 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const onSelectRange = (range: PendingRange) => {
         setReservationData({
             selectedDate,
-            startTimeOnly: range.startTime.format("HH:mm"),
-            endTimeOnly: range.endTime.format("HH:mm"),
+            startTimeOnly: formatExtendedTime(range.startTime.toDate(), selectedDate),
+            endTimeOnly: formatExtendedTime(range.endTime.toDate(), selectedDate),
             startTime: toPgTimestamp(range.startTime.toDate()),
             endTime: toPgTimestamp(range.endTime.toDate()),
             unavailableTimes: reservationsByRoom[range.roomId] ?? [],

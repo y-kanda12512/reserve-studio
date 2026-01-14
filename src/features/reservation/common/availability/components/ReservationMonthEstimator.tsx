@@ -605,9 +605,8 @@ export const ReservationMonthEstimator = ({ selectedDate, isReservable, setIsRes
                             </div>
                         </div>
                     </div>
-
                     <div className="pt-[24px]">
-                        <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ基本料金</h2>
+                        <h2 className="text-[14px] font-bold lg:text-[18px]">スタジオ利用料金</h2>
                         <div className={`flex items-center gap-2 mt-[16px] ${showPriceRow ? "" : "hidden"}`}>
                             {!estimateIsLoading ? (
                                 <>

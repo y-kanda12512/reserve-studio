@@ -440,7 +440,6 @@ input[type="number"].appearance-none {
 .day-calendar-wrap .fc .fc-event.fc-slot-mark {
     pointer-events: none;
 }
-.day-calendar-wrap .fc .fc-event.fc-slot-mark.is-not-startable,
 .day-calendar-wrap .fc .fc-event.fc-slot-mark.is-tel {
     pointer-events: auto !important;
     cursor: pointer;

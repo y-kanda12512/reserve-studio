@@ -29,7 +29,6 @@ import { PhoneButton } from "@/components/elements/button/PhoneButton";
 import { Button } from "@/components/elements/button";
 import { PendingRange } from "../types/pendingRange";
 import { ReservationDayCalendarStatuses } from "./ReservationDayCalendarStatus";
-import { TooltipState } from "../types/tooltipState";
 
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
@@ -43,8 +42,6 @@ type Props = {
 };
 
 export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsResultModalOpen }: Props) => {
-    const wrapRef = useRef<HTMLDivElement | null>(null);
-    const handlerMapRef = useRef(new WeakMap<HTMLElement, { pointer: (e: PointerEvent) => void; touch: (e: TouchEvent) => void }>());
     const { setReservationData } = useReservationContext();
     const { currentStore } = useStoreContext();
     const { rooms, setCurrentRoom } = useRoomContext();
@@ -55,8 +52,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
     const today = useMemo(() => dayjs().startOf("day"), []);
     const weekdayKey = getWeekdayKeyFromYmd(selectedDate);
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-    const [tooltip, setTooltip] = useState<TooltipState>({ open: false });
-    const tooltipRef = useRef<HTMLDivElement | null>(null);
 
     const storeHours = useMemo(() => {
         const found = currentStore.businessHours.find((d): d is BusinessHours & { dayType: string } => d.dayType === weekdayKey);
@@ -135,8 +130,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
             const isClosedDay = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)].isClosed;
             const isUnReleaseDate = releaseDateYmd <= selectedDate && now.toDate() < releaseDateTime.toDate();
             const startIntervalMinutes = room.startIntervalMinutes ?? 0;
-            const mm = String(startIntervalMinutes).padStart(2, "0");
-            const tooltipText = `予約開始時間は毎時${mm}分〜開始で選択してください`;
 
             for (let t = storeStart.clone(); t.isBefore(storeEnd); t = t.add(reservationUnitMinutes, "minute")) {
                 const start = t;
@@ -175,13 +168,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     end: end.toDate(),
                     editable: false,
                     classNames: ["fc-slot-mark", status === "startable" ? "is-startable" : status === "notStartable" ? "is-not-startable" : status === "unavailable" ? "is-ng" : status === "tel" ? "is-tel" : "is-out"],
-
-                    extendedProps: {
-                        kind: "slotMark",
-                        status,
-                        order: 1,
-                        tooltipText: status === "notStartable" ? tooltipText : undefined,
-                    },
+                    extendedProps: { kind: "slotMark", status, order: 1 },
                 });
             }
         });
@@ -233,22 +220,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
         });
     };
 
-    const openTooltipFromEventEl = (eventEl: HTMLElement, text: string) => {
-        calRef.current?.getApi()?.unselect();
-
-        const harness = (eventEl.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null) ?? eventEl;
-
-        const rect = harness.getBoundingClientRect();
-        const GAP = 8;
-
-        setTooltip({
-            open: true,
-            text,
-            x: rect.left + rect.width / 2,
-            y: rect.top - GAP,
-        });
-    };
-
     useEffect(() => {
         labelBaseDayRef.current = null;
     }, [selectedDate]);
@@ -292,41 +263,11 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
         };
     }, [rooms, selectedDate]);
 
-    useEffect(() => {
-        if (!tooltip.open) return;
-
-        const onWindowScroll = () => {
-            setTooltip({ open: false });
-        };
-
-        window.addEventListener("scroll", onWindowScroll, { passive: true, capture: true });
-
-        return () => {
-            window.removeEventListener("scroll", onWindowScroll, true);
-        };
-    }, [tooltip.open]);
-
-    useEffect(() => {
-        if (!tooltip.open) return;
-
-        const onPointerDown = (e: PointerEvent) => {
-            const t = e.target as HTMLElement | null;
-            if (!t) return;
-
-            if (tooltipRef.current?.contains(t)) return;
-            if (t.closest(".fc-slot-mark.is-not-startable")) return;
-            setTooltip({ open: false });
-        };
-
-        document.addEventListener("pointerdown", onPointerDown, true);
-        return () => document.removeEventListener("pointerdown", onPointerDown, true);
-    }, [tooltip.open]);
-
     return (
         <>
             <ReservationDayCalendarStatuses />
             <ReservationDayCalendarHeader selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-            <div ref={wrapRef} className="day-calendar-wrap h-[70vh] overflow-x-auto border [-webkit-tap-highlight-color:transparent]">
+            <div className="day-calendar-wrap h-[70vh] overflow-x-auto border">
                 <FullCalendar
                     ref={(el) => {
                         calRef.current = el;
@@ -373,46 +314,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                         const el = info.el as HTMLElement;
                         const harness = el.closest(".fc-timegrid-event-harness, .fc-timegrid-event-harness-inset") as HTMLElement | null;
                         harness?.classList.add("slotmark-harness");
-
-                        if (ep.status === "notStartable") {
-                            const text = ep.tooltipText as string | undefined;
-
-                            const onPointerDown = (e: PointerEvent) => {
-                                if (e.pointerType === "mouse") {
-                                    if (e.button !== 0) return;
-                                    if (!text) return;
-
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    e.stopImmediatePropagation();
-                                    openTooltipFromEventEl(info.el, text);
-                                    return;
-                                }
-                            };
-
-                            const onTouchStart = (e: TouchEvent) => {
-                                if (!text) return;
-
-                                e.preventDefault();
-                                e.stopPropagation();
-                                e.stopImmediatePropagation();
-
-                                openTooltipFromEventEl(info.el, text);
-                            };
-
-                            handlerMapRef.current.set(el, { pointer: onPointerDown, touch: onTouchStart });
-                            el.addEventListener("pointerdown", onPointerDown, { capture: true });
-                            el.addEventListener("touchstart", onTouchStart, { capture: true, passive: false });
-                        }
-                    }}
-                    eventWillUnmount={(info) => {
-                        const el = info.el as HTMLElement;
-                        const handlers = handlerMapRef.current.get(el);
-                        if (handlers) {
-                            el.removeEventListener("pointerdown", handlers.pointer, { capture: true });
-                            el.removeEventListener("touchstart", handlers.touch, { capture: true });
-                            handlerMapRef.current.delete(el);
-                        }
                     }}
                     slotLabelContent={(arg) => {
                         const d = arg.date;
@@ -431,35 +332,16 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                     eventClick={(clickInfo) => {
                         const ep = clickInfo.event.extendedProps;
                         if (ep?.kind !== "slotMark") return;
-                        if (ep.status === "notStartable") {
-                            const text = ep.tooltipText as string | undefined;
-                            if (!text) return;
-
-                            clickInfo.jsEvent.preventDefault();
-                            clickInfo.jsEvent.stopPropagation();
-
-                            openTooltipFromEventEl(clickInfo.el, text);
-                            return;
-                        }
 
                         if (ep.status === "tel") {
                             clickInfo.jsEvent.preventDefault();
                             clickInfo.jsEvent.stopPropagation();
                             setIsModalOpen(true);
-                            return;
                         }
-
-                        setTooltip({ open: false });
                     }}
                     longPressDelay={100}
                 />
             </div>
-            {tooltip.open && (
-                <div ref={tooltipRef} className="fixed z-[9999] -translate-x-1/2 -translate-y-full w-[280px] max-w-none rounded-[10px] bg-[#504c46] text-white px-[14px] py-[12px] text-[14px] font-bold leading-[1.4] text-center break-words" style={{ left: tooltip.x, top: tooltip.y }} role="status" aria-live="polite">
-                    {tooltip.text}
-                    <span className="absolute left-1/2 -translate-x-1/2 -bottom-[9px] w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-[#504c46]" />
-                </div>
-            )}
             <DismissibleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
                 <div className="text-center">
                     <p className="leading-relaxed">お電話なら予約できる可能性があります。</p>

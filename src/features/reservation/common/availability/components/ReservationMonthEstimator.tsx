@@ -334,7 +334,7 @@ export const ReservationMonthEstimator = ({ selectedDate, isReservable, setIsRes
         // 予約不可時間も含まれているbusinessHoursReservableSlotsをreservableSlotsを元に予約可否ステータスを設定
         setStartTimeSlots(
             businessHoursReservableSlots
-                .filter((date) => date >= operatingHourStartDate && date <= operatingHourEndDate && (!isToday || date >= currentTime) && date.getMinutes() === currentRoom.startIntervalMinutes)
+                .filter((date) => date >= operatingHourStartDate && date <= operatingHourEndDate && (!isToday || date >= currentTime) && date.getMinutes() === Number(currentRoom.availableStartMinute))
                 .map((date): StartTimeSlot => {
                     const isReservable = reservableSlots.some((slot) => slot.getTime() === date.getTime());
                     const shouldShowTel = currentStore?.phoneIconVisible && isReservable && isWithinDelay(date);

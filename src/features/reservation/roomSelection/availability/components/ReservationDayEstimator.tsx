@@ -141,7 +141,7 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
             unavailableTimes: reservationData.unavailableTimes ?? [],
             reservationUnitMinutes: currentRoom.reservationUnitMinutes,
             minReservationMinutes: currentRoom.minReservationMinutes,
-            startIntervalMinutes: currentRoom.startIntervalMinutes,
+            availableStartMinute: Number(currentRoom.availableStartMinute),
         });
     }, [currentRoom, selectedDate, startTime, endTime, reservationData.unavailableTimes]);
 
@@ -155,10 +155,10 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
         if (errors.hasOverlap) msgs.push("この時間帯はすでに他の予約が入っています。別の時間帯を選択してください。");
         if (errors.unitNotDivisible) msgs.push(`このスタジオは${currentRoom?.reservationUnitMinutes}分単位の予約のみ選択できます。再度予約時間を選択してください。`);
         if (errors.belowMin) msgs.push(`このスタジオは ${currentRoom?.minReservationMinutes ?? 0}分以上のご利用が必要です。予約時間を延長して再度お試しください。`);
-        if (errors.invalidStartMinute) msgs.push(`予約開始時間は毎時${String(currentRoom?.startIntervalMinutes ?? 0).padStart(2, "0")}分〜開始で選択してください。`);
+        if (errors.invalidStartMinute) msgs.push(`予約開始時間は毎時${currentRoom?.availableStartMinute.padStart(2, "0")}分〜開始で選択してください。`);
 
         return msgs;
-    }, [validation, currentRoom?.reservationUnitMinutes, currentRoom?.minReservationMinutes, currentRoom?.startIntervalMinutes]);
+    }, [validation, currentRoom?.reservationUnitMinutes, currentRoom?.minReservationMinutes, currentRoom?.availableStartMinute]);
 
     useEffect(() => {
         if (!startTime || !endTime) {

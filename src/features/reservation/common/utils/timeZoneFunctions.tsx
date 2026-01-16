@@ -142,7 +142,7 @@ export const hasOverlapUnavailable = (start: Date, end: Date, unavailable: Reser
 };
 
 /** 部屋毎に設定している予約条件と選択された予約時間が合致しているか判定 */
-export const validateReservation = (params: { selectedDate: string; startTimeOnly: string; endTimeOnly: string; unavailableTimes: ReservationUnavailableTime[]; reservationUnitMinutes: number; minReservationMinutes: number; startIntervalMinutes: number }): { isValid: boolean; errors: ReservationValidationErrors } => {
+export const validateReservation = (params: { selectedDate: string; startTimeOnly: string; endTimeOnly: string; unavailableTimes: ReservationUnavailableTime[]; reservationUnitMinutes: number; minReservationMinutes: number; availableStartMinute: number }): { isValid: boolean; errors: ReservationValidationErrors } => {
     const startDate = buildDateFromExtendedTime(params.selectedDate, params.startTimeOnly);
     const endDate = buildDateFromExtendedTime(params.selectedDate, params.endTimeOnly);
 
@@ -168,7 +168,7 @@ export const validateReservation = (params: { selectedDate: string; startTimeOnl
     const belowMin = !(diffMinutes >= params.minReservationMinutes);
 
     const startMinute = startAt.minute();
-    const invalidStartMinute = startMinute !== params.startIntervalMinutes;
+    const invalidStartMinute = startMinute !== params.availableStartMinute;
 
     const errors: ReservationValidationErrors = {
         hasOverlap,

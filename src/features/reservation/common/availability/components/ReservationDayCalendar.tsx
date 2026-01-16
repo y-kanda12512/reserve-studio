@@ -129,7 +129,6 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
             const roomBusinessHours = convertDecimalHourToDate(currentRoomDayKey.startTime, currentRoomDayKey.endTime, selectedDate);
             const isClosedDay = room.operatingHours[getWeekdayKeyFromYmd(selectedDate)].isClosed;
             const isUnReleaseDate = releaseDateYmd <= selectedDate && now.toDate() < releaseDateTime.toDate();
-            const startIntervalMinutes = room.startIntervalMinutes ?? 0;
 
             for (let t = storeStart.clone(); t.isBefore(storeEnd); t = t.add(reservationUnitMinutes, "minute")) {
                 const start = t;
@@ -155,7 +154,7 @@ export const ReservationDayCalendar = ({ selectedDate, setSelectedDate, setIsRes
                             if (shouldShowTel) {
                                 status = "tel";
                             } else {
-                                status = start.minute() === startIntervalMinutes ? "startable" : "notStartable";
+                                status = start.minute() === Number(room.availableStartMinute) ? "startable" : "notStartable";
                             }
                         }
                     }

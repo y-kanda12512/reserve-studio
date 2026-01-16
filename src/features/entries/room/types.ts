@@ -14,7 +14,7 @@ export type RoomReservationInfo = {
     id: string;
     name: string;
     imageUrl1: string;
-    startIntervalMinutes: number;
+    availableStartMinute: string;
     baseHourlyRate: number;
     operatingHours: OperatingHours;
     reservationReleaseDateTime: string;

@@ -17,6 +17,7 @@ import { DismissibleModal } from "@/components/elements/modal/DismissibleModal";
 import { ReservationMonthEstimator } from "@/features/reservation/common/availability/components/ReservationMonthEstimator";
 import { ReservationDayEstimator } from "./ReservationDayEstimator";
 import { ReservationMonthCalendar } from "@/features/reservation/common/availability/components/ReservationMonthCalendar";
+import { PaymentMethod } from "@/constants/paymentMethod";
 
 type Props = {
     redirectPath: string;
@@ -25,7 +26,7 @@ type Props = {
 export const AvailabilityComponent = ({ redirectPath }: Props) => {
     const [selectedDate, setSelectedDate] = useState(() => dayjs().format("YYYY-MM-DD"));
     const { currentRoom, viewMode, handleChangeViewMode } = useRoomContext();
-    const { defaultData, setReservationData } = useReservationContext();
+    const { setReservationData } = useReservationContext();
     const router = useRouter();
     const [isResulcModalOpen, setIsResultModalOpen] = useState<boolean>(false);
     const currentIndex = 1;
@@ -39,20 +40,25 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
         router.push(redirectPath);
     };
 
-    useEffect(() => {
-        const result = reservationBrowserBack(currentIndex, redirectPath);
-        if (result.type === "needDecision") {
-            setBackDecision(result);
-            return;
-        }
-
-        setReservationSession();
-        setReservationData(defaultData);
-    }, []);
-
     const handleGoBack = () => {
         localStorage.removeItem("reservationData");
-        setReservationData(defaultData);
+        setReservationData({
+            selectedDate: selectedDate,
+            startTime: "",
+            endTime: "",
+            participantCount: 1,
+            packName: null,
+            packId: null,
+            startTimeOnly: "",
+            endTimeOnly: "",
+            options: [],
+            paymentMethod: PaymentMethod.WebPayment,
+            regularAmount: 0,
+            rentalAmount: 0,
+            equipmentRentalAmount: 0,
+            totalAmount: 0,
+            unavailableTimes: [],
+        });
         setBackDecision({ type: "none" });
     };
 
@@ -61,6 +67,33 @@ export const AvailabilityComponent = ({ redirectPath }: Props) => {
             router.push(backDecision.redirectPath);
         }
     };
+
+    useEffect(() => {
+        const result = reservationBrowserBack(currentIndex, redirectPath);
+        if (result.type === "needDecision") {
+            setBackDecision(result);
+            return;
+        }
+
+        setReservationSession();
+        setReservationData({
+            selectedDate: selectedDate,
+            startTime: "",
+            endTime: "",
+            participantCount: 1,
+            packName: null,
+            packId: null,
+            startTimeOnly: "",
+            endTimeOnly: "",
+            options: [],
+            paymentMethod: PaymentMethod.WebPayment,
+            regularAmount: 0,
+            rentalAmount: 0,
+            equipmentRentalAmount: 0,
+            totalAmount: 0,
+            unavailableTimes: [],
+        });
+    }, []);
 
     return (
         <>

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ room
     return NextResponse.json(await res.json());
 }
 
-export async function POST(req: Request, { params }: { params: Promise<{ roomId: string }> }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ roomId: string }> }) {
     const { roomId } = await params;
     const authHeader = req.headers.get("authorization") || "";
     const body = await req.json();

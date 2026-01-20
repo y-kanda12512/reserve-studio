@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/libs/firebase/firebaseAdmin";
 
-export const runtime = "nodejs";
-
 export async function DELETE(req: NextRequest) {
     try {
         const { uid } = await req.json();

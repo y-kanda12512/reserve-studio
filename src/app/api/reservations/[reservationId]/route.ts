@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest, context: { params: Promise<{ reservationId: string }> }) {
     const { reservationId } = await context.params;
@@ -7,10 +7,10 @@ export async function GET(req: NextRequest, context: { params: Promise<{ reserva
     const res = await fetch(`${process.env.API_URL}/reservations/${reservationId}${queryStr}`);
 
     if (!res.ok) {
-        return new Response("external api error", { status: res.status });
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return Response.json(await res.json());
+    return NextResponse.json(await res.json());
 }
 
 export async function POST(req: NextRequest, context: { params: Promise<{ reservationId: string }> }) {
@@ -26,10 +26,10 @@ export async function POST(req: NextRequest, context: { params: Promise<{ reserv
     });
 
     if (!res.ok) {
-        return new Response("external api error", { status: res.status });
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return Response.json(await res.json());
+    return NextResponse.json(await res.json());
 }
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ reservationId: string }> }) {
@@ -47,8 +47,8 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ reser
     });
 
     if (!res.ok) {
-        return new Response("external api error", { status: res.status });
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
-    return Response.json(await res.json());
+    return NextResponse.json(await res.json());
 }

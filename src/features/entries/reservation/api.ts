@@ -60,7 +60,7 @@ export const postReservation = async (reservationPostData: ReservationPostData, 
     const res = await fetch(`/api/rooms/${roomId}/reservations`, {
         method: "POST",
         headers: {
-            authorization: `${idToken}`,
+            authorization: idToken,
             "Content-Type": "application/json",
         },
         body: JSON.stringify(reservationPostData),
@@ -77,11 +77,11 @@ export const postReservation = async (reservationPostData: ReservationPostData, 
     return res.json();
 };
 
-export const patchReservation = async (reservationId: string, idToken: string, updates: Record<string, unknown>) => {
+export const patchReservation = async (reservationId: string, updates: Record<string, unknown>, idToken: string) => {
     const res = await fetch(`/api/reservations/${reservationId}`, {
         method: "PATCH",
         headers: {
-            authorization: `${idToken}`,
+            authorization: idToken,
             "Content-Type": "application/json",
         },
         body: JSON.stringify(updates),
@@ -95,10 +95,8 @@ export const patchReservation = async (reservationId: string, idToken: string, u
 export const getUserReservations = async (userId: string, idToken: string): Promise<UserReservation[]> => {
     const queryString = buildQueryString({ status: "confirmed,completed,cancelled", includeStats: false, fields: ["id", "reservationNumber", "storeId", "roomId", "status", "startTime", "endTime", "participantCount", "totalAmount", "paymentMethodCode", "storeName", "storePhone", "roomName", "roomImageUrl", "prefectureName"] });
     const res = await fetch(`${process.env.API_URL}/users/${userId}/reservations?${queryString}`, {
-        method: "GET",
         headers: {
-            authorization: `${idToken}`,
-            "Content-Type": "application/json",
+            authorization: idToken,
         },
     });
 
@@ -118,10 +116,8 @@ export const cancelReservation = async (reservationId: string, idToken: string) 
     const res = await fetch(`/api/reservations/${reservationId}`, {
         method: "POST",
         headers: {
-            authorization: `${idToken}`,
-            "Content-Type": "application/json",
+            authorization: idToken,
         },
-        body: JSON.stringify({}),
     });
 
     if (!res.ok) {

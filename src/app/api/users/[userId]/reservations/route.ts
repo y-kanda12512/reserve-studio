@@ -11,7 +11,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ userId:
     }
 
     if (!res.ok) {
-        return new Response("external api error", { status: res.status });
+        return NextResponse.json({ error: "Internal error" }, { status: res.status });
     }
 
     return NextResponse.json(await res.json());

@@ -38,7 +38,7 @@ export const ReceiptIssueButton = ({ reservation }: Props) => {
                         const idToken = await getIdTokenByClient();
                         if (!idToken) return;
 
-                        await patchReservation(reservation.id, idToken, { isReceiptIssued: true });
+                        await patchReservation(reservation.id, { isReceiptIssued: true }, idToken);
                     } catch {
                         toast.error("予約の領収書ステータス更新に失敗しました。");
                     }

@@ -1,14 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: Request) {
-    const authHeader = req.headers.get("authorization") || "";
+export async function POST(req: NextRequest) {
     const body = await req.json();
 
     const res = await fetch(`${process.env.API_URL}/contact`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            Authorization: authHeader,
         },
         body: JSON.stringify(body),
     });

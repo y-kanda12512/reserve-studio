@@ -326,7 +326,7 @@ export const ReservationDayEstimator = ({ selectedDate, handleSubmit, setIsResul
                 </div>
             )}
             <div className="flex gap-y-4 flex-col mt-4 lg:flex-row-reverse lg:gap-x-4">
-                <Button isDisabled={hasReservationError} onClick={handleSubmit}>
+                <Button isDisabled={hasReservationError || estimateIsLoading} onClick={handleSubmit}>
                     オプション選択へ進む
                 </Button>
                 <Button intent="cancel" onClick={() => setIsResultModalOpen(false)}>

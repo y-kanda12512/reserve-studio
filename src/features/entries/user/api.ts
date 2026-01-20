@@ -37,13 +37,12 @@ export const getReservedUserInfo = async (userId: string): Promise<ReservedUserI
     return res.json();
 };
 
-export async function getUserExists(userId: string, idToken: string) {
+export const getUserExists = async (userId: string, idToken: string) => {
     const queryString = buildQueryString({ fields: ["id"] });
     const res = await fetch(`/api/users/${userId}?${queryString}`, {
         method: "GET",
         headers: {
-            authorization: `${idToken}`,
-            "Content-Type": "application/json",
+            authorization: idToken,
         },
     });
 
@@ -54,13 +53,13 @@ export async function getUserExists(userId: string, idToken: string) {
     }
 
     return res.json();
-}
+};
 
 export const postUser = async (signupUserData: SignupUserData, idToken: string) => {
     const res = await fetch("/api/users", {
         method: "POST",
         headers: {
-            authorization: `${idToken}`,
+            authorization: idToken,
             "Content-Type": "application/json",
         },
         body: JSON.stringify(signupUserData),
@@ -79,7 +78,7 @@ export const patchUser = async (userId: string, updates: Record<string, unknown>
     const res = await fetch(`/api/users/${userId}`, {
         method: "PATCH",
         headers: {
-            authorization: `${idToken}`,
+            authorization: idToken,
             "Content-Type": "application/json",
         },
         body: JSON.stringify(updates),
@@ -94,7 +93,7 @@ export const deleteUser = async (userId: string, idToken: string) => {
     const res = await fetch(`/api/users/${userId}`, {
         method: "DELETE",
         headers: {
-            authorization: `${idToken}`,
+            authorization: idToken,
         },
     });
 

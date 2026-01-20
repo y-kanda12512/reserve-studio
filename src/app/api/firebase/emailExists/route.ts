@@ -2,8 +2,6 @@ import { adminAuth } from "@/libs/firebase/firebaseAdmin";
 import { FirebaseAuthError } from "firebase-admin/auth";
 import { NextRequest, NextResponse } from "next/server";
 
-export const runtime = "nodejs";
-
 export async function POST(req: NextRequest) {
     const { email } = (await req.json()) as { email?: string };
     if (!email) {

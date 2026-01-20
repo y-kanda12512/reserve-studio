@@ -34,9 +34,9 @@ export const ReservationList = ({ reservations }: Props) => {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
-    function getStatusLabel(labels: Record<TabKey, string>, key: TabKey): string {
+    const getStatusLabel = (labels: Record<TabKey, string>, key: TabKey): string => {
         return labels[key] || "";
-    }
+    };
 
     const handleChangeTab = (e: React.MouseEvent<HTMLButtonElement>) => {
         setCurrentTab(e.currentTarget.value as TabKey);
@@ -46,15 +46,11 @@ export const ReservationList = ({ reservations }: Props) => {
         setCurrentPeriod(e.currentTarget.value as PeriodOption);
     };
 
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [currentPeriod, currentTab]);
-
     const sortedReservations = useMemo(() => {
         if (!reservations) return [];
         if (currentPeriod === "all") {
             const statusFilteredReservations = reservations.filter((r) => r.status === currentTab);
-            return [...statusFilteredReservations].sort((a, b) => dayjs(a.startTime).valueOf() - dayjs(b.startTime).valueOf());
+            return [...statusFilteredReservations].sort((a, b) => dayjs(b.startTime).valueOf() - dayjs(a.startTime).valueOf());
         }
 
         const months = parseInt(currentPeriod, 10);
@@ -76,8 +72,7 @@ export const ReservationList = ({ reservations }: Props) => {
                     return true;
             }
         });
-
-        return periodReservations.filter((r) => r.status === currentTab).sort((a, b) => dayjs(a.startTime).valueOf() - dayjs(b.startTime).valueOf());
+        return periodReservations.filter((r) => r.status === currentTab).sort((a, b) => dayjs(b.startTime).valueOf() - dayjs(a.startTime).valueOf());
     }, [reservations, currentPeriod, currentTab]);
 
     const paginated = useMemo(() => {
@@ -85,6 +80,10 @@ export const ReservationList = ({ reservations }: Props) => {
 
         return sortedReservations.slice(start, start + itemsPerPage);
     }, [sortedReservations, currentPage]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [currentPeriod, currentTab]);
 
     return (
         <>
@@ -114,7 +113,6 @@ export const ReservationList = ({ reservations }: Props) => {
                         {reservationStatusLabels.cancelled}
                     </TabButton>
                 </Tabs>
-
                 {paginated && paginated.length > 0 ? (
                     <ul className="flex flex-col gap-y-6 mt-4 lg:gap-y-8">
                         {paginated?.map((reservation) => (

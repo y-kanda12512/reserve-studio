@@ -7,7 +7,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ newEmail:
 
     return Meta({
         title: `メールアドレス変更 メール送信`,
-        description: "メールアドレス変更 メール送信 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        description: "メールアドレス変更 メール送信 | 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
         url: `/mypage/profile/edit/mailChange/thanks/${newEmail}`,
     });
 };

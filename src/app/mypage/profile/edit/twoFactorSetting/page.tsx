@@ -5,7 +5,7 @@ import { Metadata } from "next";
 export const generateMetadata = async (): Promise<Metadata> =>
     Meta({
         title: "2段階認証設定",
-        description: "2段階認証設定 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        description: "2段階認証設定 | 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
         url: "/mypage/profile/edit/twoFactorSetting",
     });
 

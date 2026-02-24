@@ -80,7 +80,7 @@ export const SignupForm = () => {
                         <div className="flex flex-col gap-y-4">
                             <div>
                                 <InputFieldLarge type="text" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メールアドレスを入力" error={error} />
-                                <p className="mt-[8px] font-light">例） gio@blastout.com</p>
+                                <p className="mt-[8px] font-light">例） y.kanda839yuzyou@gmail.com</p>
                             </div>
                         </div>
                         <p className="mt-2 text-textAttention">{errorMessage}</p>

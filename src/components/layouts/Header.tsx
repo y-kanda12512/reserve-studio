@@ -69,7 +69,7 @@ export const Header = () => {
             <header className="w-full sticky left-0 top-0 bg-black z-[101]">
                 <div className="flex justify-between items-center py-[9px] px-[24px] lg:px-[14px]">
                     <Link href="/" className="text-white transition-opacity duration-300 ease hover:opacity-70">
-                        <Image src="/common/blastOut.png" alt="Blast Out" width={105} height={32} className="rounded-lg shadow-lg w-[105px] h-[32px] object-contain lg:w-[125px] lg:h-[38px]" />
+                        <Image src="/common/site-logo.png" alt="ReserveStudio" width={105} height={32} className="rounded-lg shadow-lg w-[105px] h-[32px] object-contain lg:w-[125px] lg:h-[38px]" />
                     </Link>
                     <nav className="hidden lg:block">
                         {currentUser ? (
@@ -131,7 +131,7 @@ export const Header = () => {
             <div id="drawer" ref={drawerRef} className={clsx("w-full h-full max-w-[378px] fixed top-0 right-0 bg-black z-[102] transform transition-transform duration-300 ease", isOpen ? "translate-x-0" : "translate-x-full")} onClick={onDrawerClick}>
                 <div className="flex justify-between items-center pt-[40px] pr-[29px] pb-[24px] pl-[14px]">
                     <Link href="/">
-                        <Image className="object-contain w-[194px] h-[58px]" width={194} height={58} src="/common/blastOut.png" alt="BlastOut" />
+                        <Image className="object-contain w-[194px] h-[58px]" width={194} height={58} src="/common/site-logo.png" alt="ReserveStudio" />
                     </Link>
                     <button onClick={closeMenu}>
                         <Image className="w-4 h-4" width={16} height={16} src="/common/drawerCloseIcon.png" alt="バツ印アイコン" />

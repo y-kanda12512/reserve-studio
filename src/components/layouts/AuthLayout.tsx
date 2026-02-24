@@ -10,7 +10,7 @@ export const AuthLayout = ({ children }: AuthLayoutProps) => {
         <div className="py-[56px]">
             <div className="w-full px-[20px]">
                 <h1>
-                    <Image src="/loginSignup/blastOutLogoBlack.png" alt="BlastOut" width={239} height={72} className="w-[239px] h-[72px] object-contain lg:w-[426px] lg:h-[128px] mx-auto" />
+                    <Image src="/common/site-logo.png" alt="ReserveStudio" width={239} height={72} className="w-[239px] h-[72px] object-contain lg:w-[426px] lg:h-[128px] mx-auto" />
                 </h1>
                 {children}
             </div>

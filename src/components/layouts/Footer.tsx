@@ -7,15 +7,15 @@ import { usePathname } from "next/navigation";
 export const Footer = () => {
     const pathname = usePathname();
     const guideLinks = [
-        // { text: "BlastOutについて", href: "/" },
-        // { text: "BlastOutからのお知らせ", href: "/" },
+        // { text: "ReserveStudioについて", href: "/" },
+        // { text: "ReserveStudioからのお知らせ", href: "/" },
         { text: "お問い合わせ", href: "/contact" },
         // { text: "使い方ガイド", href: "/" },
         { text: "利用規約", href: "/terms" },
         { text: "プライバシーポリシー", href: "/privacy" },
     ];
     const businessLinks = [
-        { text: "運営会社", href: "https://www.gio-tech.jp/" },
+        { text: "運営会社", href: "https://yugoro-portfolio.com/" },
         // { text: "約款", href: "/" },
         { text: "特定商取引法に基づく表示", href: "/tokushoho" },
         // { text: "ヘルプ", href: "/" },
@@ -46,7 +46,7 @@ export const Footer = () => {
                         <div className="flex flex-wrap gap-x-[24px] mt-10">
                             <div className="flex justify-between w-full">
                                 <Link href="/" className="block transition-opacity duration-300 hover:opacity-70">
-                                    <Image src="/common/blastOut.png" alt="Blast Out" width={125} height={38} className="rounded-lg shadow-lg w-[125px] h-[38px] object-contain lg:w-[160px] lg:h-[40px]" />
+                                    <Image src="/common/site-logo.png" alt="ReserveStudio" width={125} height={38} className="rounded-lg shadow-lg w-[125px] h-[38px] object-contain lg:w-[160px] lg:h-[40px]" />
                                 </Link>
                                 {/* <div className="flex items-center gap-[14px] lg:hidden">
                                     <Link href="" className="transition-opacity duration-300 hover:opacity-70">
@@ -68,7 +68,7 @@ export const Footer = () => {
                             </ul>
                         </div>
 
-                        <small className="block mt-4 text-[14px] font-light">&copy; GIO Technologies Inc.</small>
+                        <small className="block mt-4 text-[14px] font-light">&copy; ReserveStudio.</small>
                     </div>
 
                     {/* <div className="hidden lg:flex lg:gap-5">

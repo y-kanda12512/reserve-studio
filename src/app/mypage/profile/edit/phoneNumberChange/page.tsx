@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 export const generateMetadata = async (): Promise<Metadata> =>
     Meta({
         title: "電話番号変更",
-        description: "電話番号変更 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        description: "電話番号変更 | 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
         url: "/mypage/profile/edit/phoneNumberChange",
     });
 

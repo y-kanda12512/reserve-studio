@@ -9,7 +9,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ storeId: 
 
     return Meta({
         title: "お支払い選択",
-        description: "お支払い選択 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        description: "お支払い選択 | 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
         url: `/reservation/${storeId}/${roomId}/payment`,
     });
 };

@@ -7,7 +7,7 @@ import { Metadata } from "next";
 export const generateMetadata = async (): Promise<Metadata> =>
     Meta({
         title: "ユーザー情報登録",
-        description: "ユーザー情報登録 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        description: "ユーザー情報登録 | 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
         url: "/signup/information",
     });
 

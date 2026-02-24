@@ -4,7 +4,7 @@ export const TokushohoComponent = () => (
             <h3 className="text-darkGray1">事業者</h3>
         </div>
         <div className="pt-2 text-darkGray7">
-            <p>株式会社GIOテクノロジーズ</p>
+            <p>ReserveStudio</p>
         </div>
         <div className="pt-2 font-bold">
             <h3 className="text-darkGray1">代表者</h3>
@@ -30,19 +30,17 @@ export const TokushohoComponent = () => (
             <h3 className="text-darkGray1">ホームページ</h3>
         </div>
         <div className="pt-2 text-darkGray7">
-            <a
-                href="https://gio-tech.jp/"
-                target="_blank"
-                className="text-accent"
-            >
-                https://gio-tech.jp/
+            <a href="https://yugoro-portfolio.com/" target="_blank" className="text-accent">
+                https://yugoro-portfolio.com/
             </a>
         </div>
         <div className="pt-2 font-bold">
             <h3 className="text-darkGray1">メールアドレス</h3>
         </div>
         <div className="pt-2 text-darkGray7">
-            <a href="mailto:tryout@gio-tech.jp" className="text-accent">blastout_support@gio-tech.jp</a>
+            <a href="mailto:y.kanda839yuzyou@gmail.com" className="text-accent">
+                y.kanda839yuzyou@gmail.com
+            </a>
         </div>
         <div className="pt-2 font-bold">
             <h3 className="text-darkGray1">サービス情報</h3>
@@ -93,29 +91,17 @@ export const TokushohoComponent = () => (
             <p>金額についてはご利用の運送会社様により異なりますので、 以下をご確認ください。</p>
             <p className="pt-4">ヤマト運輸株式会社様</p>
             <p>宅急便運賃一覧表：全国一覧</p>
-            <a
-                href="https://www.kuronekoyamato.co.jp/ytc/search/estimate/ichiran.html"
-                target="_blank"
-                className="text-accent break-words break-all"
-            >
+            <a href="https://www.kuronekoyamato.co.jp/ytc/search/estimate/ichiran.html" target="_blank" className="text-accent break-words break-all">
                 https://www.kuronekoyamato.co.jp/ytc/search/estimate/ichiran.html
             </a>
             <p className="pt-4">日本郵政株式会社様</p>
             <p>ゆうパック都道府県別基本運賃表</p>
-            <a
-                href="https://www.post.japanpost.jp/service/you_pack/charge/ichiran.html"
-                target="_blank"
-                className="text-accent break-words break-all"
-            >
+            <a href="https://www.post.japanpost.jp/service/you_pack/charge/ichiran.html" target="_blank" className="text-accent break-words break-all">
                 https://www.post.japanpost.jp/service/you_pack/charge/ichiran.html
             </a>
             <p className="pt-4">佐川急便株式会社様</p>
             <p>輸送料金</p>
-            <a
-                href="https://www2.sagawa-exp.co.jp/send/fare/input/"
-                target="_blank"
-                className="text-accent break-words break-all"
-            >
+            <a href="https://www2.sagawa-exp.co.jp/send/fare/input/" target="_blank" className="text-accent break-words break-all">
                 https://www2.sagawa-exp.co.jp/send/fare/input/
             </a>
         </div>

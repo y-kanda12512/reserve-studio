@@ -45,7 +45,7 @@ export default async function Home() {
                         <div className="flex flex-col gap-y-5 text-white text-center">
                             <p className="text-[20px] lg:text-[25px] font-semibold">レンタルスタジオ検索・予約サイト</p>
                             <h1>
-                                <Image src="/common/blastOut.png" alt="BlastOut" width={171} height={52} className="mx-auto object-contain w-[171px] h-[52px] lg:w-[216px] lg:h-[51px]" />
+                                <Image src="/common/site-logo.png" alt="ReserveStudio" width={171} height={52} className="mx-auto object-contain w-[171px] h-[52px] lg:w-[216px] lg:h-[51px]" />
                             </h1>
                         </div>
                         <div className="fv-search mt-[49px] rounded-[4px] bg-black/85 shadow-sm">

@@ -96,7 +96,7 @@ export const ContactComponent = () => {
                     <label htmlFor="email" className="block text-sm font-medium mb-1">
                         メールアドレス
                     </label>
-                    <InputField id="email" type="email" name="email" placeholder="例）gio@blastout.com" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} error={errors.email} />
+                    <InputField id="email" type="email" name="email" placeholder="例）y.kanda839yuzyou@gmail.com" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} error={errors.email} />
                 </div>
                 <div>
                     <label htmlFor="message" className="block text-sm font-medium mb-1">

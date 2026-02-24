@@ -16,7 +16,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ reservati
 
     return Meta({
         title: `予約詳細 ${storeRoomName} ${formattedReservationDateRange}`,
-        description: `予約詳細 ${storeRoomName} ${formattedReservationDateRange} 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。`,
+        description: `予約詳細 ${storeRoomName} ${formattedReservationDateRange} 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。`,
         url: `/mypage/reservations/detail/${reservationId}`,
     });
 };

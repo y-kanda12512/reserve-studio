@@ -81,7 +81,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                 },
                 {
                     message: "年、月、日全て選択してください",
-                }
+                },
             ),
         gender: z.enum(["1", "2", "3"], {
             errorMap: () => ({ message: "性別を選択してください" }),
@@ -253,7 +253,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                 building: formData.building,
                 isNotificationEnabled: formData.isNotificationEnabled,
                 email: formData.email,
-            })
+            }),
         );
 
         router.push("/mypage/profile/edit/confirm");
@@ -424,7 +424,7 @@ export const ProfileForm = ({ profileData, prefectures }: Props) => {
                         <InputField type="text" name="building" autoComplete="address-line2" value={formData.building} onChange={(e) => setFormData((prev) => ({ ...prev, building: e.target.value }))} placeholder="フロンティアグラン西新宿　７F" error={errors.building} />
                     </ProfileInfoRow>
                     <ProfileInfoRow label="配信用メールアドレス">
-                        <InputField type="email" name="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))} placeholder="gio@blastout.com" error={errors.email} />
+                        <InputField type="email" name="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))} placeholder="y.kanda839yuzyou@gmail.com" error={errors.email} />
                     </ProfileInfoRow>
                 </div>
             </div>

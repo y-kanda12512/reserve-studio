@@ -4,7 +4,7 @@ import { Metadata } from "next";
 export const generateMetadata = async (): Promise<Metadata> => {
     return Meta({
         title: "お問い合わせ完了",
-        description: "お問い合わせ完了 | 音楽スタジオ専用予約サイト「BlastOut」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
+        description: "お問い合わせ完了 | 音楽スタジオ専用予約サイト「ReserveStudio」楽器演奏やダンスなどの目的や全国各地さまざまな場所からあなたにピッタリなスタジオを見つけて予約することができます。",
         url: `/contact/thanks`,
     });
 };
